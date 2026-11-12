@@ -705,14 +705,28 @@ class PlaceDetailPage extends StatelessWidget {
             expandedHeight: 260,
             backgroundColor: AppColors.surface,
             foregroundColor: AppColors.textPrimary,
-            title: const Text('Chi tiết địa danh'),
+            automaticallyImplyLeading: false,
+            // Nút tròn nền trắng để luôn đọc được cả khi nằm trên ảnh.
+            leading: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Material(
+                color: Colors.white,
+                shape: const CircleBorder(),
+                elevation: 1,
+                child: IconButton(
+                  tooltip: 'Quay lại',
+                  padding: EdgeInsets.zero,
+                  onPressed: () => Navigator.maybePop(context),
+                  icon: const Icon(Icons.arrow_back, size: 20),
+                ),
+              ),
+            ),
             actions: [
-              IconButton(
-                tooltip: isFavorite ? 'Bỏ yêu thích' : 'Lưu yêu thích',
-                onPressed: () => places.toggleFavorite(place.id),
-                icon: Icon(
-                  isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: isFavorite ? Colors.red : null,
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: _FavoriteButton(
+                  isFavorite: isFavorite,
+                  onPressed: () => places.toggleFavorite(place.id),
                 ),
               ),
             ],

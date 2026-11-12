@@ -47,7 +47,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Quần thể Tràng An').last);
     await tester.pumpAndSettle();
-    expect(find.text('Chi tiết địa danh'), findsOneWidget);
+    expect(find.byTooltip('Quay lại'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Viết đánh giá'), 200);
     await tester.tap(find.text('Viết đánh giá'));

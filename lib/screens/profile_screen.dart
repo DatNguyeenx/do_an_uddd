@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
 import 'package:provider/provider.dart';
+import '../provider/checkin_provider.dart';
+import '../provider/place_provider.dart';
 import '../provider/profile_provider.dart';
 import '../services/session_service.dart';
 import 'edit_profile_page.dart';
@@ -102,7 +104,9 @@ class ProfileScreen extends StatelessWidget {
                   color: textSecondary,
                 ),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 24),
+              const _ActivityStats(),
+              const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
@@ -240,4 +244,55 @@ Widget profileItem({
       ),
     ],
   );
+}
+
+/// Số liệu hoạt động của người dùng trong phiên: yêu thích, check-in, đánh giá.
+class _ActivityStats extends StatelessWidget {
+  const _ActivityStats();
+
+  @override
+  Widget build(BuildContext context) {
+    final places = context.watch<PlaceProvider>();
+    final userId = context.watch<ProfileProvider>().userId;
+    final checkIns = context.watch<CheckInProvider>().entries.length;
+    final reviews = places.reviews.where((r) => r.authorId == userId).length;
+    final stats = [
+      (Icons.favorite_border, '${places.favoritePlaces.length}', 'Yêu thích'),
+      (Icons.add_location_alt_outlined, '$checkIns', 'Check-in'),
+      (Icons.rate_review_outlined, '$reviews', 'Đánh giá'),
+    ];
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Row(
+        children: [
+          for (final (icon, value, label) in stats)
+            Expanded(
+              child: Column(
+                children: [
+                  Icon(icon, color: primaryColor, size: 22),
+                  const SizedBox(height: 6),
+                  Text(
+                    value,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: textPrimary,
+                    ),
+                  ),
+                  Text(
+                    label,
+                    style: const TextStyle(fontSize: 12, color: textSecondary),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

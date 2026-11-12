@@ -4,6 +4,7 @@ import '../widgets/comments_bottom_sheet.dart';
 import '../provider/comment_provider.dart';
 import '../provider/post_provider.dart';
 import '../services/community_share_service.dart';
+import '../widgets/app_network_image.dart';
 
 class PostDetailPage extends StatelessWidget {
   final String postId;
@@ -58,6 +59,18 @@ class PostDetailPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (post.imageUrl != null) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: AppNetworkImage(
+                  post.imageUrl,
+                  height: 200,
+                  width: double.infinity,
+                  icon: Icons.article_outlined,
+                ),
+              ),
+              const SizedBox(height: 18),
+            ],
             // Hiển thị Category động từ bài viết
             Wrap(
               spacing: 6,
