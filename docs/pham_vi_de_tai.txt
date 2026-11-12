@@ -1,0 +1,38 @@
+Phạm vi người dùng:
+-Đăng ký / đăng nhập
+-Khám phá địa danh
+-Tìm kiếm địa danh
+-Lọc theo tỉnh/thành, loại hình
+-Xem chi tiết địa danh
+-Xem vị trí trên bản đồ
+-Lưu địa danh yêu thích
+-Đánh giá và nhận xét địa danh
+-Xem bài viết quảng bá / cẩm nang du lịch
+-Xem và chỉnh sửa thông tin cá nhân
+-Đăng xuất
+
+Phạm vi Admin
+
+Admin đăng nhập bằng tài khoản có quyền quản trị và có thể:
+
+-Quản lý địa danh
++Thêm địa danh
++Sửa thông tin địa danh
++Xóa địa danh
+-Xem danh sách địa danh
+-Quản lý tỉnh/thành
++Thêm
++Sửa
++Xóa
+-Quản lý loại hình du lịch
+Ví dụ: biển, núi, sinh thái, lịch sử, văn hóa...
+-Quản lý bài viết quảng bá
++Thêm bài viết
++Sửa bài viết
++Xóa bài viết
+-Quản lý đánh giá
++Xem các đánh giá
++Xóa đánh giá không phù hợp
+-Quản lý người dùng
++Xem danh sách tài khoản
++Khóa/mở khóa tài khoản
