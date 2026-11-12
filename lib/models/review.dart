@@ -27,13 +27,19 @@ class Review {
   /// Admin ẩn đánh giá không phù hợp.
   final bool isHidden;
 
-  Review copyWith({String? author, bool? isHidden}) => Review(
+  Review copyWith({
+    String? author,
+    int? stars,
+    String? content,
+    bool? isHidden,
+  }) =>
+      Review(
         id: id,
         placeId: placeId,
         author: author ?? this.author,
         authorId: authorId,
-        stars: stars,
-        content: content,
+        stars: stars ?? this.stars,
+        content: content ?? this.content,
         createdAt: createdAt,
         isHidden: isHidden ?? this.isHidden,
       );

@@ -73,5 +73,23 @@ void main() {
       200,
     );
     expect(find.textContaining('(bạn)'), findsOneWidget);
+
+    // Đã đánh giá rồi thì chỉ còn nút sửa, không viết thêm được.
+    expect(find.text('Viết đánh giá'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Sửa đánh giá'), -200);
+    await tester.tap(find.text('Sửa đánh giá'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lưu thay đổi'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nhận xét của bạn'),
+      'Quay lại lần hai vẫn thấy tuyệt vời',
+    );
+    await tester.tap(find.text('Lưu thay đổi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Đã cập nhật đánh giá của bạn'), findsOneWidget);
+    expect(find.text('Quay lại lần hai vẫn thấy tuyệt vời'), findsOneWidget);
+    expect(find.text('Cảnh đẹp, đi thuyền rất thư giãn'), findsNothing);
   });
 }

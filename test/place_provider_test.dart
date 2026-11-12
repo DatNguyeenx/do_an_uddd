@@ -134,6 +134,63 @@ void main() {
       expect(provider.isFavorite('a'), isFalse);
     });
 
+    test('mỗi người chỉ đánh giá một địa danh một lần', () {
+      final provider = PlaceProvider(
+        places: [_place('a'), _place('b')],
+        reviews: [],
+      );
+      final first = provider.addReview(
+        placeId: 'a',
+        author: 'Tôi',
+        authorId: 'me',
+        stars: 4,
+        content: 'Lần đầu ghé thăm',
+      );
+      expect(
+        () => provider.addReview(
+          placeId: 'a',
+          author: 'Tôi',
+          authorId: 'me',
+          stars: 5,
+          content: 'Đánh giá lần hai',
+        ),
+        throwsStateError,
+      );
+
+      // Địa danh khác và người khác vẫn đánh giá được.
+      provider.addReview(
+          placeId: 'b', author: 'Tôi', authorId: 'me', stars: 3, content: 'Ổn');
+      provider.addReview(
+          placeId: 'a', author: 'Bạn', authorId: 'other', stars: 5, content: 'Đẹp');
+
+      // Đánh giá bị admin ẩn vẫn tính là đã đánh giá.
+      provider.setReviewHidden(first.id, true);
+      expect(provider.reviewBy(placeId: 'a', authorId: 'me'), isNotNull);
+
+      // Xoá đánh giá của mình thì được viết lại.
+      provider.removeReview(first.id);
+      expect(provider.reviewBy(placeId: 'a', authorId: 'me'), isNull);
+      provider.addReview(
+          placeId: 'a', author: 'Tôi', authorId: 'me', stars: 5, content: 'Viết lại');
+    });
+
+    test('sửa đánh giá giữ ngày gửi và tính lại điểm', () {
+      final provider = PlaceProvider(places: [_place('a')], reviews: []);
+      final review = provider.addReview(
+        placeId: 'a',
+        author: 'Tôi',
+        authorId: 'me',
+        stars: 2,
+        content: 'Chưa ưng lắm',
+      );
+      provider.updateReview(review.id, stars: 5, content: '  Đi lần hai thấy rất đẹp  ');
+      final updated = provider.reviewBy(placeId: 'a', authorId: 'me')!;
+      expect(updated.stars, 5);
+      expect(updated.content, 'Đi lần hai thấy rất đẹp');
+      expect(updated.createdAt, review.createdAt);
+      expect(provider.ratingOf(provider.byId('a')!), 5.0);
+    });
+
     test('đổi tên tác giả theo authorId', () {
       final provider = PlaceProvider(places: [_place('a')], reviews: []);
       provider.addReview(

@@ -696,6 +696,10 @@ class PlaceDetailPage extends StatelessWidget {
     final reviews = places.reviewsFor(place.id);
     final rating = places.ratingOf(place);
     final reviewCount = places.reviewCountOf(place);
+    final myReview = places.reviewBy(
+      placeId: place.id,
+      authorId: context.read<ProfileProvider>().userId,
+    );
 
     return Scaffold(
       body: CustomScrollView(
@@ -820,13 +824,33 @@ class PlaceDetailPage extends StatelessWidget {
                 Row(
                   children: [
                     const Expanded(child: _SectionTitle('Đánh giá')),
-                    TextButton.icon(
-                      onPressed: () => showReviewSheet(context, place),
-                      icon: const Icon(Icons.rate_review_outlined),
-                      label: const Text('Viết đánh giá'),
-                    ),
+                    // Mỗi người chỉ có một đánh giá cho mỗi địa danh.
+                    if (myReview == null)
+                      TextButton.icon(
+                        onPressed: () => showReviewSheet(context, place),
+                        icon: const Icon(Icons.rate_review_outlined),
+                        label: const Text('Viết đánh giá'),
+                      )
+                    else if (!myReview.isHidden)
+                      TextButton.icon(
+                        onPressed: () => showReviewSheet(
+                          context,
+                          place,
+                          existing: myReview,
+                        ),
+                        icon: const Icon(Icons.edit_outlined),
+                        label: const Text('Sửa đánh giá'),
+                      ),
                   ],
                 ),
+                if (myReview != null && myReview.isHidden)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 4),
+                    child: Text(
+                      'Đánh giá của bạn đã bị quản trị viên ẩn.',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
+                  ),
                 const SizedBox(height: 8),
                 if (reviews.isEmpty)
                   const Padding(
@@ -957,25 +981,38 @@ class _ReviewTile extends StatelessWidget {
   }
 }
 
-/// Mở form gửi đánh giá (số sao + nhận xét) cho [place].
-Future<void> showReviewSheet(BuildContext context, Place place) async {
+/// Mở form đánh giá cho [place]. Truyền [existing] để sửa đánh giá đã gửi.
+Future<void> showReviewSheet(
+  BuildContext context,
+  Place place, {
+  Review? existing,
+}) async {
   final submitted = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => _ReviewForm(place: place),
+    builder: (_) => _ReviewForm(place: place, existing: existing),
   );
   if (submitted == true && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Cảm ơn bạn đã đánh giá!')),
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+      SnackBar(
+        content: Text(
+          existing == null
+              ? 'Cảm ơn bạn đã đánh giá!'
+              : 'Đã cập nhật đánh giá của bạn',
+        ),
+      ),
     );
   }
 }
 
 class _ReviewForm extends StatefulWidget {
-  const _ReviewForm({required this.place});
+  const _ReviewForm({required this.place, this.existing});
 
   final Place place;
+  final Review? existing;
 
   @override
   State<_ReviewForm> createState() => _ReviewFormState();
@@ -984,8 +1021,8 @@ class _ReviewForm extends StatefulWidget {
 class _ReviewFormState extends State<_ReviewForm> {
   static const minLength = 10;
   final _formKey = GlobalKey<FormState>();
-  final _content = TextEditingController();
-  int _stars = 0;
+  late final _content = TextEditingController(text: widget.existing?.content);
+  late int _stars = widget.existing?.stars ?? 0;
   bool _starsError = false;
 
   @override
@@ -998,14 +1035,20 @@ class _ReviewFormState extends State<_ReviewForm> {
     final formOk = _formKey.currentState!.validate();
     setState(() => _starsError = _stars == 0);
     if (!formOk || _stars == 0) return;
-    final profile = context.read<ProfileProvider>();
-    context.read<PlaceProvider>().addReview(
-          placeId: widget.place.id,
-          author: profile.name,
-          authorId: profile.userId,
-          stars: _stars,
-          content: _content.text,
-        );
+    final places = context.read<PlaceProvider>();
+    final existing = widget.existing;
+    if (existing != null) {
+      places.updateReview(existing.id, stars: _stars, content: _content.text);
+    } else {
+      final profile = context.read<ProfileProvider>();
+      places.addReview(
+        placeId: widget.place.id,
+        author: profile.name,
+        authorId: profile.userId,
+        stars: _stars,
+        content: _content.text,
+      );
+    }
     Navigator.pop(context, true);
   }
 
@@ -1024,7 +1067,9 @@ class _ReviewFormState extends State<_ReviewForm> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Đánh giá ${widget.place.name}',
+                widget.existing == null
+                    ? 'Đánh giá ${widget.place.name}'
+                    : 'Sửa đánh giá ${widget.place.name}',
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -1078,7 +1123,9 @@ class _ReviewFormState extends State<_ReviewForm> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: _submit,
-                  child: const Text('Gửi đánh giá'),
+                  child: Text(
+                    widget.existing == null ? 'Gửi đánh giá' : 'Lưu thay đổi',
+                  ),
                 ),
               ),
             ],

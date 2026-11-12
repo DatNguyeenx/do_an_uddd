@@ -225,6 +225,19 @@ class PlaceProvider extends ChangeNotifier {
     return double.parse((total / count).toStringAsFixed(1));
   }
 
+  /// Đánh giá của [authorId] cho địa danh, kể cả khi đã bị admin ẩn.
+  /// Mỗi người chỉ có tối đa một đánh giá cho mỗi địa danh.
+  Review? reviewBy({required String placeId, required String authorId}) {
+    for (final review in _reviews) {
+      if (review.placeId == placeId && review.authorId == authorId) {
+        return review;
+      }
+    }
+    return null;
+  }
+
+  /// Thêm đánh giá mới. Ném [StateError] nếu [authorId] đã đánh giá địa danh
+  /// này (dùng [updateReview] để sửa).
   Review addReview({
     required String placeId,
     required String author,
@@ -234,6 +247,10 @@ class PlaceProvider extends ChangeNotifier {
   }) {
     if (stars < 1 || stars > 5) {
       throw ArgumentError.value(stars, 'stars', 'phải từ 1 đến 5');
+    }
+    if (authorId != null &&
+        reviewBy(placeId: placeId, authorId: authorId) != null) {
+      throw StateError('Mỗi người chỉ được đánh giá một địa danh một lần');
     }
     final review = Review(
       id: _newId('review'),
@@ -247,6 +264,18 @@ class PlaceProvider extends ChangeNotifier {
     _reviews.add(review);
     notifyListeners();
     return review;
+  }
+
+  /// Sửa số sao và nội dung của một đánh giá (giữ nguyên ngày gửi).
+  void updateReview(String id, {required int stars, required String content}) {
+    if (stars < 1 || stars > 5) {
+      throw ArgumentError.value(stars, 'stars', 'phải từ 1 đến 5');
+    }
+    final index = _reviews.indexWhere((r) => r.id == id);
+    if (index == -1) return;
+    _reviews[index] =
+        _reviews[index].copyWith(stars: stars, content: content.trim());
+    notifyListeners();
   }
 
   void setReviewHidden(String id, bool hidden) {
