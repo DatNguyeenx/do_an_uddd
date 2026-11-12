@@ -1,0 +1,40 @@
+/// Đánh giá của người dùng cho một địa danh.
+class Review {
+  const Review({
+    required this.id,
+    required this.placeId,
+    required this.author,
+    required this.stars,
+    required this.content,
+    required this.createdAt,
+    this.authorId,
+    this.isHidden = false,
+  });
+
+  final String id;
+  final String placeId;
+  final String author;
+
+  /// `null` với dữ liệu mẫu; bằng `ProfileProvider.userId` với đánh giá do
+  /// người dùng hiện tại gửi.
+  final String? authorId;
+
+  /// 1–5 sao.
+  final int stars;
+  final String content;
+  final DateTime createdAt;
+
+  /// Admin ẩn đánh giá không phù hợp.
+  final bool isHidden;
+
+  Review copyWith({String? author, bool? isHidden}) => Review(
+        id: id,
+        placeId: placeId,
+        author: author ?? this.author,
+        authorId: authorId,
+        stars: stars,
+        content: content,
+        createdAt: createdAt,
+        isHidden: isHidden ?? this.isHidden,
+      );
+}

@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../constants/app_colors.dart';
-import '../data/places_data.dart';
+import '../models/place.dart';
 import '../provider/checkin_provider.dart';
+import '../provider/place_provider.dart';
+import '../utils/text_utils.dart';
+import '../widgets/app_network_image.dart';
 
 class CheckInPage extends StatefulWidget {
   const CheckInPage({super.key, this.initialPlace});
@@ -57,24 +60,16 @@ class _CheckInPageState extends State<CheckInPage> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(16),
-                  child: Image.network(
+                  child: AppNetworkImage(
                     place.imageUrl,
                     height: 180,
                     width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      height: 180,
-                      color: AppColors.accent,
-                      child: const Center(
-                        child: Icon(Icons.landscape, size: 48, color: AppColors.primary),
-                      ),
-                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(place.name, style: Theme.of(context).textTheme.headlineSmall),
                 const SizedBox(height: 6),
-                Text('${place.location} · ${place.category} · ★ ${place.rating}'),
+                Text('${place.location} · ${place.category} · ★ ${context.read<PlaceProvider>().ratingOf(place)}'),
                 const SizedBox(height: 12),
                 Text(place.description, style: const TextStyle(height: 1.5)),
                 const SizedBox(height: 16),
@@ -136,13 +131,12 @@ class _CheckInPageState extends State<CheckInPage> {
   @override
   Widget build(BuildContext context) {
     final checkIns = context.watch<CheckInProvider>();
-    final categories = ['Tất cả', ...samplePlaces.map((place) => place.category).toSet()];
-    final query = _query.trim().toLowerCase();
-    final places = samplePlaces.where((place) {
-      final matchesCategory = _category == 'Tất cả' || place.category == _category;
-      final matchesQuery = '${place.name} ${place.location}'.toLowerCase().contains(query);
-      return matchesCategory && matchesQuery;
-    }).toList();
+    final placeProvider = context.watch<PlaceProvider>();
+    final categories = ['Tất cả', ...placeProvider.categories.map((c) => c.name)];
+    final places = placeProvider.search(
+      query: _query,
+      category: _category == 'Tất cả' ? null : _category,
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(_tab == 0 ? 'Check-in địa điểm' : 'Lịch sử check-in')),
@@ -156,8 +150,7 @@ class _CheckInPageState extends State<CheckInPage> {
                     onChanged: (value) => setState(() => _query = value),
                     decoration: const InputDecoration(
                       prefixIcon: Icon(Icons.search),
-                      hintText: 'Tìm địa danh hoặc tỉnh/thành',
-                      border: OutlineInputBorder(),
+                      hintText: 'Tìm địa danh hoặc tỉnh/thành (không cần dấu)',
                     ),
                   ),
                 ),
@@ -192,20 +185,14 @@ class _CheckInPageState extends State<CheckInPage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Image.network(
+                                    AppNetworkImage(
                                       place.imageUrl,
                                       height: 150,
                                       width: double.infinity,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => Container(
-                                        height: 150,
-                                        color: AppColors.accent,
-                                        child: const Center(child: Icon(Icons.landscape, size: 42, color: AppColors.primary)),
-                                      ),
                                     ),
                                     ListTile(
                                       title: Text(place.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                                      subtitle: Text('${place.location} · ${place.category} · ★ ${place.rating}'),
+                                      subtitle: Text('${place.location} · ${place.category} · ★ ${placeProvider.ratingOf(place)}'),
                                       trailing: visited ? const Icon(Icons.check_circle, color: AppColors.primary) : const Icon(Icons.chevron_right),
                                     ),
                                     Padding(
@@ -244,7 +231,7 @@ class _CheckInPageState extends State<CheckInPage> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('${entries.length} lần check-in · ${entries.map((entry) => entry.place.id).toSet().length} địa điểm',
+        Text('${entries.length} lần check-in · ${context.read<CheckInProvider>().visitedPlaceCount} địa điểm',
             style: Theme.of(context).textTheme.titleMedium),
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 12),
@@ -254,7 +241,7 @@ class _CheckInPageState extends State<CheckInPage> {
           child: ListTile(
             leading: const CircleAvatar(backgroundColor: AppColors.accent, child: Icon(Icons.location_on_outlined, color: AppColors.primary)),
             title: Text(entry.place.name),
-            subtitle: Text('${entry.place.location}\n${entry.createdAt.day}/${entry.createdAt.month}/${entry.createdAt.year} ${entry.createdAt.hour.toString().padLeft(2, '0')}:${entry.createdAt.minute.toString().padLeft(2, '0')}${entry.note.isEmpty ? '' : '\n${entry.note}'}'),
+            subtitle: Text('${entry.place.location}\n${formatDate(entry.createdAt)} ${entry.createdAt.hour.toString().padLeft(2, '0')}:${entry.createdAt.minute.toString().padLeft(2, '0')}${entry.note.isEmpty ? '' : '\n${entry.note}'}'),
             isThreeLine: true,
             trailing: IconButton(tooltip: 'Xóa check-in', onPressed: () => _removeEntry(entry), icon: const Icon(Icons.delete_outline)),
           ),

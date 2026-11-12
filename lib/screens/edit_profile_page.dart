@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
 
 import '../provider/comment_provider.dart';
+import '../provider/place_provider.dart';
 import '../provider/post_provider.dart';
 import '../provider/profile_provider.dart';
 
@@ -59,6 +60,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
       if (newName.isNotEmpty) {
         commentProvider.updateGlobalAuthorName(newName);
+        final userId = context.read<ProfileProvider>().userId;
+        context.read<PostProvider>().renameAuthor(userId, newName);
+        context.read<PlaceProvider>().renameReviewAuthor(userId, newName);
       }
 
       context.read<ProfileProvider>().update(

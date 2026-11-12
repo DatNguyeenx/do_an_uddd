@@ -1,172 +1,99 @@
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 import 'package:provider/provider.dart';
-import '../data/places_data.dart';
+
+import '../constants/app_colors.dart';
+import '../models/place.dart';
+import '../models/review.dart';
 import '../provider/checkin_provider.dart';
+import '../provider/place_provider.dart';
+import '../provider/profile_provider.dart';
+import '../utils/text_utils.dart';
+import '../widgets/app_network_image.dart';
+import '../widgets/rating_stars.dart';
 import 'checkin_page.dart';
+import 'map_screen.dart';
 
-String removeVietnameseDiacritics(String str) {
-  var withDiacritics =
-      'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ'
-      'ÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ';
-  var withoutDiacritics =
-      'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd'
-      'AAAAAAAAAAAAAAAAAEEEEEEEEEEEIIIIIOOOOOOOOOOOOOOOOOUUUUUUUUUUUYYYYYD';
+void _openPlace(BuildContext context, Place place) => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => PlaceDetailPage(placeId: place.id)),
+    );
 
-  for (int i = 0; i < withDiacritics.length; i++) {
-    str = str.replaceAll(withDiacritics[i], withoutDiacritics[i]);
-  }
-  return str.toLowerCase(); // Chuyển toàn bộ về chữ thường
-}
+// -----------------------------------------------------------------------------
+// Thẻ địa danh
+// -----------------------------------------------------------------------------
 
 class PlaceCard extends StatelessWidget {
-  final Place place; // Đối tượng địa danh truyền vào
-  final Function(Place) onToggleFavorite; // Callback xử lý khi ấn nút tim
+  const PlaceCard({super.key, required this.place});
 
-  const PlaceCard({
-    super.key,
-    required this.place,
-    required this.onToggleFavorite,
-  });
+  final Place place;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      // Bấm vào thẻ để chuyển sang màn hình Chi tiết địa danh
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => PlaceDetailPage(
-              place: place,
-              onToggleFavorite: onToggleFavorite,
-            ),
-          ),
-        );
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFFFFF), // Màu nền thẻ trắng
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE2E8F0)), // Bo viền thẻ
-        ),
-        clipBehavior: Clip.antiAlias,
+    final places = context.watch<PlaceProvider>();
+    final isFavorite = places.isFavorite(place.id);
+    final rating = places.ratingOf(place);
+    final reviewCount = places.reviewCountOf(place);
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _openPlace(context, place),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // --- Phần 1: Khối ảnh địa danh hiển thị từ Link Network ---
-            Container(
+            SizedBox(
               height: 180,
               width: double.infinity,
-              color: const Color(0xFFE2E8F0),
               child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  // 🖼️ Hiển thị ảnh thực tế với BoxFit.cover
-                  Positioned.fill(
-                    child: Image.network(
-                      place.imageUrl,
-                      fit: BoxFit.cover,
-                      // Xử lý hiển thị icon lỗi nếu mạng không tải được ảnh
-                      errorBuilder: (context, error, stackTrace) =>
-                          const Center(
-                        child: Icon(Icons.broken_image,
-                            color: Colors.grey, size: 40),
-                      ),
-                    ),
-                  ),
-                  // Nút hình trái tim ở góc trên phải để Lưu/Xóa yêu thích
+                  AppNetworkImage(place.imageUrl),
                   Positioned(
                     top: 12,
                     right: 12,
-                    child: GestureDetector(
-                      onTap: () => onToggleFavorite(place),
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFFFFFFF),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          place.isFavorite
-                              ? Icons.favorite
-                              : Icons.favorite_border,
-                          color: place.isFavorite
-                              ? Colors.red
-                              : const Color(0xFF0F172A),
-                          size: 20,
-                        ),
-                      ),
+                    child: _FavoriteButton(
+                      isFavorite: isFavorite,
+                      onPressed: () => places.toggleFavorite(place.id),
+                    ),
+                  ),
+                  Positioned(
+                    left: 12,
+                    bottom: 12,
+                    child: _Pill(
+                      icon: Icons.star_rounded,
+                      iconColor: AppColors.star,
+                      label: rating == 0 ? 'Mới' : rating.toStringAsFixed(1),
                     ),
                   ),
                 ],
               ),
             ),
-
-            // --- Phần 2: Nội dung chữ bên dưới thẻ ---
             Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Tên địa danh (In đậm)
                   Text(
                     place.name,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0F172A),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 4),
-
-                  // Tỉnh / Thành phố
+                  _LocationRow(place.location),
+                  const SizedBox(height: 12),
                   Row(
                     children: [
-                      const Icon(
-                        Icons.location_on_outlined,
-                        size: 16,
-                        color: Color(0xFF475569),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        place.location,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Color(0xFF475569),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Tag danh mục (Biển/Núi) & Điểm đánh giá
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    runSpacing: 8,
-                    children: [
-                      // Tag loại hình
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFCCFBF1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          place.category,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF0F766E),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
+                      _Tag(place.category),
                       const SizedBox(width: 12),
-                      // Điểm rating và số đánh giá
                       Text(
-                        '${place.rating}/5 · ${place.reviewCount} đánh giá',
+                        '$reviewCount đánh giá',
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF475569),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -181,626 +108,673 @@ class PlaceCard extends StatelessWidget {
   }
 }
 
-// -----------------------------------------------------------------------------
-// 4. TRANG KHÁM PHÁ (ExplorePage)
-// -----------------------------------------------------------------------------
-/// Màn hình Khám phá chính chứa: Ô Tìm kiếm gần đúng, Nút Lọc danh mục, Danh sách địa danh
-class ExplorePage extends StatefulWidget {
-  final Function(Place) onToggleFavorite;
-  final VoidCallback onOpenCheckIn;
+class _FavoriteButton extends StatelessWidget {
+  const _FavoriteButton({required this.isFavorite, required this.onPressed});
 
-  const ExplorePage({super.key, required this.onToggleFavorite, required this.onOpenCheckIn});
+  final bool isFavorite;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.white,
+        shape: const CircleBorder(),
+        elevation: 1,
+        child: IconButton(
+          tooltip: isFavorite ? 'Bỏ yêu thích' : 'Lưu yêu thích',
+          visualDensity: VisualDensity.compact,
+          onPressed: onPressed,
+          icon: Icon(
+            isFavorite ? Icons.favorite : Icons.favorite_border,
+            color: isFavorite ? Colors.red : AppColors.textPrimary,
+            size: 20,
+          ),
+        ),
+      );
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.icon, required this.label, this.iconColor});
+
+  final IconData icon;
+  final String label;
+  final Color? iconColor;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: iconColor ?? AppColors.primary),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppColors.accent,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.primary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+}
+
+class _LocationRow extends StatelessWidget {
+  const _LocationRow(this.location, {this.fontSize = 14});
+
+  final String location;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          Icon(
+            Icons.location_on_outlined,
+            size: fontSize + 2,
+            color: AppColors.textSecondary,
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              location,
+              style: TextStyle(
+                fontSize: fontSize,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      );
+}
+
+// -----------------------------------------------------------------------------
+// Khám phá
+// -----------------------------------------------------------------------------
+
+/// Tìm kiếm không dấu, gợi ý khi gõ, lọc theo tỉnh/thành và loại hình.
+class ExplorePage extends StatefulWidget {
+  const ExplorePage({super.key, required this.onOpenCheckIn});
+
+  final VoidCallback onOpenCheckIn;
 
   @override
   State<ExplorePage> createState() => _ExplorePageState();
 }
 
 class _ExplorePageState extends State<ExplorePage> {
-  int _selectedCategoryIndex = 0; // Danh mục lọc đang chọn (0: Tất cả)
-  String _searchQuery = ''; // Từ khóa tìm kiếm hiện tại
-  final TextEditingController _searchController =
-      TextEditingController(); // Controller quản lý Input
-  final FocusNode _searchFocusNode =
-      FocusNode(); // Quản lý con trỏ Focus ô nhập
-
-  List<Place> _suggestions = []; // Danh sách gợi ý xổ xuống khi gõ
-  bool _showSuggestions = false; // Bật/Tắt hiển thị bảng gợi ý
-
-  final List<String> _categories = ['Tất cả', 'Biển', 'Núi', 'Văn hóa'];
+  final _searchController = TextEditingController();
+  final _searchFocusNode = FocusNode();
+  String _query = '';
+  String? _province;
+  String? _category;
+  bool _showSuggestions = false;
 
   @override
-  void initState() {
-    super.initState();
-    // Tự động ẩn bảng gợi ý khi người dùng bỏ con trỏ khỏi ô tìm kiếm
-    _searchFocusNode.addListener(() {
-      if (!_searchFocusNode.hasFocus) {
-        setState(() {
-          _showSuggestions = false;
-        });
-      }
+  void dispose() {
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
+  }
+
+  bool get _hasFilters =>
+      _query.trim().isNotEmpty || _province != null || _category != null;
+
+  void _clearFilters() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      _showSuggestions = false;
+      _province = null;
+      _category = null;
     });
   }
 
-  /// Hàm xử lý logic lọc địa danh gợi ý khi người dùng gõ vào Ô Tìm kiếm
-  void _onSearchChanged(String query) {
-    setState(() {
-      _searchQuery = query;
-    });
-
-    // Nếu ô nhập rỗng -> Ẩn bảng gợi ý
-    if (query.trim().isEmpty) {
-      setState(() {
-        _suggestions = [];
-        _showSuggestions = false;
-      });
-      return;
-    }
-
-    // Chuẩn hóa từ khóa tìm kiếm (Loại bỏ dấu tiếng Việt)
-    final normalizedQuery = removeVietnameseDiacritics(query.trim());
-
-    // Lọc các địa danh khớp tên hoặc địa điểm với từ khóa gần đúng
-    final results = samplePlaces.where((place) {
-      final nameNormalized = removeVietnameseDiacritics(place.name);
-      final locationNormalized = removeVietnameseDiacritics(place.location);
-      return nameNormalized.contains(normalizedQuery) ||
-          locationNormalized.contains(normalizedQuery);
-    }).toList();
-
-    // Cập nhật danh sách gợi ý và hiển thị lên
-    setState(() {
-      _suggestions = results;
-      _showSuggestions = results.isNotEmpty;
-    });
+  Future<void> _pickProvince(List<String> provinces) async {
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => _ProvincePicker(
+        provinces: provinces,
+        selected: _province,
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _province = picked.isEmpty ? null : picked);
   }
 
   @override
   Widget build(BuildContext context) {
-    // Chuẩn hóa câu tìm kiếm chính
-    final normalizedSearchQuery =
-        removeVietnameseDiacritics(_searchQuery.trim());
+    final places = context.watch<PlaceProvider>();
+    final results = places.search(
+      query: _query,
+      province: _province,
+      category: _category,
+    );
+    final suggestions = _query.trim().isEmpty || !_showSuggestions
+        ? const <Place>[]
+        : places.search(query: _query).take(5).toList();
+    final categories = places.categories.map((c) => c.name).toList();
+    final provinces = places.provinces.map((p) => p.name).toList()..sort();
 
-    // Lọc danh sách địa danh hiển thị chính bên dưới theo từ khóa VÀ danh mục được chọn
-    final filteredPlaces = samplePlaces.where((place) {
-      final nameNormalized = removeVietnameseDiacritics(place.name);
-      final locationNormalized = removeVietnameseDiacritics(place.location);
-
-      final matchesSearch = normalizedSearchQuery.isEmpty ||
-          nameNormalized.contains(normalizedSearchQuery) ||
-          locationNormalized.contains(normalizedSearchQuery);
-
-      final matchesCategory = _selectedCategoryIndex == 0 ||
-          place.category == _categories[_selectedCategoryIndex];
-
-      return matchesSearch && matchesCategory;
-    }).toList();
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header: Logo "Việt Đi" & Icon La bàn
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Việt Đi',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF0F172A),
-                ),
-              ),
-              Row(children: [
-                IconButton(
-                  tooltip: 'Chỉ đường',
-                  onPressed: () => Navigator.pushNamed(context, '/map'),
-                  icon: const Icon(Icons.map_outlined, color: Color(0xFF0F766E)),
-                ),
-                IconButton(
-                  tooltip: 'Check-in và lịch sử',
-                  onPressed: widget.onOpenCheckIn,
-                  icon: const Icon(Icons.add_location_alt_outlined, color: Color(0xFF0F766E)),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFF0F766E), width: 1.5),
-                  ),
-                  child: const Icon(Icons.explore_outlined, color: Color(0xFF0F766E), size: 20),
-                ),
-              ])
-            ],
-          ),
-          const SizedBox(height: 24),
-
-          // Tiêu đề & Phụ đề trang chủ
-          const Text(
-            'Việt Nam, đi và khám phá',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF0F172A),
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Tìm một điểm đến cho hành trình tiếp theo.',
-            style: TextStyle(
-              fontSize: 14,
-              color: Color(0xFF475569),
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // --- Khối Ô Tìm Kiếm & Bảng Gợi Ý Xổ Xuống ---
-          Column(
-            children: [
-              // TextField Ô Nhập Tìm Kiếm
-              TextField(
-                controller: _searchController,
-                focusNode: _searchFocusNode,
-                onChanged: _onSearchChanged,
-                decoration: InputDecoration(
-                  hintText: 'Tìm tên địa danh (vd: ha long, da lat)',
-                  hintStyle: const TextStyle(
-                    color: Color(0xFF475569),
-                    fontSize: 14,
-                  ),
-                  prefixIcon: const Icon(
-                    Icons.search,
-                    color: Color(0xFF475569),
-                    size: 22,
-                  ),
-                  // Nút Xóa nhanh từ khóa (dấu X)
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear, size: 20),
-                          onPressed: () {
-                            _searchController.clear();
-                            _onSearchChanged('');
-                          },
-                        )
-                      : null,
-                  filled: true,
-                  fillColor: const Color(0xFFFFFFFF),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide:
-                        const BorderSide(color: Color(0xFF0F766E), width: 1.5),
-                  ),
-                ),
-              ),
-
-              // BẢNG GỢI Ý XỔ XUỐNG KHI GÕ
-              if (_showSuggestions)
-                Container(
-                  margin: const EdgeInsets.only(top: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFFFFF),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFCBD5E1)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _suggestions.length,
-                    separatorBuilder: (context, index) =>
-                        const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                    itemBuilder: (context, index) {
-                      final item = _suggestions[index];
-                      return Material(
-                          color: Colors.transparent,
-                          child: ListTile(
-                            dense: true,
-                            leading: const Icon(Icons.place_outlined,
-                                color: Color(0xFF0F766E), size: 20),
-                            title: Text(
-                              item.name,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF0F172A),
-                              ),
-                            ),
-                            subtitle: Text(
-                              item.location,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFF475569),
-                              ),
-                            ),
-                            trailing: const Icon(Icons.north_west,
-                                size: 16, color: Color(0xFF475569)),
-                            onTap: () {
-                              // Tự điền tên địa danh chọn vào ô nhập & Đóng gợi ý
-                              _searchController.text = item.name;
-                              _onSearchChanged(item.name);
-                              _searchFocusNode.unfocus();
-
-                              // Chuyển thẳng đến trang Chi tiết địa danh được chọn
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => PlaceDetailPage(
-                                    place: item,
-                                    onToggleFavorite: widget.onToggleFavorite,
-                                  ),
-                                ),
-                              );
-                            },
-                          ));
-                    },
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 20),
-
-          // --- Khối Danh sách Các Nút Lọc Danh Mục (Nằm ngang) ---
-          SizedBox(
-            height: 40,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: _categories.length,
-              itemBuilder: (context, index) {
-                final isSelected = _selectedCategoryIndex == index;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedCategoryIndex = index; // Chọn danh mục lọc
-                    });
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.only(right: 12),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? const Color(0xFFCCFBF1)
-                          : const Color(0xFFFFFFFF),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isSelected
-                            ? const Color(0xFF0F766E).withValues(alpha: 0.3)
-                            : const Color(0xFFCBD5E1),
-                      ),
-                    ),
-                    child: Center(
+    return CustomScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+            sliver: SliverList.list(
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.explore, color: AppColors.primary),
+                    const SizedBox(width: 8),
+                    const Expanded(
                       child: Text(
-                        _categories[index],
+                        'Việt Đi',
                         style: TextStyle(
-                          fontSize: 14,
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.normal,
-                          color: isSelected
-                              ? const Color(0xFF0F766E)
-                              : const Color(0xFF0F172A),
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // --- Khối Tiêu đề Danh sách & Số lượng kết quả ---
-          const Text(
-            'Khám phá địa danh',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF0F172A),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${filteredPlaces.length} địa danh',
-            style: const TextStyle(
-              fontSize: 12,
-              color: Color(0xFF475569),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // --- Khối Danh Sách Địa Danh (ListView) ---
-          filteredPlaces.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.only(top: 40),
-                  child: Center(
-                    child: Text(
-                      'Không tìm thấy địa danh phù hợp',
-                      style: TextStyle(color: Color(0xFF475569)),
+                    IconButton(
+                      tooltip: 'Chỉ đường',
+                      onPressed: () => Navigator.pushNamed(context, '/map'),
+                      icon: const Icon(
+                        Icons.map_outlined,
+                        color: AppColors.primary,
+                      ),
                     ),
-                  ),
-                )
-              : ListView.separated(
-                  shrinkWrap: true,
-                  physics:
-                      const NeverScrollableScrollPhysics(), // Cuộn theo SingleChildScrollView cha
-                  itemCount: filteredPlaces.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 16),
-                  itemBuilder: (context, index) {
-                    return PlaceCard(
-                      place: filteredPlaces[index],
-                      onToggleFavorite: widget.onToggleFavorite,
-                    );
-                  },
+                    IconButton(
+                      tooltip: 'Check-in và lịch sử',
+                      onPressed: widget.onOpenCheckIn,
+                      icon: const Icon(
+                        Icons.add_location_alt_outlined,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ],
                 ),
-        ],
-      ),
-    );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// 5. TRANG DANH SÁCH YÊU THÍCH (FavoritesPage)
-// -----------------------------------------------------------------------------
-/// Màn hình hiển thị toàn bộ những địa danh đã được thả tim (Lưu lại)
-class FavoritesPage extends StatelessWidget {
-  final Function(Place) onToggleFavorite;
-
-  const FavoritesPage({super.key, required this.onToggleFavorite});
-
-  @override
-  Widget build(BuildContext context) {
-    // Lọc danh sách chỉ lấy những địa danh có isFavorite == true
-    final favoritePlaces =
-        samplePlaces.where((place) => place.isFavorite).toList();
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Địa danh yêu thích',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF0F172A),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${favoritePlaces.length} địa danh đã lưu',
-            style: const TextStyle(
-              fontSize: 12,
-              color: Color(0xFF475569),
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // Kiểm tra nếu chưa thả tim địa danh nào
-          favoritePlaces.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.only(top: 60),
-                  child: Center(
-                    child: Text(
-                      'Chưa có địa danh yêu thích nào được lưu.',
-                      style: TextStyle(color: Color(0xFF475569), fontSize: 14),
-                    ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Việt Nam, đi và khám phá',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
                   ),
-                )
-              // Hiển thị danh sách địa danh đã thả tim (Dùng chung PlaceCard)
-              : ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: favoritePlaces.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 16),
-                  itemBuilder: (context, index) {
-                    return PlaceCard(
-                      place: favoritePlaces[index],
-                      onToggleFavorite: onToggleFavorite,
-                    );
-                  },
                 ),
-        ],
-      ),
-    );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// 6. TRANG CHI TIẾT ĐỊA DANH (PlaceDetailPage - Bổ sung ảnh lớn)
-// -----------------------------------------------------------------------------
-/// Màn hình xem thông tin chi tiết địa danh khi bấm chọn từ danh sách
-class PlaceDetailPage extends StatefulWidget {
-  final Place place; // Địa danh cụ thể cần xem chi tiết
-  final Function(Place) onToggleFavorite; // Callback xử lý yêu thích
-
-  const PlaceDetailPage({
-    super.key,
-    required this.place,
-    required this.onToggleFavorite,
-  });
-
-  @override
-  State<PlaceDetailPage> createState() => _PlaceDetailPageState();
-}
-
-class _PlaceDetailPageState extends State<PlaceDetailPage> {
-  @override
-  Widget build(BuildContext context) {
-    final place = widget.place;
-    final hasCheckedIn = context.watch<CheckInProvider>().hasVisited(place.id);
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // --- Header trên: Nút Back, Tiêu đề trang, Nút Yêu thích ---
-            Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // Nút Quay lại
-                  IconButton(
-                    icon:
-                        const Icon(Icons.arrow_back, color: Color(0xFF0F172A)),
-                    onPressed: () => Navigator.pop(context),
+                const SizedBox(height: 6),
+                const Text(
+                  'Tìm một điểm đến cho hành trình tiếp theo.',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: _searchController,
+                  focusNode: _searchFocusNode,
+                  textInputAction: TextInputAction.search,
+                  onChanged: (value) => setState(() {
+                    _query = value;
+                    _showSuggestions = true;
+                  }),
+                  onSubmitted: (_) => setState(() => _showSuggestions = false),
+                  decoration: InputDecoration(
+                    hintText: 'Tìm tên địa danh (vd: ha long, da lat)',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Xóa từ khóa',
+                            icon: const Icon(Icons.clear, size: 20),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            },
+                          ),
                   ),
-                  const Text(
-                    'Chi tiết địa danh',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF0F172A),
-                    ),
-                  ),
-                  // Nút thả tim ở Header
-                  IconButton(
-                    icon: Icon(
-                      place.isFavorite ? Icons.favorite : Icons.favorite_border,
-                      color: place.isFavorite
-                          ? Colors.red
-                          : const Color(0xFF0F172A),
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        widget.onToggleFavorite(place);
-                      });
+                ),
+                if (suggestions.isNotEmpty)
+                  _Suggestions(
+                    places: suggestions,
+                    onSelected: (place) {
+                      _searchFocusNode.unfocus();
+                      setState(() => _showSuggestions = false);
+                      _openPlace(context, place);
                     },
                   ),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 40,
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                scrollDirection: Axis.horizontal,
+                children: [
+                  InputChip(
+                    avatar: const Icon(Icons.location_city_outlined, size: 18),
+                    label: Text(_province ?? 'Tỉnh/thành'),
+                    selected: _province != null,
+                    showCheckmark: false,
+                    onPressed: () => _pickProvince(provinces),
+                    onDeleted: _province == null
+                        ? null
+                        : () => setState(() => _province = null),
+                  ),
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    label: const Text('Tất cả'),
+                    selected: _category == null,
+                    onSelected: (_) => setState(() => _category = null),
+                  ),
+                  for (final category in categories) ...[
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      label: Text(category),
+                      selected: _category == category,
+                      onSelected: (selected) => setState(
+                        () => _category = selected ? category : null,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Khám phá địa danh',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${results.length} địa danh',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_hasFilters)
+                    TextButton.icon(
+                      onPressed: _clearFilters,
+                      icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
+                      label: const Text('Xóa bộ lọc'),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (results.isEmpty)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: _EmptyState(
+                icon: Icons.travel_explore,
+                message: 'Không tìm thấy địa danh phù hợp',
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              sliver: SliverList.separated(
+                itemCount: results.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 16),
+                itemBuilder: (context, index) =>
+                    PlaceCard(place: results[index]),
+              ),
+            ),
+        ],
+    );
+  }
+}
 
-            // --- Khối nội dung thông tin chi tiết ---
+class _Suggestions extends StatelessWidget {
+  const _Suggestions({required this.places, required this.onSelected});
+
+  final List<Place> places;
+  final ValueChanged<Place> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        margin: const EdgeInsets.only(top: 6),
+        child: Column(
+          children: [
+            for (final place in places)
+              ListTile(
+                dense: true,
+                leading: const Icon(
+                  Icons.place_outlined,
+                  color: AppColors.primary,
+                ),
+                title: Text(
+                  place.name,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(place.location),
+                trailing: const Icon(Icons.north_west, size: 16),
+                onTap: () => onSelected(place),
+              ),
+          ],
+        ),
+      );
+}
+
+/// Danh sách tỉnh/thành có ô tìm nhanh. Trả về tên tỉnh, hoặc chuỗi rỗng
+/// khi chọn "Tất cả".
+class _ProvincePicker extends StatefulWidget {
+  const _ProvincePicker({required this.provinces, required this.selected});
+
+  final List<String> provinces;
+  final String? selected;
+
+  @override
+  State<_ProvincePicker> createState() => _ProvincePickerState();
+}
+
+class _ProvincePickerState extends State<_ProvincePicker> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final q = normalizeVietnamese(_query.trim());
+    final items = widget.provinces
+        .where((p) => q.isEmpty || normalizeVietnamese(p).contains(q))
+        .toList();
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * .6,
+        child: Column(
+          children: [
+            const Text(
+              'Lọc theo tỉnh/thành',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: TextField(
+                onChanged: (v) => setState(() => _query = v),
+                decoration: const InputDecoration(
+                  hintText: 'Tìm tỉnh/thành',
+                  prefixIcon: Icon(Icons.search),
+                  isDense: true,
+                ),
+              ),
+            ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              child: ListView(
+                children: [
+                  if (q.isEmpty)
+                    _option(context, 'Tất cả tỉnh/thành', '',
+                        widget.selected == null),
+                  for (final p in items)
+                    _option(context, p, p, widget.selected == p),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _option(
+    BuildContext context,
+    String label,
+    String value,
+    bool selected,
+  ) =>
+      ListTile(
+        title: Text(label),
+        trailing: selected
+            ? const Icon(Icons.check, color: AppColors.primary)
+            : null,
+        onTap: () => Navigator.pop(context, value),
+      );
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.icon, required this.message});
+
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 56, color: AppColors.textMuted),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+      );
+}
+
+// -----------------------------------------------------------------------------
+// Yêu thích
+// -----------------------------------------------------------------------------
+
+class FavoritesPage extends StatelessWidget {
+  const FavoritesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final favorites = context.watch<PlaceProvider>().favoritePlaces;
+
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Địa danh yêu thích',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${favorites.length} địa danh đã lưu',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (favorites.isEmpty)
+          const SliverFillRemaining(
+            hasScrollBody: false,
+            child: _EmptyState(
+              icon: Icons.favorite_border,
+              message:
+                  'Chưa có địa danh yêu thích nào.\nBấm biểu tượng trái tim để lưu địa danh.',
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            sliver: SliverList.separated(
+              itemCount: favorites.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 16),
+              itemBuilder: (context, index) =>
+                  PlaceCard(place: favorites[index]),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Chi tiết địa danh
+// -----------------------------------------------------------------------------
+
+class PlaceDetailPage extends StatelessWidget {
+  const PlaceDetailPage({super.key, required this.placeId});
+
+  final String placeId;
+
+  @override
+  Widget build(BuildContext context) {
+    final places = context.watch<PlaceProvider>();
+    final place = places.byId(placeId);
+
+    // Địa danh có thể bị admin xoá hoặc ẩn khi người dùng đang xem.
+    if (place == null || place.isHidden) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const _EmptyState(
+          icon: Icons.location_off_outlined,
+          message: 'Địa danh này không còn hiển thị.',
+        ),
+      );
+    }
+
+    final isFavorite = places.isFavorite(place.id);
+    final hasCheckedIn = context.watch<CheckInProvider>().hasVisited(place.id);
+    final reviews = places.reviewsFor(place.id);
+    final rating = places.ratingOf(place);
+    final reviewCount = places.reviewCountOf(place);
+
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            expandedHeight: 260,
+            backgroundColor: AppColors.surface,
+            foregroundColor: AppColors.textPrimary,
+            title: const Text('Chi tiết địa danh'),
+            actions: [
+              IconButton(
+                tooltip: isFavorite ? 'Bỏ yêu thích' : 'Lưu yêu thích',
+                onPressed: () => places.toggleFavorite(place.id),
+                icon: Icon(
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavorite ? Colors.red : null,
+                ),
+              ),
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              background: AppNetworkImage(place.imageUrl),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.all(20),
+            sliver: SliverList.list(
+              children: [
+                Text(
+                  place.name,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                _LocationRow(place.address, fontSize: 15),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    // 🖼️ Banner Hình ảnh thực tế lớn
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Image.network(
-                        place.imageUrl,
-                        height: 220,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          height: 220,
-                          color: const Color(0xFFE2E8F0),
-                          child: const Center(
-                            child: Icon(Icons.broken_image,
-                                color: Colors.grey, size: 48),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Tên địa danh lớn
+                    _Tag(place.category),
+                    RatingStars(rating: rating, size: 18),
                     Text(
-                      place.name,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                      rating == 0
+                          ? 'Chưa có đánh giá'
+                          : '${rating.toStringAsFixed(1)} · $reviewCount đánh giá',
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: place.hasCoordinates
+                            ? () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => MapScreen(
+                                      destination:
+                                          LatLng(place.lat!, place.lng!),
+                                      destinationName: place.name,
+                                    ),
+                                  ),
+                                )
+                            : null,
+                        icon: const Icon(Icons.map_outlined),
+                        label: Text(
+                          place.hasCoordinates ? 'Xem bản đồ' : 'Chưa có toạ độ',
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-
-                    // Địa điểm
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.location_on_outlined,
-                          size: 18,
-                          color: Color(0xFF475569),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          place.location,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            color: Color(0xFF475569),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Tag Danh mục & Đánh giá
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      runSpacing: 8,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFCCFBF1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            place.category,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Color(0xFF0F766E),
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        const Icon(Icons.star, color: Colors.amber, size: 20),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${place.rating} (${place.reviewCount} đánh giá)',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF475569),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Đoạn văn bản Giới thiệu
-                    const Text(
-                      'Giới thiệu',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      place.description,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Color(0xFF475569),
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
+                    const SizedBox(width: 12),
+                    Expanded(
                       child: FilledButton.icon(
                         onPressed: () => Navigator.push(
                           context,
@@ -808,17 +782,293 @@ class _PlaceDetailPageState extends State<PlaceDetailPage> {
                             builder: (_) => CheckInPage(initialPlace: place),
                           ),
                         ),
-                        icon: Icon(hasCheckedIn ? Icons.check_circle_outline : Icons.add_location_alt_outlined),
-                        label: Text(hasCheckedIn ? 'Check-in thêm lần nữa' : 'Check-in tại đây'),
+                        icon: Icon(
+                          hasCheckedIn
+                              ? Icons.check_circle_outline
+                              : Icons.add_location_alt_outlined,
+                        ),
+                        label: Text(hasCheckedIn ? 'Check-in lại' : 'Check-in'),
                       ),
                     ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 24),
+                const _SectionTitle('Giới thiệu'),
+                const SizedBox(height: 8),
+                Text(
+                  place.description,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Row(
+                  children: [
+                    const Expanded(child: _SectionTitle('Đánh giá')),
+                    TextButton.icon(
+                      onPressed: () => showReviewSheet(context, place),
+                      icon: const Icon(Icons.rate_review_outlined),
+                      label: const Text('Viết đánh giá'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (reviews.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Text(
+                      'Chưa có nhận xét nào. Hãy là người đầu tiên chia sẻ trải nghiệm!',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
+                  )
+                else
+                  for (final review in reviews) _ReviewTile(review: review),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text,
+        style: const TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          color: AppColors.textPrimary,
+        ),
+      );
+}
+
+class _ReviewTile extends StatelessWidget {
+  const _ReviewTile({required this.review});
+
+  final Review review;
+
+  @override
+  Widget build(BuildContext context) {
+    final isMine = review.authorId != null &&
+        review.authorId == context.read<ProfileProvider>().userId;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: AppColors.accent,
+                  child: Text(
+                    review.author.isEmpty ? '?' : review.author[0],
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isMine ? '${review.author} (bạn)' : review.author,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        formatDate(review.createdAt),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                RatingStars(rating: review.stars.toDouble(), size: 16),
+                if (isMine)
+                  IconButton(
+                    tooltip: 'Xóa đánh giá của bạn',
+                    onPressed: () => _confirmDelete(context),
+                    icon: const Icon(Icons.delete_outline, size: 20),
+                  )
+                else
+                  const SizedBox(width: 8),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(review.content, style: const TextStyle(height: 1.4)),
             ),
           ],
         ),
       ),
     );
   }
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final places = context.read<PlaceProvider>();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Xóa đánh giá?'),
+        content: const Text('Đánh giá của bạn sẽ bị xóa khỏi địa danh này.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Xóa'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) places.removeReview(review.id);
+  }
+}
+
+/// Mở form gửi đánh giá (số sao + nhận xét) cho [place].
+Future<void> showReviewSheet(BuildContext context, Place place) async {
+  final submitted = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _ReviewForm(place: place),
+  );
+  if (submitted == true && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Cảm ơn bạn đã đánh giá!')),
+    );
+  }
+}
+
+class _ReviewForm extends StatefulWidget {
+  const _ReviewForm({required this.place});
+
+  final Place place;
+
+  @override
+  State<_ReviewForm> createState() => _ReviewFormState();
+}
+
+class _ReviewFormState extends State<_ReviewForm> {
+  static const minLength = 10;
+  final _formKey = GlobalKey<FormState>();
+  final _content = TextEditingController();
+  int _stars = 0;
+  bool _starsError = false;
+
+  @override
+  void dispose() {
+    _content.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final formOk = _formKey.currentState!.validate();
+    setState(() => _starsError = _stars == 0);
+    if (!formOk || _stars == 0) return;
+    final profile = context.read<ProfileProvider>();
+    context.read<PlaceProvider>().addReview(
+          placeId: widget.place.id,
+          author: profile.name,
+          authorId: profile.userId,
+          stars: _stars,
+          content: _content.text,
+        );
+    Navigator.pop(context, true);
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          MediaQuery.viewInsetsOf(context).bottom + 20,
+        ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Đánh giá ${widget.place.name}',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 1; i <= 5; i++)
+                    IconButton(
+                      tooltip: '$i sao',
+                      onPressed: () => setState(() {
+                        _stars = i;
+                        _starsError = false;
+                      }),
+                      icon: Icon(
+                        i <= _stars
+                            ? Icons.star_rounded
+                            : Icons.star_outline_rounded,
+                        color: AppColors.star,
+                        size: 36,
+                      ),
+                    ),
+                ],
+              ),
+              if (_starsError)
+                const Center(
+                  child: Text(
+                    'Vui lòng chọn số sao',
+                    style: TextStyle(color: AppColors.danger, fontSize: 12),
+                  ),
+                ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _content,
+                minLines: 3,
+                maxLines: 5,
+                maxLength: 500,
+                decoration: const InputDecoration(
+                  labelText: 'Nhận xét của bạn',
+                  hintText: 'Chia sẻ trải nghiệm thực tế tại địa danh này',
+                  alignLabelWithHint: true,
+                ),
+                validator: (v) => (v?.trim().length ?? 0) < minLength
+                    ? 'Nhận xét cần ít nhất $minLength ký tự'
+                    : null,
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _submit,
+                  child: const Text('Gửi đánh giá'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
 }

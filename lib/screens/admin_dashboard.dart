@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../provider/admin_provider.dart';
+import '../services/session_service.dart';
 
 const _teal = Color(0xFF0F766E);
 const _ink = Color(0xFF0F172A);
@@ -288,13 +289,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
         PopupMenuButton<String>(
           tooltip: 'Tài khoản',
           onSelected: (v) {
-            if (v == 'logout') {
-              Navigator.pushNamedAndRemoveUntil(
-                context,
-                '/login',
-                (_) => false,
-              );
-            }
+            if (v == 'logout') SessionService.signOut(context);
           },
           itemBuilder: (_) => const [
             PopupMenuItem(value: 'logout', child: Text('Đăng xuất demo')),
@@ -616,6 +611,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
     'Bài viết' => [
       'Tiêu đề',
       'Tác giả',
+      'Danh mục',
       'Mô tả ngắn',
       'Nội dung',
       'Ảnh',
@@ -755,11 +751,22 @@ class _RecordDialogState extends State<_RecordDialog> {
                           ),
                           isDense: true,
                         );
-                        String? validator(String? v) =>
-                            optional.contains(field) ||
-                                (v != null && v.trim().isNotEmpty)
-                            ? null
-                            : 'Vui lòng nhập $field';
+                        String? validator(String? v) {
+                          final text = v?.trim() ?? '';
+                          if (text.isEmpty) {
+                            return optional.contains(field)
+                                ? null
+                                : 'Vui lòng nhập $field';
+                          }
+                          if (field == 'Vĩ độ' || field == 'Kinh độ') {
+                            final limit = field == 'Vĩ độ' ? 90 : 180;
+                            final n = double.tryParse(text);
+                            if (n == null || n.abs() > limit) {
+                              return '$field là số từ -$limit đến $limit';
+                            }
+                          }
+                          return null;
+                        }
 
                         if (list.isNotEmpty) {
                           final current = controllers[field]!.text;
@@ -789,6 +796,15 @@ class _RecordDialogState extends State<_RecordDialog> {
                           child: TextFormField(
                             controller: controllers[field],
                             maxLines: multiline.contains(field) ? 4 : 1,
+                            keyboardType: optional.contains(field) &&
+                                    field != 'Ảnh'
+                                ? const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                    signed: true,
+                                  )
+                                : null,
+                            autovalidateMode:
+                                AutovalidateMode.onUserInteraction,
                             decoration: decoration,
                             validator: validator,
                           ),
@@ -1157,7 +1173,8 @@ class _ManagerPageState extends State<_ManagerPage> {
 
   Widget _actions(BuildContext context, AdminRecord row) {
     final s = widget.section;
-    final canEditDelete = s != 'Đánh giá' && s != 'Tài khoản';
+    final canEdit = s != 'Đánh giá' && s != 'Tài khoản';
+    final canDelete = s != 'Tài khoản';
     return PopupMenuButton<String>(
       tooltip: 'Thao tác',
       icon: const Icon(Icons.more_horiz, color: _muted),
@@ -1174,7 +1191,7 @@ class _ManagerPageState extends State<_ManagerPage> {
         }
       },
       itemBuilder: (_) => [
-        if (canEditDelete)
+        if (canEdit)
           const PopupMenuItem(value: 'edit', child: Text('Chỉnh sửa')),
         if (s == 'Bài viết') ...const [
           PopupMenuItem(value: 'preview', child: Text('Xem trước')),
@@ -1186,7 +1203,7 @@ class _ManagerPageState extends State<_ManagerPage> {
           const PopupMenuItem(value: 'toggle', child: Text('Ẩn / khôi phục')),
         if (s == 'Tài khoản' && row.id != 'user0')
           const PopupMenuItem(value: 'toggle', child: Text('Khóa / mở khóa')),
-        if (canEditDelete)
+        if (canDelete)
           const PopupMenuItem(value: 'delete', child: Text('Xóa')),
       ],
     );
@@ -1219,7 +1236,7 @@ class _ManagerPageState extends State<_ManagerPage> {
       builder: (c) => AlertDialog(
         title: const Text('Xóa dữ liệu?'),
         content: Text(
-          'Bạn có chắc muốn xóa “${row.title}”? Thao tác này chỉ áp dụng cho dữ liệu demo trong phiên hiện tại.',
+          'Bạn có chắc muốn xóa “${row.title}”?${_deleteNote(widget.section)} Dữ liệu demo chỉ lưu trong phiên hiện tại.',
         ),
         actions: [
           TextButton(
@@ -1240,6 +1257,13 @@ class _ManagerPageState extends State<_ManagerPage> {
       );
     }
   }
+
+  String _deleteNote(String section) => switch (section) {
+    'Địa danh' => ' Các đánh giá và lượt yêu thích của địa danh cũng bị xóa.',
+    'Bài viết' => ' Bình luận của bài viết cũng bị xóa.',
+    'Đánh giá' => ' Điểm trung bình của địa danh sẽ được tính lại.',
+    _ => '',
+  };
 
   void _preview(BuildContext context, AdminRecord r) => showDialog<void>(
     context: context,

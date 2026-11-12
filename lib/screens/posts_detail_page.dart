@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../widgets/comments_bottom_sheet.dart';
 import '../provider/comment_provider.dart';
 import '../provider/post_provider.dart';
+import '../services/community_share_service.dart';
 
 class PostDetailPage extends StatelessWidget {
   final String postId;
@@ -13,7 +14,13 @@ class PostDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final postProvider = Provider.of<PostProvider>(context);
 
-    final post = postProvider.posts.firstWhere((p) => p.id == postId);
+    final post = postProvider.byId(postId);
+    if (post == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: Text('Bài viết không còn tồn tại.')),
+      );
+    }
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -35,7 +42,15 @@ class PostDetailPage extends StatelessWidget {
               postProvider.toggleBookmark(post.id);
             },
           ),
-          IconButton(icon: const Icon(Icons.share_outlined), onPressed: () {}),
+          IconButton(
+            tooltip: 'Chia sẻ',
+            icon: const Icon(Icons.share_outlined),
+            onPressed: () => CommunityShareService.sharePost(
+              context: context,
+              title: post.title,
+              content: post.summary,
+            ),
+          ),
         ],
       ),
       body: SingleChildScrollView(

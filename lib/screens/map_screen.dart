@@ -13,7 +13,11 @@ import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 const String googleApiKey = MapsConfig.apiKey;
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key});
+  const MapScreen({super.key, this.destination, this.destinationName});
+
+  /// Điểm đến (vd: toạ độ địa danh). Bỏ trống thì dùng điểm mẫu Chợ Bến Thành.
+  final LatLng? destination;
+  final String? destinationName;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -47,6 +51,11 @@ class _MapScreenState extends State<MapScreen> {
   @override
   void initState() {
     super.initState();
+    final destination = widget.destination;
+    if (destination != null) {
+      _currentDestination = destination;
+      _destinationController.text = widget.destinationName ?? 'Điểm đến';
+    }
     if (_isSupported) _setupInitialRoute();
   }
 
@@ -78,7 +87,7 @@ class _MapScreenState extends State<MapScreen> {
         Marker(
           markerId: const MarkerId('origin'),
           position: _currentOrigin,
-          infoWindow: const InfoWindow(title: 'Điểm đi'),
+          infoWindow: InfoWindow(title: _originController.text),
           icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
         ),
       );
@@ -86,7 +95,7 @@ class _MapScreenState extends State<MapScreen> {
         Marker(
           markerId: const MarkerId('destination'),
           position: _currentDestination,
-          infoWindow: const InfoWindow(title: 'Điểm đến'),
+          infoWindow: InfoWindow(title: _destinationController.text),
           icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
         ),
       );

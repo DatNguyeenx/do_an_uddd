@@ -45,12 +45,11 @@ class CommentProvider extends ChangeNotifier {
 
   // 📍 Tính tổng số bình luận (gồm cả reply) của một bài viết
   int getCommentCount(String postId) {
-    int total = 0;
-    final postComments = _comments.where((c) => c.postId == postId);
-    for (var comment in postComments) {
-      total += 1 + comment.replies.length;
-    }
-    return total;
+    int countTree(Comment comment) =>
+        1 + comment.replies.fold<int>(0, (sum, reply) => sum + countTree(reply));
+    return _comments
+        .where((c) => c.postId == postId)
+        .fold<int>(0, (sum, comment) => sum + countTree(comment));
   }
 
   void removeCommentsForPost(String postId) {

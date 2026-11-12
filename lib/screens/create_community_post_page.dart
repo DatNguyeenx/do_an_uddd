@@ -28,8 +28,10 @@ class _CreateCommunityPostPageState extends State<CreateCommunityPostPage> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
+    final profile = context.read<ProfileProvider>();
     context.read<PostProvider>().addCommunityPost(
-          author: context.read<ProfileProvider>().name,
+          author: profile.name,
+          authorId: profile.userId,
           title: _title.text.trim(),
           content: _content.text.trim(),
           category: _category,
@@ -69,7 +71,7 @@ class _CreateCommunityPostPageState extends State<CreateCommunityPostPage> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: _category,
+                initialValue: _category,
                 decoration: const InputDecoration(
                   labelText: 'Danh mục',
                   border: OutlineInputBorder(),

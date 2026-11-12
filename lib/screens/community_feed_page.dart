@@ -5,6 +5,7 @@ import '../constants/app_colors.dart';
 import '../models/comment.dart';
 import '../provider/comment_provider.dart';
 import '../provider/post_provider.dart';
+import '../provider/profile_provider.dart';
 import '../services/community_share_service.dart';
 import 'create_community_post_page.dart';
 
@@ -121,7 +122,7 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Xóa bài viết?'),
-        content: const Text('Bài viết sẽ bị xóa khỏi dữ liệu demo hiện tại.'),
+        content: const Text('Bài viết và các bình luận của bài sẽ bị xóa.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Hủy')),
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Xóa')),
@@ -155,6 +156,7 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
         body: Consumer<PostProvider>(
           builder: (context, posts, _) {
             final commentProvider = context.watch<CommentProvider>();
+            final myId = context.read<ProfileProvider>().userId;
             final query = _query.trim().toLowerCase();
             final visible = posts.communityPosts.where((post) {
               final matchesSearch = '${post.title} ${post.summary} ${post.author}'.toLowerCase().contains(query);
@@ -227,7 +229,9 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
                                     Text(post.author, style: const TextStyle(fontWeight: FontWeight.w700)),
                                     Text('${post.date} · ${post.categories.join(' · ')}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                                   ])),
+                                  if (post.authorId == myId)
                                   PopupMenuButton<String>(
+                                    tooltip: 'Tùy chọn bài viết',
                                     onSelected: (value) { if (value == 'delete') _deletePost(post.id); },
                                     itemBuilder: (_) => const [PopupMenuItem(value: 'delete', child: Text('Xóa bài viết'))],
                                   ),

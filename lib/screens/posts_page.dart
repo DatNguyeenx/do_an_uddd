@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/post.dart';
 import '../provider/post_provider.dart';
 import 'posts_detail_page.dart';
 
@@ -12,6 +13,9 @@ class PostsPage extends StatefulWidget {
 }
 
 class _PostsPageState extends State<PostsPage> {
+  static const _fallbackImage =
+      'https://images.unsplash.com/photo-1528127269322-539801943592?w=600';
+
   final Set<String> _selectedCategories = {'Tất cả'};
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
@@ -41,18 +45,7 @@ class _PostsPageState extends State<PostsPage> {
     super.dispose();
   }
 
-  String _getImageUrl(String postId) {
-    final Map<String, String> imageMap = {
-      '1': 'https://images.unsplash.com/photo-1528127269322-539801943592',
-      '2': 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb',
-      '3': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1',
-    };
-    return imageMap[postId] ??
-        'https://images.unsplash.com/photo-1528127269322-539801943592';
-  }
-
-  Widget _buildFeaturedCard(BuildContext context, dynamic post) {
-    final imageUrl = _getImageUrl(post.id.toString());
+  Widget _buildFeaturedCard(BuildContext context, Post post) {
 
     return Container(
       width: 280,
@@ -60,7 +53,7 @@ class _PostsPageState extends State<PostsPage> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         image: DecorationImage(
-          image: NetworkImage(imageUrl),
+          image: NetworkImage(post.imageUrl ?? _fallbackImage),
           fit: BoxFit.cover,
         ),
       ),
@@ -95,7 +88,7 @@ class _PostsPageState extends State<PostsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  post.title ?? '',
+                  post.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -106,7 +99,7 @@ class _PostsPageState extends State<PostsPage> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  post.author ?? '',
+                  post.author,
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 12,
@@ -123,7 +116,7 @@ class _PostsPageState extends State<PostsPage> {
   @override
   Widget build(BuildContext context) {
     final postProvider = Provider.of<PostProvider>(context);
-    final articlePosts = postProvider.posts.where((post) => !post.isCommunity).toList();
+    final articlePosts = postProvider.articles;
 
     final filteredPosts = articlePosts.where((post) {
       final matchesCategory = _selectedCategories.isEmpty ||

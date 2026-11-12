@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 import 'package:provider/provider.dart';
 import '../provider/profile_provider.dart';
+import '../services/session_service.dart';
 import 'edit_profile_page.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -53,7 +54,7 @@ class ProfileScreen extends StatelessWidget {
                         ? null
                         : NetworkImage(profile.avatarUrl!),
                     onForegroundImageError:
-                        profile.avatarUrl == null ? null : (_, __) {},
+                        profile.avatarUrl == null ? null : (_, _) {},
                     backgroundColor: lightTeal,
                     child: Icon(
                       Icons.person,
@@ -174,10 +175,7 @@ class ProfileScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  onPressed: () {
-                    Navigator.of(context)
-                        .pushNamedAndRemoveUntil('/login', (route) => false);
-                  },
+                  onPressed: () => SessionService.signOut(context),
                   icon: const Icon(Icons.logout),
                   label: const Text(
                     'Đăng xuất',

@@ -1,36 +1,17 @@
-// lib/places_data.dart
+import '../models/place.dart';
 
-class Place {
-  final String id;
-  final String name;
-  final String location;
-  final String category;
-  final double rating;
-  final int reviewCount;
-  final String description;
-  final String imageUrl; // ➕ 1. Thêm trường imageUrl
-  bool isFavorite;
+export '../models/place.dart';
 
-  Place({
-    required this.id,
-    required this.name,
-    required this.location,
-    required this.category,
-    required this.rating,
-    required this.reviewCount,
-    required this.description,
-    required this.imageUrl, // ➕ 2. Thêm vào constructor
-    this.isFavorite = false,
-  });
-}
-
-// ➕ 3. Cập nhật danh sách dữ liệu kèm link ảnh
-final List<Place> samplePlaces = [
+/// 15 địa danh mẫu. Toạ độ là vị trí gần đúng của trung tâm địa danh
+/// (dùng cho bản đồ, cần xác nhận lại nếu cần độ chính xác cao).
+const List<Place> samplePlaces = [
   Place(
     id: '1',
     name: 'Vịnh Hạ Long',
     location: 'Quảng Ninh',
     category: 'Biển',
+    lat: 20.9101,
+    lng: 107.1839,
     rating: 4.8,
     reviewCount: 128,
     description: 'Vịnh Hạ Long là một trong những kỳ quan...',
@@ -42,6 +23,8 @@ final List<Place> samplePlaces = [
     name: 'Thành phố Đà Lạt',
     location: 'Lâm Đồng',
     category: 'Núi',
+    lat: 11.9404,
+    lng: 108.4583,
     rating: 4.9,
     reviewCount: 256,
     description: 'Đà Lạt thu hút du khách bởi khí hậu mát mẻ...',
@@ -53,6 +36,8 @@ final List<Place> samplePlaces = [
     name: 'Phố cổ Hội An',
     location: 'Quảng Nam',
     category: 'Văn hóa',
+    lat: 15.8801,
+    lng: 108.338,
     rating: 4.7,
     reviewCount: 190,
     description: 'Phố cổ Hội An mang vẻ đẹp cổ kính...',
@@ -64,6 +49,8 @@ final List<Place> samplePlaces = [
     name: 'Đảo Phú Quốc',
     location: 'Kiên Giang',
     category: 'Biển',
+    lat: 10.2899,
+    lng: 103.984,
     rating: 4.9,
     reviewCount: 950,
     description:
@@ -76,6 +63,8 @@ final List<Place> samplePlaces = [
     name: 'Bãi biển Nha Trang',
     location: 'Khánh Hòa',
     category: 'Biển',
+    lat: 12.2388,
+    lng: 109.1967,
     rating: 4.7,
     reviewCount: 820,
     description:
@@ -88,6 +77,8 @@ final List<Place> samplePlaces = [
     name: 'Mũi Né',
     location: 'Bình Thuận',
     category: 'Biển',
+    lat: 10.9333,
+    lng: 108.2872,
     rating: 4.6,
     reviewCount: 640,
     description:
@@ -100,6 +91,8 @@ final List<Place> samplePlaces = [
     name: 'Quần đảo Côn Đảo',
     location: 'Bà Rịa - Vũng Tàu',
     category: 'Biển',
+    lat: 8.6826,
+    lng: 106.6091,
     rating: 4.9,
     reviewCount: 430,
     description:
@@ -112,6 +105,8 @@ final List<Place> samplePlaces = [
     name: 'Thị trấn Sa Pa',
     location: 'Lào Cai',
     category: 'Núi',
+    lat: 20.847,
+    lng: 104.638,
     rating: 4.8,
     reviewCount: 1780,
     description:
@@ -124,6 +119,8 @@ final List<Place> samplePlaces = [
     name: 'Đỉnh Mẫu Sơn',
     location: 'Lạng Sơn',
     category: 'Núi',
+    lat: 22.3364,
+    lng: 103.8438,
     rating: 4.5,
     reviewCount: 310,
     description:
@@ -136,6 +133,8 @@ final List<Place> samplePlaces = [
     name: 'Hà Giang - Cao nguyên đá',
     location: 'Hà Giang',
     category: 'Núi',
+    lat: 21.853,
+    lng: 106.938,
     rating: 4.9,
     reviewCount: 1420,
     description:
@@ -148,6 +147,8 @@ final List<Place> samplePlaces = [
     name: 'Mộc Châu',
     location: 'Sơn La',
     category: 'Núi',
+    lat: 23.279,
+    lng: 105.362,
     rating: 4.7,
     reviewCount: 890,
     description:
@@ -160,6 +161,8 @@ final List<Place> samplePlaces = [
     name: 'Cố đô Huế',
     location: 'Thừa Thiên Huế',
     category: 'Văn hóa',
+    lat: 16.4698,
+    lng: 107.5786,
     rating: 4.7,
     reviewCount: 1350,
     description:
@@ -172,6 +175,8 @@ final List<Place> samplePlaces = [
     name: 'Quần thể Tràng An',
     location: 'Ninh Bình',
     category: 'Văn hóa',
+    lat: 20.2526,
+    lng: 105.915,
     rating: 4.9,
     reviewCount: 1620,
     description:
@@ -184,6 +189,8 @@ final List<Place> samplePlaces = [
     name: 'Chùa Bái Đính',
     location: 'Ninh Bình',
     category: 'Văn hóa',
+    lat: 20.2756,
+    lng: 105.864,
     rating: 4.6,
     reviewCount: 780,
     description:
@@ -196,6 +203,8 @@ final List<Place> samplePlaces = [
     name: 'Chợ Bến Thành',
     location: 'TP. Hồ Chí Minh',
     category: 'Văn hóa',
+    lat: 10.7725,
+    lng: 106.698,
     rating: 4.5,
     reviewCount: 1100,
     description:
