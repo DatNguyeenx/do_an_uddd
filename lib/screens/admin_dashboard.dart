@@ -17,6 +17,7 @@ const _sections = [
   'Tỉnh/thành',
   'Loại hình',
   'Bài viết',
+  'Cộng đồng',
   'Đánh giá',
   'Tài khoản',
 ];
@@ -26,6 +27,7 @@ const _icons = [
   Icons.location_city_outlined,
   Icons.category_outlined,
   Icons.article_outlined,
+  Icons.forum_outlined,
   Icons.star_outline,
   Icons.people_outline,
 ];
@@ -862,14 +864,14 @@ class _ManagerPageState extends State<_ManagerPage> {
   final Map<String, String> filters = {};
 
   bool get _canCreate =>
-      widget.section != 'Đánh giá' && widget.section != 'Tài khoản';
+      !const ['Cộng đồng', 'Đánh giá', 'Tài khoản'].contains(widget.section);
 
   @override
   Widget build(BuildContext context) {
     final all = widget.data.of(widget.section);
     final filterFields = switch (widget.section) {
       'Địa danh' => ['Tỉnh/thành', 'Loại hình'],
-      'Bài viết' || 'Đánh giá' || 'Tài khoản' => ['Trạng thái'],
+      'Bài viết' || 'Cộng đồng' || 'Đánh giá' || 'Tài khoản' => ['Trạng thái'],
       _ => const <String>[],
     };
     final visible = all.where((r) {
@@ -1004,6 +1006,7 @@ class _ManagerPageState extends State<_ManagerPage> {
     'Loại hình' => 'Phân loại trải nghiệm du lịch.',
     'Bài viết' => 'Quản lý nội dung cẩm nang du lịch.',
     'Đánh giá' => 'Kiểm duyệt phản hồi của cộng đồng.',
+    'Cộng đồng' => 'Kiểm duyệt bài người dùng đăng: ẩn hoặc xóa bài vi phạm.',
     'Tài khoản' => 'Theo dõi trạng thái tài khoản người dùng.',
     _ => 'Thông tin quản trị nội bộ.', // FIX: wildcard đúng cú pháp
   };
@@ -1026,6 +1029,14 @@ class _ManagerPageState extends State<_ManagerPage> {
     'Tỉnh/thành' => ['Tên', 'Số địa danh', 'Mô tả'],
     'Loại hình' => ['Tên', 'Số địa danh', 'Mô tả'],
     'Bài viết' => ['Tiêu đề', 'Tác giả', 'Ngày cập nhật', 'Trạng thái'],
+    'Cộng đồng' => [
+      'Tiêu đề',
+      'Tác giả',
+      'Ngày đăng',
+      'Lượt thích',
+      'Bình luận',
+      'Trạng thái',
+    ],
     'Đánh giá' => [
       'Người dùng',
       'Địa danh',
@@ -1173,7 +1184,7 @@ class _ManagerPageState extends State<_ManagerPage> {
 
   Widget _actions(BuildContext context, AdminRecord row) {
     final s = widget.section;
-    final canEdit = s != 'Đánh giá' && s != 'Tài khoản';
+    final canEdit = !const ['Cộng đồng', 'Đánh giá', 'Tài khoản'].contains(s);
     final canDelete = s != 'Tài khoản';
     return PopupMenuButton<String>(
       tooltip: 'Thao tác',
@@ -1193,6 +1204,10 @@ class _ManagerPageState extends State<_ManagerPage> {
       itemBuilder: (_) => [
         if (canEdit)
           const PopupMenuItem(value: 'edit', child: Text('Chỉnh sửa')),
+        if (s == 'Cộng đồng') ...const [
+          PopupMenuItem(value: 'preview', child: Text('Xem nội dung')),
+          PopupMenuItem(value: 'toggle', child: Text('Ẩn / hiển thị')),
+        ],
         if (s == 'Bài viết') ...const [
           PopupMenuItem(value: 'preview', child: Text('Xem trước')),
           PopupMenuItem(value: 'toggle', child: Text('Xuất bản / ẩn')),
@@ -1260,7 +1275,7 @@ class _ManagerPageState extends State<_ManagerPage> {
 
   String _deleteNote(String section) => switch (section) {
     'Địa danh' => ' Các đánh giá và lượt yêu thích của địa danh cũng bị xóa.',
-    'Bài viết' => ' Bình luận của bài viết cũng bị xóa.',
+    'Bài viết' || 'Cộng đồng' => ' Bình luận của bài viết cũng bị xóa.',
     'Đánh giá' => ' Điểm trung bình của địa danh sẽ được tính lại.',
     _ => '',
   };

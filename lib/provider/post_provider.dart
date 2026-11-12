@@ -69,7 +69,13 @@ class PostProvider extends ChangeNotifier {
   List<Post> get allArticles =>
       _posts.where((p) => !p.isCommunity).toList(growable: false);
 
-  List<Post> get communityPosts =>
+  /// Bài cộng đồng người dùng được thấy (admin chưa ẩn).
+  List<Post> get communityPosts => _posts
+      .where((p) => p.isCommunity && p.status != PostStatus.hidden)
+      .toList(growable: false);
+
+  /// Tất cả bài cộng đồng, kể cả bài bị ẩn (dùng cho admin kiểm duyệt).
+  List<Post> get allCommunityPosts =>
       _posts.where((p) => p.isCommunity).toList(growable: false);
 
   Post? byId(String id) {

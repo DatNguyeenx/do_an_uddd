@@ -106,6 +106,30 @@ void main() {
     expect(admin.of('Đánh giá').any((r) => r.id == review.id), isFalse);
   });
 
+  test('ẩn bài cộng đồng thì người dùng không thấy, admin vẫn thấy', () {
+    final post = posts.communityPosts.first;
+    final record = admin.of('Cộng đồng').firstWhere((r) => r.id == post.id);
+    expect(record.status, 'Đang hiển thị');
+
+    admin.toggle(record);
+    expect(posts.communityPosts.any((p) => p.id == post.id), isFalse);
+    expect(admin.of('Cộng đồng').firstWhere((r) => r.id == post.id).status, 'Đã ẩn');
+
+    admin.toggle(admin.of('Cộng đồng').firstWhere((r) => r.id == post.id));
+    expect(posts.communityPosts.any((p) => p.id == post.id), isTrue);
+  });
+
+  test('xoá bài cộng đồng xoá luôn bình luận', () {
+    final post = posts.communityPosts.first;
+    comments.addComment(postId: post.id, content: 'Bình luận vi phạm');
+    final record = admin.of('Cộng đồng').firstWhere((r) => r.id == post.id);
+    expect(record.values['Bình luận'], '1');
+
+    admin.remove('Cộng đồng', record);
+    expect(posts.byId(post.id), isNull);
+    expect(comments.getCommentCount(post.id), 0);
+  });
+
   test('khoá tài khoản đổi trạng thái', () {
     final account = admin.of('Tài khoản')[1];
     admin.toggle(account, on: 'Hoạt động', off: 'Đã khóa');

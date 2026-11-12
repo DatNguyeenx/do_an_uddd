@@ -36,6 +36,7 @@ class AdminProvider extends ChangeNotifier {
   }) {
     _places.addListener(notifyListeners);
     _posts.addListener(notifyListeners);
+    _comments?.addListener(notifyListeners);
   }
 
   final PlaceProvider _places;
@@ -66,6 +67,7 @@ class AdminProvider extends ChangeNotifier {
   void dispose() {
     _places.removeListener(notifyListeners);
     _posts.removeListener(notifyListeners);
+    _comments?.removeListener(notifyListeners);
     super.dispose();
   }
 
@@ -98,6 +100,7 @@ class AdminProvider extends ChangeNotifier {
                 ))
             .toList(),
         'Bài viết' => _posts.allArticles.map(_postRecord).toList(),
+        'Cộng đồng' => _posts.allCommunityPosts.map(_communityRecord).toList(),
         'Đánh giá' => _places.reviews
             .map((r) => AdminRecord(
                   r.id,
@@ -146,6 +149,21 @@ class AdminProvider extends ChangeNotifier {
           'Trạng thái': p.status.label,
         },
         section: 'Bài viết',
+      );
+
+  AdminRecord _communityRecord(Post p) => AdminRecord(
+        p.id,
+        {
+          'Tiêu đề': p.title,
+          'Tác giả': p.author,
+          'Danh mục': p.categories.join(', '),
+          'Ngày đăng': p.date,
+          'Nội dung': p.content,
+          'Lượt thích': '${p.likeCount}',
+          'Bình luận': '${_comments?.getCommentCount(p.id) ?? 0}',
+          'Trạng thái': p.status == PostStatus.hidden ? hidden : visible,
+        },
+        section: 'Cộng đồng',
       );
 
   // ---------------------------------------------------------------------------
@@ -237,7 +255,7 @@ class AdminProvider extends ChangeNotifier {
         _places.removeProvince(row.id);
       case 'Loại hình':
         _places.removeCategory(row.id);
-      case 'Bài viết':
+      case 'Bài viết' || 'Cộng đồng':
         _posts.removePost(row.id);
         _comments?.removeCommentsForPost(row.id);
       case 'Đánh giá':
@@ -263,6 +281,11 @@ class AdminProvider extends ChangeNotifier {
         _places.setReviewHidden(row.id, next == hidden);
       case 'Bài viết':
         _posts.setStatus(row.id, PostStatus.fromLabel(next));
+      case 'Cộng đồng':
+        _posts.setStatus(
+          row.id,
+          next == hidden ? PostStatus.hidden : PostStatus.published,
+        );
       default:
         row.values[field] = next;
         notifyListeners();
