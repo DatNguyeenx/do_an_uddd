@@ -14,7 +14,8 @@ const List<Place> samplePlaces = [
     lng: 107.1839,
     rating: 4.8,
     reviewCount: 128,
-    description: 'Vịnh Hạ Long là một trong những kỳ quan...',
+    description:
+        'Di sản thiên nhiên thế giới với gần 2.000 đảo đá vôi nhấp nhô trên mặt nước xanh ngọc, nổi tiếng với hang Sửng Sốt, đảo Ti Tốp và trải nghiệm chèo kayak, nghỉ đêm trên du thuyền.',
     imageUrl:
         'https://images.unsplash.com/photo-1528127269322-539801943592?w=600',
   ),
@@ -27,7 +28,8 @@ const List<Place> samplePlaces = [
     lng: 108.4583,
     rating: 4.9,
     reviewCount: 256,
-    description: 'Đà Lạt thu hút du khách bởi khí hậu mát mẻ...',
+    description:
+        'Thành phố ngàn hoa trên cao nguyên Lâm Viên, khí hậu mát mẻ quanh năm, nổi tiếng với hồ Xuân Hương, đồi chè Cầu Đất, những quán cà phê săn mây và chợ đêm sôi động.',
     imageUrl:
         'https://vstatic.vietnam.vn/vietnam/resource/IMAGE/2025/1/19/ee6ebc59825f4871997c8782281b485a',
   ),
@@ -40,7 +42,8 @@ const List<Place> samplePlaces = [
     lng: 108.338,
     rating: 4.7,
     reviewCount: 190,
-    description: 'Phố cổ Hội An mang vẻ đẹp cổ kính...',
+    description:
+        'Thương cảng cổ được UNESCO công nhận là di sản văn hóa thế giới, với Chùa Cầu, những dãy nhà tường vàng, đêm phố đèn lồng lung linh bên sông Hoài và ẩm thực Cao Lầu, Mì Quảng.',
     imageUrl:
         'https://tinviettravel.com.vn/uploads/cam-nang-du-lich/2025_07/hoi-an-6.jpg',
   ),
@@ -166,7 +169,7 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 1350,
     description:
-        'Cố đô Huế lưu giữ quần thể di tích Đại Nội cổ kính, các lăng tăm triều Nguyễn cùng nét văn hóa sông Hương trầm mặc.',
+        'Cố đô Huế lưu giữ quần thể di tích Đại Nội cổ kính, các lăng tẩm triều Nguyễn cùng nét văn hóa sông Hương trầm mặc.',
     imageUrl:
         'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQxze2EixMQIZMP7e_NtbrTN3chtP61297G5d5oRMQepQ&s=10',
   ),
