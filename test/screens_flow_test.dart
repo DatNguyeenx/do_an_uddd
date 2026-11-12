@@ -1,0 +1,106 @@
+import 'package:do_an/main.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void _phoneSize(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 2.5;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> _login(WidgetTester tester) async {
+  _phoneSize(tester);
+  await tester.pumpWidget(const MyApp());
+  final fields = find.byType(TextField);
+  await tester.enterText(fields.at(0), 'demo@vietdi.vn');
+  await tester.enterText(fields.at(1), '123456');
+  await tester.tap(find.widgetWithText(ElevatedButton, 'Đăng nhập'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('Cộng đồng: chỉ bài của mình mới có nút xóa', (tester) async {
+    await _login(tester);
+    await tester.tap(find.text('Cộng đồng').last);
+    await tester.pumpAndSettle();
+
+    // Ba bài mẫu của người khác: không có menu xóa.
+    expect(find.byTooltip('Tùy chọn bài viết'), findsNothing);
+
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Đăng bài'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Tiêu đề'),
+      'Kinh nghiệm đi Sa Pa mùa lúa chín',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nội dung'),
+      'Nên đi vào tháng 9, thuê xe máy để chủ động lịch trình.',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Đăng bài'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kinh nghiệm đi Sa Pa mùa lúa chín'), findsOneWidget);
+    expect(find.byTooltip('Tùy chọn bài viết'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Tùy chọn bài viết'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xóa bài viết'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Xóa'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kinh nghiệm đi Sa Pa mùa lúa chín'), findsNothing);
+  });
+
+  testWidgets('Check-in một địa danh và xem lịch sử', (tester) async {
+    await _login(tester);
+    await tester.tap(find.byTooltip('Check-in và lịch sử'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Xem và check-in').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xác nhận check-in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lịch sử check-in'), findsOneWidget);
+    expect(find.text('1 lần check-in · 1 địa điểm'), findsOneWidget);
+  });
+
+  testWidgets('Admin thêm tỉnh/thành và ẩn bài cộng đồng', (tester) async {
+    tester.view.physicalSize = const Size(2800, 1800);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+    await tester.tap(find.text('Mở giao diện quản trị demo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Không gian quản trị'), findsOneWidget);
+
+    await tester.tap(find.text('Tỉnh/thành').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Thêm tỉnh/thành'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Tên'), 'Quảng Ngãi');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Mô tả'),
+      'Đảo Lý Sơn, biển Mỹ Khê',
+    );
+    await tester.tap(find.text('Lưu thay đổi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quảng Ngãi'), findsOneWidget);
+
+    await tester.tap(find.text('Cộng đồng').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Đã ẩn'), findsNothing);
+
+    // Bảng cuộn ngang: kéo cột "Thao tác" vào khung nhìn trước khi bấm.
+    await tester.ensureVisible(find.byTooltip('Thao tác').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Thao tác').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ẩn / hiển thị'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã ẩn'), findsOneWidget);
+  });
+}
