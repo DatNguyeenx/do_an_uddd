@@ -7,7 +7,8 @@ import '../utils/text_utils.dart';
 /// Dữ liệu chỉ nằm trong bộ nhớ.
 class PostProvider extends ChangeNotifier {
   PostProvider({List<Post>? posts, bool seedCommunity = true})
-      : _posts = List<Post>.of(posts ?? samplePosts) {
+      // copyWith tạo bản sao để lượt thích/lưu không sửa dữ liệu mẫu dùng chung.
+      : _posts = (posts ?? samplePosts).map((p) => p.copyWith()).toList() {
     if (seedCommunity) _posts.addAll(_demoCommunityPosts());
   }
 

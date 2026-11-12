@@ -3,12 +3,17 @@ import '../models/comment.dart';
 import '../data/sample_comments.dart';
 
 class CommentProvider extends ChangeNotifier {
-  // Khởi tạo danh sách comment từ sampleComments
-  final List<Comment> _comments = List.from(sampleComments);
+  // Sao chép sâu sampleComments để like/reply không làm thay đổi dữ liệu mẫu
+  // dùng chung (mỗi CommentProvider có bản riêng).
+  final List<Comment> _comments = sampleComments.map(_clone).toList();
+
+  static Comment _clone(Comment c) =>
+      c.copyWith(replies: c.replies.map(_clone).toList());
 
   // 📍 Thêm biến lưu tên người dùng hiện tại dùng chung cho toàn ứng dụng
   String _currentAuthorName = 'Nguyễn Văn X';
   String get currentAuthorName => _currentAuthorName;
+  int _idSeed = 0;
 
   List<Comment> get comments => _comments;
 
@@ -65,7 +70,8 @@ class CommentProvider extends ChangeNotifier {
     String? parentId,
   }) {
     final newComment = Comment(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      // Thêm bộ đếm để hai bình luận gửi trong cùng mili-giây không trùng id.
+      id: '${DateTime.now().millisecondsSinceEpoch}-${_idSeed++}',
       postId: postId,
       author: _currentAuthorName, // Tự động lấy tên đang dùng trong Provider
       content: content,
