@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Tài liệu làm việc nội bộ, không đưa lên GitHub
+CLAUDE.md
+docs/*.md
