@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import '../models/place.dart';
 import '../models/post.dart';
+import '../services/remote_store.dart';
+import '../services/seed_service.dart';
 import '../utils/text_utils.dart';
 import 'account_provider.dart';
 import 'comment_provider.dart';
@@ -28,12 +30,13 @@ class AdminRecord {
 /// app. Mọi thao tác ghi thẳng vào [PlaceProvider] / [PostProvider], nên
 /// thêm–sửa–xoá–ẩn trong admin hiện ngay ở phía người dùng.
 ///
-/// Mục "Tài khoản" đọc từ [AccountProvider] (tài khoản demo trong bộ nhớ).
+/// Mục "Tài khoản" đọc từ [AccountProvider].
 class AdminProvider extends ChangeNotifier {
   AdminProvider({
     required this._places,
     required this._posts,
     this._comments,
+    this._store,
     AccountProvider? accounts,
   }) : _accounts = accounts ?? AccountProvider() {
     _places.addListener(notifyListeners);
@@ -46,6 +49,28 @@ class AdminProvider extends ChangeNotifier {
   final PostProvider _posts;
   final CommentProvider? _comments;
   final AccountProvider _accounts;
+  final RemoteStore? _store;
+  bool _seeding = false;
+
+  bool get isSeeding => _seeding;
+
+  /// Dùng Firestore nhưng chưa có địa danh nào: cho phép nạp dữ liệu mẫu.
+  bool get canSeed =>
+      _store != null && _places.isLoaded && _places.places.isEmpty;
+
+  /// Nạp dữ liệu mẫu lên Firestore (chỉ admin; Security Rules kiểm tra).
+  Future<void> seedSampleData() async {
+    final store = _store;
+    if (store == null || _seeding) return;
+    _seeding = true;
+    notifyListeners();
+    try {
+      await SeedService.seed(store);
+    } finally {
+      _seeding = false;
+      notifyListeners();
+    }
+  }
 
   static const visible = 'Đang hiển thị';
   static const hidden = 'Đã ẩn';

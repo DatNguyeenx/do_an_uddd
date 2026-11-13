@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
+import '../provider/account_provider.dart';
 import '../services/session_service.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -22,7 +23,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _register() {
+  bool _busy = false;
+
+  Future<void> _register() async {
     if (_name.text.trim().isEmpty ||
         !_email.text.trim().contains('@') ||
         _password.text.length < 6 ||
@@ -32,17 +35,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
               'Nhập đủ họ tên, email, mật khẩu ít nhất 6 ký tự và xác nhận trùng khớp.')));
       return;
     }
-    final ok = SessionService.register(
+    setState(() => _busy = true);
+    final result = await SessionService.register(
       context,
       name: _name.text,
       email: _email.text,
       password: _password.text,
     );
-    if (!ok) {
+    if (!mounted) return;
+    setState(() => _busy = false);
+    final message = switch (result) {
+      RegisterResult.success => null,
+      RegisterResult.emailInUse => 'Email này đã được sử dụng. Hãy đăng nhập.',
+      RegisterResult.weakPassword => 'Mật khẩu quá yếu, hãy dùng ít nhất 6 ký tự.',
+      RegisterResult.invalidEmail => 'Email không hợp lệ.',
+      RegisterResult.network => 'Không có kết nối mạng. Vui lòng thử lại.',
+      RegisterResult.error => 'Đăng ký không thành công. Vui lòng thử lại.',
+    };
+    if (message != null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-            content: Text('Email này đã được sử dụng. Hãy đăng nhập.')));
+        ..showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -174,14 +187,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  onPressed: _register,
-                  child: const Text(
-                    'Đăng ký',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  onPressed: _busy ? null : _register,
+                  child: _busy
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Đăng ký',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(height: 24),

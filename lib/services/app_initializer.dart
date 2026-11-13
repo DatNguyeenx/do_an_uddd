@@ -3,17 +3,25 @@ import 'package:flutter/foundation.dart';
 
 import '../firebase_options.dart';
 
-/// Cấu hình được thành viên cung cấp hiện chỉ hỗ trợ Android.
+/// Khởi tạo Firebase. Cấu hình hiện chỉ có cho Android; nền tảng khác (web,
+/// desktop, test) chạy bằng dữ liệu demo trong bộ nhớ.
 class AppInitializer {
-  static Future<void> initialize() async {
+  /// Trả về `true` nếu Firebase sẵn sàng.
+  static Future<bool> initialize() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
       debugPrint('Firebase chưa được cấu hình cho nền tảng này.');
-      return;
+      return false;
     }
-    if (Firebase.apps.isEmpty) {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+      }
+      return true;
+    } catch (e) {
+      debugPrint('Không khởi tạo được Firebase: $e');
+      return false;
     }
   }
 }

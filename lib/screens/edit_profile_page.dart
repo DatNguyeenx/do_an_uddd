@@ -53,7 +53,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   String? _avatarUrl;
 
-  void _saveProfile() {
+  bool _saving = false;
+
+  Future<void> _saveProfile() async {
+    if (_saving) return;
     if (_formKey.currentState!.validate()) {
       final userId = context.read<ProfileProvider>().userId;
       if (userId == null) return;
@@ -61,16 +64,20 @@ class _EditProfilePageState extends State<EditProfilePage> {
           Provider.of<CommentProvider>(context, listen: false);
       final newName = _nameController.text.trim();
 
-      final saved = context.read<AccountProvider>().updateInfo(
+      setState(() => _saving = true);
+      final saved = await context.read<AccountProvider>().updateInfo(
             userId,
             name: newName,
             email: _emailController.text,
             phone: _phoneController.text,
           );
+      if (!mounted) return;
+      setState(() => _saving = false);
       if (!saved) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Email này đã được tài khoản khác sử dụng.'),
+            content: Text('Không lưu được: email đã được tài khoản khác sử dụng '
+                'hoặc không thể đổi email.'),
           ),
         );
         return;
@@ -475,6 +482,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 controller: _emailController,
                 icon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
+                // Firebase cần xác minh qua email mới đổi được địa chỉ email.
+                readOnly: !context.read<AccountProvider>().canChangeEmail,
+                helperText: context.read<AccountProvider>().canChangeEmail
+                    ? null
+                    : 'Email đăng nhập không thể đổi trong ứng dụng',
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return 'Vui lòng nhập email';
@@ -656,15 +668,19 @@ class _EditProfilePageState extends State<EditProfilePage> {
     String? Function(String?)? validator,
     TextInputType keyboardType = TextInputType.text,
     List<TextInputFormatter>? inputFormatters,
+    bool readOnly = false,
+    String? helperText,
   }) {
     return TextFormField(
       controller: controller,
+      readOnly: readOnly,
       validator: validator,
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
       style: const TextStyle(fontSize: 14),
       decoration: InputDecoration(
         labelText: label,
+        helperText: helperText,
         labelStyle: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
         prefixIcon: Icon(icon, color: const Color(0xFF0F766E), size: 20),
         filled: true,

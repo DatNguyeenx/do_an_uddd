@@ -47,4 +47,27 @@ class Account {
         isLocked: isLocked ?? this.isLocked,
         joinedAt: joinedAt,
       );
+
+  /// Hồ sơ lưu ở `users/{uid}` (không lưu mật khẩu).
+  Map<String, dynamic> toMap() => {
+        'name': name,
+        'email': email,
+        'phone': phone,
+        'role': role == AccountRole.admin ? 'admin' : 'user',
+        'status': isLocked ? 'locked' : 'active',
+        'joinedAt': joinedAt,
+      };
+
+  static Account fromMap(Map<String, dynamic> m) => Account(
+        id: '${m['id']}',
+        name: '${m['name'] ?? ''}',
+        email: '${m['email'] ?? ''}',
+        password: '',
+        phone: '${m['phone'] ?? ''}',
+        role: m['role'] == 'admin' ? AccountRole.admin : AccountRole.member,
+        isLocked: m['status'] == 'locked',
+        joinedAt: m['joinedAt'] is DateTime
+            ? m['joinedAt'] as DateTime
+            : DateTime.fromMillisecondsSinceEpoch(0),
+      );
 }

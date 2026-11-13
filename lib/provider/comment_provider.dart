@@ -1,59 +1,132 @@
-import 'package:flutter/material.dart';
-import '../models/comment.dart';
-import '../data/sample_comments.dart';
+import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
+import '../data/sample_comments.dart';
+import '../models/comment.dart';
+import '../services/remote_store.dart';
+
+/// Bình luận và trả lời của bài viết.
+///
+/// Có [RemoteStore] thì đọc/ghi collection `comments` (lưu phẳng, trả lời
+/// liên kết bằng `parentId`, lượt thích theo người ở mảng `likedBy`).
 class CommentProvider extends ChangeNotifier {
-  // Sao chép sâu sampleComments để like/reply không làm thay đổi dữ liệu mẫu
-  // dùng chung (mỗi CommentProvider có bản riêng).
-  final List<Comment> _comments = sampleComments.map(_clone).toList();
+  CommentProvider({this._store})
+      // Sao chép sâu dữ liệu mẫu để like/reply không sửa bản dùng chung.
+      : _comments = _store == null ? sampleComments.map(_clone).toList() : [] {
+    _sub = _store?.watchCollection(commentsPath).listen(_onSnapshot,
+        onError: (Object e) => debugPrint('CommentProvider: $e'));
+  }
+
+  static const commentsPath = 'comments';
+
+  final RemoteStore? _store;
+  final List<Comment> _comments;
+  final Map<String, Set<String>> _likedBy = {};
+  StreamSubscription<List<Map<String, dynamic>>>? _sub;
+
+  String _currentAuthorName = 'Nguyễn Văn X';
+  String? _currentAuthorId;
+  int _idSeed = 0;
 
   static Comment _clone(Comment c) =>
       c.copyWith(replies: c.replies.map(_clone).toList());
 
-  // 📍 Thêm biến lưu tên người dùng hiện tại dùng chung cho toàn ứng dụng
-  String _currentAuthorName = 'Nguyễn Văn X';
   String get currentAuthorName => _currentAuthorName;
-  int _idSeed = 0;
-
   List<Comment> get comments => _comments;
 
-  /// Đặt tên người bình luận khi đăng nhập/đăng xuất (không đổi bình luận cũ).
-  void setCurrentAuthor(String name) {
-    _currentAuthorName = name;
-  }
-
-  // 📍 Cập nhật tên tác giả khi đổi ở trang cá nhân (dùng cho cả comment mới & cũ)
-  void updateGlobalAuthorName(String newName) {
-    if (_currentAuthorName == newName) return;
-
-    final oldName = _currentAuthorName;
-    _currentAuthorName = newName;
-
-    // Đổi tên cho tất cả các comment/reply đã tồn tại trước đó
-    void updateRecursive(List<Comment> commentList) {
-      for (int i = 0; i < commentList.length; i++) {
-        var comment = commentList[i];
-        if (comment.author == oldName) {
-          commentList[i] = comment.copyWith(author: newName);
-        }
-        if (comment.replies.isNotEmpty) {
-          updateRecursive(comment.replies);
-        }
+  void _onSnapshot(List<Map<String, dynamic>> docs) {
+    int key(Comment c) => c.createdAt?.millisecondsSinceEpoch ?? 0;
+    final all = <String, Comment>{};
+    _likedBy.clear();
+    for (final m in docs) {
+      final c = Comment.fromMap(m);
+      _likedBy[c.id] = readStringList(m['likedBy']).toSet();
+      c.isLiked = _currentAuthorId != null &&
+          _likedBy[c.id]!.contains(_currentAuthorId);
+      all[c.id] = c;
+    }
+    final roots = <Comment>[];
+    for (final c in all.values) {
+      final parent = c.parentId == null ? null : all[c.parentId];
+      if (parent == null) {
+        roots.add(c);
+      } else {
+        parent.replies.add(c);
       }
     }
-
-    updateRecursive(_comments);
+    for (final c in all.values) {
+      c.replies.sort((a, b) => key(a) - key(b));
+    }
+    roots.sort((a, b) => key(b) - key(a));
+    _comments
+      ..clear()
+      ..addAll(roots);
     notifyListeners();
   }
 
-  // 📍 Lấy danh sách comment cấp 1 theo postId
-  List<Comment> getCommentsByPostId(String postId) {
-    return _comments
-        .where((c) => c.postId == postId && c.parentId == null)
-        .toList();
+  void _write(Future<void> Function(RemoteStore store) action) {
+    final store = _store;
+    if (store == null) return;
+    action(store).catchError((Object e) => debugPrint('CommentProvider: $e'));
   }
 
-  // 📍 Tính tổng số bình luận (gồm cả reply) của một bài viết
+  /// Đặt người bình luận hiện tại khi đăng nhập/đăng xuất (không đổi bình
+  /// luận cũ).
+  void setCurrentAuthor(String name, {String? authorId}) {
+    _currentAuthorName = name;
+    if (_currentAuthorId == authorId) return;
+    _currentAuthorId = authorId;
+    if (_store != null) {
+      void mark(List<Comment> list) {
+        for (final c in list) {
+          c.isLiked =
+              authorId != null && (_likedBy[c.id]?.contains(authorId) ?? false);
+          mark(c.replies);
+        }
+      }
+
+      mark(_comments);
+      notifyListeners();
+    }
+  }
+
+  /// Đổi tên tác giả khi sửa hồ sơ: bản Firestore đổi theo `authorId`, bản
+  /// demo đổi theo tên cũ.
+  void updateGlobalAuthorName(String newName) {
+    if (_currentAuthorName == newName) return;
+    final oldName = _currentAuthorName;
+    final authorId = _currentAuthorId;
+    _currentAuthorName = newName;
+    final changed = <String, Map<String, dynamic>>{};
+
+    void rename(List<Comment> list) {
+      for (var i = 0; i < list.length; i++) {
+        final c = list[i];
+        final mine = _store == null
+            ? c.author == oldName
+            : authorId != null && c.authorId == authorId;
+        if (mine) {
+          list[i] = c.copyWith(author: newName);
+          changed[c.id] = {'author': newName};
+        }
+        rename(list[i].replies);
+      }
+    }
+
+    rename(_comments);
+    if (changed.isNotEmpty) {
+      _write((s) => s.setMany(commentsPath, changed, merge: true));
+    }
+    notifyListeners();
+  }
+
+  /// Bình luận cấp 1 của bài viết.
+  List<Comment> getCommentsByPostId(String postId) => _comments
+      .where((c) => c.postId == postId && c.parentId == null)
+      .toList();
+
+  /// Tổng số bình luận (gồm mọi cấp trả lời) của bài viết.
   int getCommentCount(String postId) {
     int countTree(Comment comment) =>
         1 + comment.replies.fold<int>(0, (sum, reply) => sum + countTree(reply));
@@ -63,12 +136,26 @@ class CommentProvider extends ChangeNotifier {
   }
 
   void removeCommentsForPost(String postId) {
-    final lengthBefore = _comments.length;
+    final ids = <String>[];
+    void collect(Iterable<Comment> list) {
+      for (final c in list) {
+        ids.add(c.id);
+        collect(c.replies);
+      }
+    }
+
+    collect(_comments.where((c) => c.postId == postId));
+    if (ids.isEmpty) return;
     _comments.removeWhere((comment) => comment.postId == postId);
-    if (_comments.length != lengthBefore) notifyListeners();
+    _write((s) async {
+      for (final id in ids) {
+        await s.delete(commentsPath, id);
+      }
+    });
+    notifyListeners();
   }
 
-  // 📍 Thêm Bình luận mới hoặc Trả lời (Reply) - Tự động lấy _currentAuthorName mới nhất
+  /// Thêm bình luận mới hoặc trả lời ([parentId]) bằng tên người dùng hiện tại.
   void addComment({
     required String postId,
     required String content,
@@ -78,43 +165,65 @@ class CommentProvider extends ChangeNotifier {
       // Thêm bộ đếm để hai bình luận gửi trong cùng mili-giây không trùng id.
       id: '${DateTime.now().millisecondsSinceEpoch}-${_idSeed++}',
       postId: postId,
-      author: _currentAuthorName, // Tự động lấy tên đang dùng trong Provider
+      author: _currentAuthorName,
+      authorId: _currentAuthorId,
       content: content,
       date: 'Vừa xong',
+      createdAt: DateTime.now(),
       parentId: parentId,
     );
 
     if (parentId == null) {
       _comments.insert(0, newComment);
     } else {
-      final parentComment = _findCommentById(_comments, parentId);
-      if (parentComment != null) {
-        parentComment.replies.add(newComment);
-      }
+      _findCommentById(_comments, parentId)?.replies.add(newComment);
     }
-
+    _write((s) => s.set(commentsPath, newComment.id, {
+          ...newComment.toMap(),
+          'likedBy': <String>[],
+        }));
     notifyListeners();
   }
 
-  // 📍 Thả tim / Bỏ tim cho Comment hoặc Reply
+  /// Thả tim / bỏ tim bình luận hoặc trả lời.
   void toggleLikeComment(String commentId) {
-    final targetComment = _findCommentById(_comments, commentId);
-    if (targetComment != null) {
-      targetComment.isLiked = !targetComment.isLiked;
-      targetComment.likeCount += targetComment.isLiked ? 1 : -1;
-      notifyListeners();
+    final target = _findCommentById(_comments, commentId);
+    if (target == null) return;
+    target.isLiked = !target.isLiked;
+    target.likeCount += target.isLiked ? 1 : -1;
+    final uid = _currentAuthorId;
+    if (uid != null) {
+      final liked = target.isLiked;
+      final set = _likedBy[commentId] ??= {};
+      if (liked) {
+        set.add(uid);
+      } else {
+        set.remove(uid);
+      }
+      _write((s) => s.toggleInArray(
+            commentsPath,
+            commentId,
+            arrayField: 'likedBy',
+            value: uid,
+            add: liked,
+            counter: 'likeCount',
+          ));
     }
+    notifyListeners();
   }
 
-  // Hàm đệ quy tìm Comment theo ID (tìm cả trong replies)
   Comment? _findCommentById(List<Comment> list, String id) {
-    for (var comment in list) {
+    for (final comment in list) {
       if (comment.id == id) return comment;
-      if (comment.replies.isNotEmpty) {
-        final found = _findCommentById(comment.replies, id);
-        if (found != null) return found;
-      }
+      final found = _findCommentById(comment.replies, id);
+      if (found != null) return found;
     }
     return null;
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
   }
 }

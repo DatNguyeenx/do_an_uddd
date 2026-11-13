@@ -2,12 +2,24 @@ import 'package:flutter/foundation.dart';
 
 import '../data/sample_accounts.dart';
 
-enum SignInResult { success, wrongCredentials, locked }
+enum SignInResult {
+  success,
+  wrongCredentials,
+  locked,
+  tooManyRequests,
+  network,
+  error,
+}
 
-/// Tài khoản và phiên đăng nhập demo, chỉ lưu trong bộ nhớ.
+enum RegisterResult { success, emailInUse, weakPassword, invalidEmail, network, error }
+
+enum ResetResult { sent, invalidEmail, unsupported, network, error }
+
+/// Tài khoản và phiên đăng nhập.
 ///
-/// Đây là lớp sẽ thay bằng Firebase Auth + collection `users` khi tích hợp;
-/// các màn hình chỉ gọi [register], [signIn], [signOut], [current].
+/// Lớp này là bản demo trong bộ nhớ (dùng cho test và khi không có Firebase);
+/// `FirebaseAccountProvider` kế thừa và thay phần bên trong bằng Firebase
+/// Auth + Firestore. Các màn hình chỉ dùng API chung ở đây.
 class AccountProvider extends ChangeNotifier {
   AccountProvider({List<Account>? accounts})
       : _accounts = List.of(accounts ?? sampleAccounts);
@@ -15,6 +27,12 @@ class AccountProvider extends ChangeNotifier {
   final List<Account> _accounts;
   String? _currentId;
   int _idSeed = 0;
+
+  /// Hoàn tất khi đã biết phiên đăng nhập cũ (Firebase khôi phục phiên).
+  Future<void> get ready => Future.value();
+
+  /// Firebase Auth cần xác minh khi đổi email nên bản Firebase không cho đổi.
+  bool get canChangeEmail => true;
 
   List<Account> get accounts => List.unmodifiable(_accounts);
 
@@ -24,30 +42,30 @@ class AccountProvider extends ChangeNotifier {
   bool get isAdmin => current?.isAdmin ?? false;
 
   Account? byId(String id) {
-    for (final a in _accounts) {
+    for (final a in accounts) {
       if (a.id == id) return a;
     }
     return null;
   }
 
-  static String _normalize(String email) => email.trim().toLowerCase();
+  static String normalizeEmail(String email) => email.trim().toLowerCase();
 
   Account? byEmail(String email) {
-    final key = _normalize(email);
-    for (final a in _accounts) {
-      if (_normalize(a.email) == key) return a;
+    final key = normalizeEmail(email);
+    for (final a in accounts) {
+      if (normalizeEmail(a.email) == key) return a;
     }
     return null;
   }
 
-  /// Tạo tài khoản thành viên mới và đăng nhập luôn. Trả về `null` nếu email
-  /// đã được dùng.
-  Account? register({
+  /// Tạo tài khoản thành viên mới và đăng nhập luôn.
+  Future<RegisterResult> register({
     required String name,
     required String email,
     required String password,
-  }) {
-    if (byEmail(email) != null) return null;
+  }) async {
+    if (byEmail(email) != null) return RegisterResult.emailInUse;
+    if (password.length < 6) return RegisterResult.weakPassword;
     final account = Account(
       id: 'user-${DateTime.now().microsecondsSinceEpoch}-${_idSeed++}',
       name: name.trim(),
@@ -58,10 +76,10 @@ class AccountProvider extends ChangeNotifier {
     _accounts.add(account);
     _currentId = account.id;
     notifyListeners();
-    return account;
+    return RegisterResult.success;
   }
 
-  SignInResult signIn(String email, String password) {
+  Future<SignInResult> signIn(String email, String password) async {
     final account = byEmail(email);
     if (account == null || account.password != password) {
       return SignInResult.wrongCredentials;
@@ -72,20 +90,24 @@ class AccountProvider extends ChangeNotifier {
     return SignInResult.success;
   }
 
-  void signOut() {
+  Future<void> signOut() async {
     if (_currentId == null) return;
     _currentId = null;
     notifyListeners();
   }
 
+  /// Gửi email đặt lại mật khẩu. Bản demo không gửi được email.
+  Future<ResetResult> sendPasswordReset(String email) async =>
+      ResetResult.unsupported;
+
   /// Cập nhật thông tin hồ sơ. Trả về `false` nếu email mới trùng với tài
   /// khoản khác.
-  bool updateInfo(
+  Future<bool> updateInfo(
     String id, {
     required String name,
     required String email,
     required String phone,
-  }) {
+  }) async {
     final other = byEmail(email);
     if (other != null && other.id != id) return false;
     final index = _accounts.indexWhere((a) => a.id == id);
@@ -100,7 +122,7 @@ class AccountProvider extends ChangeNotifier {
   }
 
   /// Khoá / mở khoá tài khoản thành viên. Không khoá được tài khoản admin.
-  void setLocked(String id, bool locked) {
+  Future<void> setLocked(String id, bool locked) async {
     final index = _accounts.indexWhere((a) => a.id == id);
     if (index == -1 || _accounts[index].isAdmin) return;
     _accounts[index] = _accounts[index].copyWith(isLocked: locked);

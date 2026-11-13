@@ -457,12 +457,19 @@ class _ExplorePageState extends State<ExplorePage> {
               ),
             ),
           ),
-          if (results.isEmpty)
+          if (!places.isLoaded)
             const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (results.isEmpty)
+            SliverFillRemaining(
               hasScrollBody: false,
               child: _EmptyState(
                 icon: Icons.travel_explore,
-                message: 'Không tìm thấy địa danh phù hợp',
+                message: places.places.isEmpty
+                    ? 'Chưa có dữ liệu địa danh.'
+                    : 'Không tìm thấy địa danh phù hợp',
               ),
             )
           else

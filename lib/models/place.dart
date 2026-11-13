@@ -74,4 +74,33 @@ class Place {
       isHidden: isHidden ?? this.isHidden,
     );
   }
+
+  Map<String, dynamic> toMap() => {
+        'name': name,
+        'location': location,
+        'category': category,
+        'rating': rating,
+        'reviewCount': reviewCount,
+        'description': description,
+        'imageUrl': imageUrl,
+        'address': address,
+        'lat': lat,
+        'lng': lng,
+        'isHidden': isHidden,
+      };
+
+  static Place fromMap(Map<String, dynamic> m) => Place(
+        id: '${m['id']}',
+        name: '${m['name'] ?? ''}',
+        location: '${m['location'] ?? ''}',
+        category: '${m['category'] ?? ''}',
+        rating: (m['rating'] as num?)?.toDouble() ?? 0,
+        reviewCount: (m['reviewCount'] as num?)?.toInt() ?? 0,
+        description: '${m['description'] ?? ''}',
+        imageUrl: '${m['imageUrl'] ?? ''}',
+        address: m['address'] as String?,
+        lat: (m['lat'] as num?)?.toDouble(),
+        lng: (m['lng'] as num?)?.toDouble(),
+        isHidden: m['isHidden'] == true,
+      );
 }

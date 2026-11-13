@@ -15,72 +15,95 @@ void main() {
     expect(accounts.isAdmin, isFalse);
   });
 
-  test('đăng nhập đúng, sai mật khẩu, tài khoản bị khoá', () {
-    expect(accounts.signIn('demo@vietdi.vn', 'sai'), SignInResult.wrongCredentials);
-    expect(accounts.signIn('khongco@vietdi.vn', '123456'), SignInResult.wrongCredentials);
-    expect(accounts.signIn('thanhvien4@example.com', '123456'), SignInResult.locked);
+  test('đăng nhập đúng, sai mật khẩu, tài khoản bị khoá', () async {
+    expect(await accounts.signIn('demo@vietdi.vn', 'sai'),
+        SignInResult.wrongCredentials);
+    expect(await accounts.signIn('khongco@vietdi.vn', '123456'),
+        SignInResult.wrongCredentials);
+    expect(await accounts.signIn('thanhvien4@example.com', '123456'),
+        SignInResult.locked);
     expect(accounts.isGuest, isTrue);
 
     expect(
-      accounts.signIn('  DEMO@vietdi.vn ', '123456'),
+      await accounts.signIn('  DEMO@vietdi.vn ', '123456'),
       SignInResult.success,
       reason: 'email không phân biệt hoa thường, bỏ khoảng trắng',
     );
     expect(accounts.current!.name, 'Nguyễn Văn X');
     expect(accounts.isAdmin, isFalse);
 
-    accounts.signOut();
+    await accounts.signOut();
     expect(accounts.isGuest, isTrue);
-    expect(accounts.signIn('admin@vietdi.vn', 'admin123'), SignInResult.success);
+    expect(await accounts.signIn('admin@vietdi.vn', 'admin123'),
+        SignInResult.success);
     expect(accounts.isAdmin, isTrue);
   });
 
-  test('đăng ký: email trùng bị từ chối, thành công thì đăng nhập luôn', () {
+  test('đăng ký: email trùng bị từ chối, thành công thì đăng nhập luôn',
+      () async {
     expect(
-      accounts.register(name: 'A', email: 'Demo@VietDi.vn', password: '123456'),
-      isNull,
+      await accounts.register(
+          name: 'A', email: 'Demo@VietDi.vn', password: '123456'),
+      RegisterResult.emailInUse,
     );
-    final created = accounts.register(
-      name: '  Lan Anh ',
-      email: 'lananh@vietdi.vn',
-      password: 'matkhau',
+    expect(
+      await accounts.register(name: 'A', email: 'a@vietdi.vn', password: '123'),
+      RegisterResult.weakPassword,
     );
-    expect(created, isNotNull);
-    expect(created!.name, 'Lan Anh');
-    expect(created.role, AccountRole.member);
-    expect(accounts.current?.id, created.id);
+    expect(
+      await accounts.register(
+        name: '  Lan Anh ',
+        email: 'lananh@vietdi.vn',
+        password: 'matkhau',
+      ),
+      RegisterResult.success,
+    );
+    expect(accounts.current!.name, 'Lan Anh');
+    expect(accounts.current!.role, AccountRole.member);
 
-    accounts.signOut();
-    expect(accounts.signIn('lananh@vietdi.vn', 'matkhau'), SignInResult.success);
+    await accounts.signOut();
+    expect(await accounts.signIn('lananh@vietdi.vn', 'matkhau'),
+        SignInResult.success);
   });
 
-  test('khoá tài khoản thì không đăng nhập được; không khoá được admin', () {
+  test('khoá tài khoản thì không đăng nhập được; không khoá được admin',
+      () async {
     final demo = accounts.byEmail('demo@vietdi.vn')!;
-    accounts.setLocked(demo.id, true);
-    expect(accounts.signIn('demo@vietdi.vn', '123456'), SignInResult.locked);
-    accounts.setLocked(demo.id, false);
-    expect(accounts.signIn('demo@vietdi.vn', '123456'), SignInResult.success);
+    await accounts.setLocked(demo.id, true);
+    expect(await accounts.signIn('demo@vietdi.vn', '123456'),
+        SignInResult.locked);
+    await accounts.setLocked(demo.id, false);
+    expect(await accounts.signIn('demo@vietdi.vn', '123456'),
+        SignInResult.success);
 
     final admin = accounts.byEmail('admin@vietdi.vn')!;
-    accounts.setLocked(admin.id, true);
+    await accounts.setLocked(admin.id, true);
     expect(accounts.byId(admin.id)!.isLocked, isFalse);
   });
 
-  test('sửa hồ sơ không được dùng email của tài khoản khác', () {
+  test('sửa hồ sơ không được dùng email của tài khoản khác', () async {
     final demo = accounts.byEmail('demo@vietdi.vn')!;
     expect(
-      accounts.updateInfo(demo.id, name: 'X', email: 'admin@vietdi.vn', phone: ''),
+      await accounts.updateInfo(demo.id,
+          name: 'X', email: 'admin@vietdi.vn', phone: ''),
       isFalse,
     );
     expect(
-      accounts.updateInfo(demo.id, name: 'Tên mới', email: 'moi@vietdi.vn', phone: '090'),
+      await accounts.updateInfo(demo.id,
+          name: 'Tên mới', email: 'moi@vietdi.vn', phone: '090'),
       isTrue,
     );
-    expect(accounts.signIn('moi@vietdi.vn', '123456'), SignInResult.success);
+    expect(await accounts.signIn('moi@vietdi.vn', '123456'),
+        SignInResult.success);
     expect(accounts.current!.name, 'Tên mới');
   });
 
-  test('admin khoá tài khoản qua AdminProvider', () {
+  test('bản demo không gửi email đặt lại mật khẩu', () async {
+    expect(await accounts.sendPasswordReset('demo@vietdi.vn'),
+        ResetResult.unsupported);
+  });
+
+  test('admin khoá tài khoản qua AdminProvider', () async {
     final admin = AdminProvider(
       places: PlaceProvider(),
       posts: PostProvider(),
@@ -93,7 +116,9 @@ void main() {
         .firstWhere((r) => r.values['Email'] == 'demo@vietdi.vn');
     expect(row.status, 'Hoạt động');
     admin.toggle(row, on: 'Hoạt động', off: 'Đã khóa');
-    expect(accounts.signIn('demo@vietdi.vn', '123456'), SignInResult.locked);
+    await Future<void>.delayed(Duration.zero);
+    expect(await accounts.signIn('demo@vietdi.vn', '123456'),
+        SignInResult.locked);
     expect(
       admin.of('Tài khoản').firstWhere((r) => r.id == row.id).status,
       'Đã khóa',

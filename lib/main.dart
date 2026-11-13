@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -5,6 +6,7 @@ import 'provider/account_provider.dart';
 import 'provider/admin_provider.dart';
 import 'provider/checkin_provider.dart';
 import 'provider/comment_provider.dart';
+import 'provider/firebase_account_provider.dart';
 import 'provider/place_provider.dart';
 import 'provider/post_provider.dart';
 import 'provider/profile_provider.dart';
@@ -14,26 +16,38 @@ import 'screens/login_screen.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/map_screen.dart';
 import 'services/app_initializer.dart';
+import 'services/remote_store.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await AppInitializer.initialize();
-  runApp(const MyApp());
+  final firebaseReady = await AppInitializer.initialize();
+  runApp(MyApp(store: firebaseReady ? FirestoreStore() : null));
 }
 
+/// [store] là Firestore khi Firebase sẵn sàng; `null` thì dùng dữ liệu demo
+/// trong bộ nhớ (web, desktop, test).
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.store});
+
+  final RemoteStore? store;
 
   @override
   Widget build(BuildContext context) => MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => AccountProvider()),
+          ChangeNotifierProvider<AccountProvider>(
+            create: (_) => store == null
+                ? AccountProvider()
+                : FirebaseAccountProvider(
+                    auth: FirebaseAuth.instance,
+                    store: store!,
+                  ),
+          ),
           ChangeNotifierProvider(create: (_) => ProfileProvider()),
-          ChangeNotifierProvider(create: (_) => PlaceProvider()),
-          ChangeNotifierProvider(create: (_) => PostProvider()),
-          ChangeNotifierProvider(create: (_) => CommentProvider()),
-          ChangeNotifierProvider(create: (_) => CheckInProvider()),
+          ChangeNotifierProvider(create: (_) => PlaceProvider(store: store)),
+          ChangeNotifierProvider(create: (_) => PostProvider(store: store)),
+          ChangeNotifierProvider(create: (_) => CommentProvider(store: store)),
+          ChangeNotifierProvider(create: (_) => CheckInProvider(store: store)),
           // Admin đọc/ghi thẳng vào các provider ở trên nên phải khai báo sau.
           ChangeNotifierProvider(
             create: (context) => AdminProvider(
@@ -41,6 +55,7 @@ class MyApp extends StatelessWidget {
               posts: context.read<PostProvider>(),
               comments: context.read<CommentProvider>(),
               accounts: context.read<AccountProvider>(),
+              store: store,
             ),
           ),
         ],

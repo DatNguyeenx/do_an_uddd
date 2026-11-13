@@ -1,48 +1,156 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../data/places_data.dart';
 import '../data/sample_reviews.dart';
 import '../models/taxonomy.dart';
+import '../services/remote_store.dart';
 import '../utils/text_utils.dart';
 
 /// Nguồn dữ liệu chung cho địa danh, tỉnh/thành, loại hình, đánh giá và danh
 /// sách yêu thích. Cả màn hình người dùng lẫn trang quản trị
 /// (qua `AdminProvider`) đều đọc/ghi tại đây nên thay đổi hiển thị ngay ở
-/// hai phía. Dữ liệu vẫn chỉ nằm trong bộ nhớ (chưa nối Firebase).
+/// hai phía.
+///
+/// Có [RemoteStore] (Firestore) thì dữ liệu được tải theo thời gian thực và
+/// mọi thay đổi được ghi xuống; không có thì dùng dữ liệu mẫu trong bộ nhớ.
 class PlaceProvider extends ChangeNotifier {
-  PlaceProvider({List<Place>? places, List<Review>? reviews})
-      : _places = List.of(places ?? samplePlaces),
-        _reviews = List.of(reviews ?? sampleReviews) {
-    _provinces = _distinct(_places.map((p) => p.location))
-        .indexed
-        .map((e) => Province(
-              id: 'province${e.$1}',
-              name: e.$2,
-              description: 'Điểm đến tại ${e.$2}',
-            ))
-        .toList();
-    _categories = _distinct(_places.map((p) => p.category))
-        .indexed
-        .map((e) => PlaceCategory(
-              id: 'category${e.$1}',
-              name: e.$2,
-              description: 'Các điểm du lịch ${e.$2.toLowerCase()} nổi bật',
-            ))
-        .toList();
+  PlaceProvider({List<Place>? places, List<Review>? reviews, this._store})
+      : _places = _store == null ? List.of(places ?? samplePlaces) : [],
+        _reviews = _store == null ? List.of(reviews ?? sampleReviews) : [] {
+    if (_store == null) {
+      _provinces = _distinct(_places.map((p) => p.location))
+          .indexed
+          .map((e) => Province(
+                id: 'province${e.$1}',
+                name: e.$2,
+                description: 'Điểm đến tại ${e.$2}',
+              ))
+          .toList();
+      _categories = _distinct(_places.map((p) => p.category))
+          .indexed
+          .map((e) => PlaceCategory(
+                id: 'category${e.$1}',
+                name: e.$2,
+                description: 'Các điểm du lịch ${e.$2.toLowerCase()} nổi bật',
+              ))
+          .toList();
+      _loaded = true;
+    } else {
+      _listen();
+    }
   }
 
+  static const placesPath = 'destinations';
+  static const provincesPath = 'provinces';
+  static const categoriesPath = 'categories';
+  static const reviewsPath = 'reviews';
+  static const usersPath = 'users';
+
+  final RemoteStore? _store;
   final List<Place> _places;
   final List<Review> _reviews;
-  late final List<Province> _provinces;
-  late final List<PlaceCategory> _categories;
+  List<Province> _provinces = [];
+  List<PlaceCategory> _categories = [];
   final Set<String> _favoriteIds = {};
+  final List<StreamSubscription<dynamic>> _subs = [];
+  StreamSubscription<Map<String, dynamic>?>? _userSub;
+  String? _uid;
+  bool _loaded = false;
   int _idSeed = 0;
+
+  /// `false` khi đang chờ dữ liệu Firestore lần đầu.
+  bool get isLoaded => _loaded;
+  bool get usesRemote => _store != null;
 
   static List<String> _distinct(Iterable<String> values) =>
       values.toSet().toList();
 
   String _newId(String prefix) =>
       '$prefix-${DateTime.now().microsecondsSinceEpoch}-${_idSeed++}';
+
+  /// Sắp xếp tài liệu theo `createdAt` (cũ → mới, hoặc ngược lại).
+  static List<Map<String, dynamic>> _sorted(
+    List<Map<String, dynamic>> docs, {
+    bool newestFirst = false,
+  }) {
+    int key(Map<String, dynamic> m) =>
+        readDate(m['createdAt'])?.millisecondsSinceEpoch ?? 0;
+    return List.of(docs)
+      ..sort((a, b) => newestFirst ? key(b) - key(a) : key(a) - key(b));
+  }
+
+  void _listen() {
+    final store = _store!;
+    _subs.addAll([
+      store.watchCollection(placesPath).listen((docs) {
+        _places
+          ..clear()
+          ..addAll(_sorted(docs, newestFirst: true).map(Place.fromMap));
+        _loaded = true;
+        notifyListeners();
+      }, onError: _onError),
+      store.watchCollection(provincesPath).listen((docs) {
+        _provinces = _sorted(docs).map(Province.fromMap).toList();
+        notifyListeners();
+      }, onError: _onError),
+      store.watchCollection(categoriesPath).listen((docs) {
+        _categories = _sorted(docs).map(PlaceCategory.fromMap).toList();
+        notifyListeners();
+      }, onError: _onError),
+      store.watchCollection(reviewsPath).listen((docs) {
+        _reviews
+          ..clear()
+          ..addAll(docs.map(Review.fromMap));
+        notifyListeners();
+      }, onError: _onError),
+    ]);
+  }
+
+  /// Lỗi đồng bộ gần nhất (vd: mất mạng, bị Security Rules từ chối).
+  Object? lastError;
+
+  void _onError(Object error) {
+    lastError = error;
+    _loaded = true;
+    debugPrint('PlaceProvider: $error');
+    notifyListeners();
+  }
+
+  void _write(Future<void> Function(RemoteStore store) action) {
+    final store = _store;
+    if (store == null) return;
+    action(store).catchError(_onError);
+  }
+
+  /// Gắn dữ liệu riêng (yêu thích) của người dùng [uid]; `null` là khách.
+  void bindUser(String? uid) {
+    if (uid == _uid) return;
+    _uid = uid;
+    _userSub?.cancel();
+    _userSub = null;
+    _favoriteIds.clear();
+    final store = _store;
+    if (store != null && uid != null) {
+      _userSub = store.watchDoc(usersPath, uid).listen((data) {
+        _favoriteIds
+          ..clear()
+          ..addAll(readStringList(data?['favorites']));
+        notifyListeners();
+      }, onError: _onError);
+    }
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    for (final sub in _subs) {
+      sub.cancel();
+    }
+    _userSub?.cancel();
+    super.dispose();
+  }
 
   // ---------------------------------------------------------------------------
   // Địa danh
@@ -97,10 +205,15 @@ class PlaceProvider extends ChangeNotifier {
             )
           : place;
       _places.insert(0, created);
+      _write((s) => s.set(placesPath, created.id, {
+            ...created.toMap(),
+            'createdAt': DateTime.now(),
+          }));
       notifyListeners();
       return created;
     }
     _places[index] = place;
+    _write((s) => s.set(placesPath, place.id, place.toMap(), merge: true));
     notifyListeners();
     return place;
   }
@@ -109,14 +222,23 @@ class PlaceProvider extends ChangeNotifier {
     final index = _places.indexWhere((p) => p.id == id);
     if (index == -1) return;
     _places[index] = _places[index].copyWith(isHidden: hidden);
+    _write((s) => s.update(placesPath, id, {'isHidden': hidden}));
     notifyListeners();
   }
 
   /// Xoá địa danh cùng đánh giá và mục yêu thích liên quan.
   void removePlace(String id) {
+    final reviewIds =
+        _reviews.where((r) => r.placeId == id).map((r) => r.id).toList();
     _places.removeWhere((p) => p.id == id);
     _reviews.removeWhere((r) => r.placeId == id);
     _favoriteIds.remove(id);
+    _write((s) async {
+      await s.delete(placesPath, id);
+      for (final reviewId in reviewIds) {
+        await s.delete(reviewsPath, reviewId);
+      }
+    });
     notifyListeners();
   }
 
@@ -132,23 +254,42 @@ class PlaceProvider extends ChangeNotifier {
   int placeCountInCategory(String name) =>
       _places.where((p) => p.category == name).length;
 
+  /// Đổi trường [field] của các địa danh từ [oldName] sang [newName].
+  void _renameInPlaces(String field, String oldName, String newName) {
+    final changed = <String, Map<String, dynamic>>{};
+    for (var i = 0; i < _places.length; i++) {
+      final p = _places[i];
+      if (field == 'location' && p.location == oldName) {
+        _places[i] = p.copyWith(location: newName);
+      } else if (field == 'category' && p.category == oldName) {
+        _places[i] = p.copyWith(category: newName);
+      } else {
+        continue;
+      }
+      changed[p.id] = {field: newName};
+    }
+    if (changed.isNotEmpty) {
+      _write((s) => s.setMany(placesPath, changed, merge: true));
+    }
+  }
+
   void saveProvince({String? id, required String name, String description = ''}) {
     final index = id == null ? -1 : _provinces.indexWhere((p) => p.id == id);
     if (index == -1) {
-      _provinces.add(
-        Province(id: _newId('province'), name: name, description: description),
-      );
+      final created =
+          Province(id: _newId('province'), name: name, description: description);
+      _provinces.add(created);
+      _write((s) => s.set(provincesPath, created.id, {
+            ...created.toMap(),
+            'createdAt': DateTime.now(),
+          }));
     } else {
       final oldName = _provinces[index].name;
       _provinces[index] =
           _provinces[index].copyWith(name: name, description: description);
-      if (oldName != name) {
-        for (var i = 0; i < _places.length; i++) {
-          if (_places[i].location == oldName) {
-            _places[i] = _places[i].copyWith(location: name);
-          }
-        }
-      }
+      final updated = _provinces[index];
+      _write((s) => s.set(provincesPath, updated.id, updated.toMap(), merge: true));
+      if (oldName != name) _renameInPlaces('location', oldName, name);
     }
     notifyListeners();
   }
@@ -159,6 +300,7 @@ class PlaceProvider extends ChangeNotifier {
     if (province == null) return true;
     if (placeCountInProvince(province.name) > 0) return false;
     _provinces.remove(province);
+    _write((s) => s.delete(provincesPath, id));
     notifyListeners();
     return true;
   }
@@ -166,20 +308,24 @@ class PlaceProvider extends ChangeNotifier {
   void saveCategory({String? id, required String name, String description = ''}) {
     final index = id == null ? -1 : _categories.indexWhere((c) => c.id == id);
     if (index == -1) {
-      _categories.add(
-        PlaceCategory(id: _newId('category'), name: name, description: description),
+      final created = PlaceCategory(
+        id: _newId('category'),
+        name: name,
+        description: description,
       );
+      _categories.add(created);
+      _write((s) => s.set(categoriesPath, created.id, {
+            ...created.toMap(),
+            'createdAt': DateTime.now(),
+          }));
     } else {
       final oldName = _categories[index].name;
       _categories[index] =
           _categories[index].copyWith(name: name, description: description);
-      if (oldName != name) {
-        for (var i = 0; i < _places.length; i++) {
-          if (_places[i].category == oldName) {
-            _places[i] = _places[i].copyWith(category: name);
-          }
-        }
-      }
+      final updated = _categories[index];
+      _write((s) =>
+          s.set(categoriesPath, updated.id, updated.toMap(), merge: true));
+      if (oldName != name) _renameInPlaces('category', oldName, name);
     }
     notifyListeners();
   }
@@ -190,6 +336,7 @@ class PlaceProvider extends ChangeNotifier {
     if (category == null) return true;
     if (placeCountInCategory(category.name) > 0) return false;
     _categories.remove(category);
+    _write((s) => s.delete(categoriesPath, id));
     notifyListeners();
     return true;
   }
@@ -238,6 +385,9 @@ class PlaceProvider extends ChangeNotifier {
 
   /// Thêm đánh giá mới. Ném [StateError] nếu [authorId] đã đánh giá địa danh
   /// này (dùng [updateReview] để sửa).
+  ///
+  /// Đánh giá của người dùng có id `{placeId}_{authorId}` để Firestore cũng
+  /// đảm bảo mỗi người một đánh giá.
   Review addReview({
     required String placeId,
     required String author,
@@ -253,7 +403,7 @@ class PlaceProvider extends ChangeNotifier {
       throw StateError('Mỗi người chỉ được đánh giá một địa danh một lần');
     }
     final review = Review(
-      id: _newId('review'),
+      id: authorId == null ? _newId('review') : '${placeId}_$authorId',
       placeId: placeId,
       author: author,
       authorId: authorId,
@@ -262,6 +412,7 @@ class PlaceProvider extends ChangeNotifier {
       createdAt: DateTime.now(),
     );
     _reviews.add(review);
+    _write((s) => s.set(reviewsPath, review.id, review.toMap()));
     notifyListeners();
     return review;
   }
@@ -275,6 +426,10 @@ class PlaceProvider extends ChangeNotifier {
     if (index == -1) return;
     _reviews[index] =
         _reviews[index].copyWith(stars: stars, content: content.trim());
+    _write((s) => s.update(reviewsPath, id, {
+          'stars': stars,
+          'content': content.trim(),
+        }));
     notifyListeners();
   }
 
@@ -282,34 +437,45 @@ class PlaceProvider extends ChangeNotifier {
     final index = _reviews.indexWhere((r) => r.id == id);
     if (index == -1) return;
     _reviews[index] = _reviews[index].copyWith(isHidden: hidden);
+    _write((s) => s.update(reviewsPath, id, {'isHidden': hidden}));
     notifyListeners();
   }
 
   void removeReview(String id) {
     _reviews.removeWhere((r) => r.id == id);
+    _write((s) => s.delete(reviewsPath, id));
     notifyListeners();
   }
 
   /// Đổi tên tác giả trên các đánh giá của [authorId] (khi sửa hồ sơ).
   void renameReviewAuthor(String authorId, String newName) {
-    var changed = false;
+    final changed = <String, Map<String, dynamic>>{};
     for (var i = 0; i < _reviews.length; i++) {
       if (_reviews[i].authorId == authorId && _reviews[i].author != newName) {
         _reviews[i] = _reviews[i].copyWith(author: newName);
-        changed = true;
+        changed[_reviews[i].id] = {'author': newName};
       }
     }
-    if (changed) notifyListeners();
+    if (changed.isEmpty) return;
+    _write((s) => s.setMany(reviewsPath, changed, merge: true));
+    notifyListeners();
   }
 
   // ---------------------------------------------------------------------------
-  // Yêu thích (theo phiên đăng nhập)
+  // Yêu thích (lưu ở `users/{uid}.favorites` khi dùng Firestore)
   // ---------------------------------------------------------------------------
 
   bool isFavorite(String placeId) => _favoriteIds.contains(placeId);
 
   void toggleFavorite(String placeId) {
-    if (!_favoriteIds.remove(placeId)) _favoriteIds.add(placeId);
+    final added = !_favoriteIds.remove(placeId);
+    if (added) _favoriteIds.add(placeId);
+    final uid = _uid;
+    if (uid != null) {
+      _write((s) => added
+          ? s.addToArray(usersPath, uid, 'favorites', placeId)
+          : s.removeFromArray(usersPath, uid, 'favorites', placeId));
+    }
     notifyListeners();
   }
 
@@ -318,7 +484,7 @@ class PlaceProvider extends ChangeNotifier {
       .where((p) => _favoriteIds.contains(p.id))
       .toList(growable: false);
 
-  /// Xoá dữ liệu gắn với phiên đăng nhập (gọi khi đăng xuất).
+  /// Xoá dữ liệu gắn với phiên đăng nhập khỏi máy (gọi khi đăng xuất).
   void clearSession() {
     if (_favoriteIds.isEmpty) return;
     _favoriteIds.clear();

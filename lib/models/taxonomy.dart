@@ -11,6 +11,14 @@ class Province {
         name: name ?? this.name,
         description: description ?? this.description,
       );
+
+  Map<String, dynamic> toMap() => {'name': name, 'description': description};
+
+  static Province fromMap(Map<String, dynamic> m) => Province(
+        id: '${m['id']}',
+        name: '${m['name'] ?? ''}',
+        description: '${m['description'] ?? ''}',
+      );
 }
 
 /// Loại hình du lịch (Biển, Núi, Văn hóa...). Không đặt tên `Category` để
@@ -30,5 +38,13 @@ class PlaceCategory {
         id: id,
         name: name ?? this.name,
         description: description ?? this.description,
+      );
+
+  Map<String, dynamic> toMap() => {'name': name, 'description': description};
+
+  static PlaceCategory fromMap(Map<String, dynamic> m) => PlaceCategory(
+        id: '${m['id']}',
+        name: '${m['name'] ?? ''}',
+        description: '${m['description'] ?? ''}',
       );
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
+import 'package:provider/provider.dart';
+
 import '../provider/account_provider.dart';
 import '../services/session_service.dart';
 import 'register_screen.dart';
@@ -15,6 +17,16 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _obscure = true;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Firebase còn giữ phiên đăng nhập cũ thì vào thẳng app.
+    context.read<AccountProvider>().ready.then((_) {
+      if (mounted) SessionService.resume(context);
+    });
+  }
 
   @override
   void dispose() {
@@ -29,24 +41,76 @@ class _LoginScreenState extends State<LoginScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _login() {
+  Future<void> _login() async {
     if (!_email.text.trim().contains('@') || _password.text.isEmpty) {
       _showError('Nhập email hợp lệ và mật khẩu.');
       return;
     }
-    final result = SessionService.signIn(
+    setState(() => _busy = true);
+    final result = await SessionService.signIn(
       context,
       email: _email.text,
       password: _password.text,
     );
-    switch (result) {
-      case SignInResult.wrongCredentials:
-        _showError('Email hoặc mật khẩu không đúng.');
-      case SignInResult.locked:
-        _showError('Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.');
-      case SignInResult.success:
-        break;
+    if (!mounted) return;
+    setState(() => _busy = false);
+    final message = switch (result) {
+      SignInResult.success => null,
+      SignInResult.wrongCredentials => 'Email hoặc mật khẩu không đúng.',
+      SignInResult.locked =>
+        'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.',
+      SignInResult.tooManyRequests =>
+        'Bạn thử sai quá nhiều lần. Vui lòng thử lại sau ít phút.',
+      SignInResult.network => 'Không có kết nối mạng. Vui lòng thử lại.',
+      SignInResult.error => 'Đăng nhập không thành công. Vui lòng thử lại.',
+    };
+    if (message != null) _showError(message);
+  }
+
+  Future<void> _forgotPassword() async {
+    final controller = TextEditingController(text: _email.text.trim());
+    final email = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Quên mật khẩu'),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(
+            labelText: 'Email đã đăng ký',
+            prefixIcon: Icon(Icons.email_outlined),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: const Text('Gửi email'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (email == null || !mounted) return;
+    if (!email.trim().contains('@')) {
+      _showError('Nhập email hợp lệ.');
+      return;
     }
+    final result =
+        await context.read<AccountProvider>().sendPasswordReset(email);
+    if (!mounted) return;
+    _showError(switch (result) {
+      ResetResult.sent =>
+        'Nếu email đã đăng ký, bạn sẽ nhận được thư đặt lại mật khẩu (kiểm tra cả thư rác).',
+      ResetResult.invalidEmail => 'Email không hợp lệ.',
+      ResetResult.unsupported =>
+        'Bản demo không gửi được email đặt lại mật khẩu.',
+      ResetResult.network => 'Không có kết nối mạng. Vui lòng thử lại.',
+      ResetResult.error => 'Không gửi được email. Vui lòng thử lại.',
+    });
   }
 
   @override
@@ -178,10 +242,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text(
-                              'Chưa kết nối chức năng khôi phục mật khẩu.'))),
+                  onPressed: _forgotPassword,
                   child: const Text(
                     'Quên mật khẩu?',
                     style: TextStyle(
@@ -208,14 +269,23 @@ class _LoginScreenState extends State<LoginScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  onPressed: _login,
-                  child: const Text(
-                    'Đăng nhập',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  onPressed: _busy ? null : _login,
+                  child: _busy
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Đăng nhập',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                 ),
               ),
 

@@ -338,6 +338,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
             style: TextStyle(color: _muted),
           ),
           const SizedBox(height: 24),
+          if (data.canSeed || data.isSeeding) ...[
+            _seedCard(data),
+            const SizedBox(height: 22),
+          ],
           GridView.count(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -368,6 +372,52 @@ class _AdminDashboardState extends State<AdminDashboard> {
         ],
       );
     },
+  );
+
+  /// Firestore chưa có địa danh: cho admin nạp dữ liệu mẫu một lần.
+  Widget _seedCard(AdminProvider data) => Container(
+    padding: const EdgeInsets.all(18),
+    decoration: _cardDecoration(),
+    child: Row(
+      children: [
+        const Icon(Icons.cloud_upload_outlined, color: _teal, size: 32),
+        const SizedBox(width: 14),
+        const Expanded(
+          child: Text(
+            'Cơ sở dữ liệu Firebase chưa có địa danh. Nạp 15 địa danh, '
+            'tỉnh/thành, loại hình, đánh giá, bài viết và bình luận mẫu?',
+            style: TextStyle(color: _ink),
+          ),
+        ),
+        const SizedBox(width: 14),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(backgroundColor: _teal),
+          onPressed: data.isSeeding
+              ? null
+              : () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  try {
+                    await data.seedSampleData();
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('Đã nạp dữ liệu mẫu')),
+                    );
+                  } catch (e) {
+                    messenger.showSnackBar(
+                      SnackBar(content: Text('Không nạp được dữ liệu: $e')),
+                    );
+                  }
+                },
+          icon: data.isSeeding
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.download_outlined, size: 18),
+          label: const Text('Nạp dữ liệu mẫu'),
+        ),
+      ],
+    ),
   );
 
   Widget _statCard(String label, String value, IconData icon) => Container(

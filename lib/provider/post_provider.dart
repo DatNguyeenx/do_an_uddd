@@ -1,19 +1,92 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../data/posts_data.dart';
+import '../services/remote_store.dart';
 import '../utils/text_utils.dart';
 
 /// Bài viết cẩm nang (admin quản lý) và bài cộng đồng (người dùng đăng).
-/// Dữ liệu chỉ nằm trong bộ nhớ.
+///
+/// Có [RemoteStore] thì đọc/ghi collection `posts` của Firestore; lượt thích
+/// và lượt lưu theo từng người nằm ở mảng `likedBy`, `bookmarkedBy`.
 class PostProvider extends ChangeNotifier {
-  PostProvider({List<Post>? posts, bool seedCommunity = true})
+  PostProvider({List<Post>? posts, bool seedCommunity = true, this._store})
       // copyWith tạo bản sao để lượt thích/lưu không sửa dữ liệu mẫu dùng chung.
-      : _posts = (posts ?? samplePosts).map((p) => p.copyWith()).toList() {
-    if (seedCommunity) _posts.addAll(_demoCommunityPosts());
+      : _posts = _store == null
+            ? (posts ?? samplePosts).map((p) => p.copyWith()).toList()
+            : [] {
+    if (_store == null) {
+      if (seedCommunity) _posts.addAll(_demoCommunityPosts());
+    } else {
+      _sub = _store.watchCollection(postsPath).listen(_onSnapshot, onError: _onError);
+    }
   }
 
+  static const postsPath = 'posts';
+
+  final RemoteStore? _store;
   final List<Post> _posts;
+  final Map<String, Set<String>> _likedBy = {};
+  final Map<String, Set<String>> _bookmarkedBy = {};
+  StreamSubscription<List<Map<String, dynamic>>>? _sub;
+  String? _uid;
   int _idSeed = 0;
+
+  /// Lỗi đồng bộ gần nhất (vd: mất mạng, bị Security Rules từ chối).
+  Object? lastError;
+
+  void _onSnapshot(List<Map<String, dynamic>> docs) {
+    int key(Map<String, dynamic> m) =>
+        readDate(m['createdAt'])?.millisecondsSinceEpoch ?? 0;
+    final sorted = List.of(docs)..sort((a, b) => key(b) - key(a));
+    _posts.clear();
+    _likedBy.clear();
+    _bookmarkedBy.clear();
+    for (final m in sorted) {
+      final post = Post.fromMap(m);
+      _likedBy[post.id] = readStringList(m['likedBy']).toSet();
+      _bookmarkedBy[post.id] = readStringList(m['bookmarkedBy']).toSet();
+      _posts.add(post);
+    }
+    _applyUserFlags();
+    notifyListeners();
+  }
+
+  void _applyUserFlags() {
+    if (_store == null) return;
+    for (final post in _posts) {
+      post.isLiked = _uid != null && (_likedBy[post.id]?.contains(_uid) ?? false);
+      post.isBookMarked =
+          _uid != null && (_bookmarkedBy[post.id]?.contains(_uid) ?? false);
+    }
+  }
+
+  void _onError(Object error) {
+    lastError = error;
+    debugPrint('PostProvider: $error');
+    notifyListeners();
+  }
+
+  void _write(Future<void> Function(RemoteStore store) action) {
+    final store = _store;
+    if (store == null) return;
+    action(store).catchError(_onError);
+  }
+
+  /// Gắn người dùng hiện tại để tính lượt thích/lưu của họ; `null` là khách.
+  void bindUser(String? uid) {
+    if (uid == _uid) return;
+    _uid = uid;
+    _applyUserFlags();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
 
   static List<Post> _demoCommunityPosts() {
     final date = formatDate(DateTime.now());
@@ -90,6 +163,20 @@ class PostProvider extends ChangeNotifier {
     if (post == null) return;
     post.isLiked = !post.isLiked;
     post.likeCount += post.isLiked ? 1 : -1;
+    final uid = _uid;
+    if (uid != null) {
+      final liked = post.isLiked;
+      final likers = _likedBy[postId] ??= {};
+      liked ? likers.add(uid) : likers.remove(uid);
+      _write((s) => s.toggleInArray(
+            postsPath,
+            postId,
+            arrayField: 'likedBy',
+            value: uid,
+            add: liked,
+            counter: 'likeCount',
+          ));
+    }
     notifyListeners();
   }
 
@@ -97,8 +184,28 @@ class PostProvider extends ChangeNotifier {
     final post = byId(postId);
     if (post == null) return;
     post.isBookMarked = !post.isBookMarked;
+    final uid = _uid;
+    if (uid != null) {
+      final saved = post.isBookMarked;
+      final savers = _bookmarkedBy[postId] ??= {};
+      saved ? savers.add(uid) : savers.remove(uid);
+      _write((s) => s.toggleInArray(
+            postsPath,
+            postId,
+            arrayField: 'bookmarkedBy',
+            value: uid,
+            add: saved,
+          ));
+    }
     notifyListeners();
   }
+
+  Map<String, dynamic> _newDoc(Post post) => {
+        ...post.toMap(),
+        'createdAt': DateTime.now(),
+        'likedBy': <String>[],
+        'bookmarkedBy': <String>[],
+      };
 
   // ---------------------------------------------------------------------------
   // Cộng đồng
@@ -125,25 +232,30 @@ class PostProvider extends ChangeNotifier {
       isCommunity: true,
     );
     _posts.insert(0, post);
+    _write((s) => s.set(postsPath, post.id, _newDoc(post)));
     notifyListeners();
     return post;
   }
 
   void deleteCommunityPost(String postId) {
+    final before = _posts.length;
     _posts.removeWhere((post) => post.id == postId && post.isCommunity);
+    if (_posts.length != before) _write((s) => s.delete(postsPath, postId));
     notifyListeners();
   }
 
   /// Đổi tên tác giả trên các bài của [authorId] (khi sửa hồ sơ).
   void renameAuthor(String authorId, String newName) {
-    var changed = false;
+    final changed = <String, Map<String, dynamic>>{};
     for (var i = 0; i < _posts.length; i++) {
       if (_posts[i].authorId == authorId && _posts[i].author != newName) {
         _posts[i] = _posts[i].copyWith(author: newName);
-        changed = true;
+        changed[_posts[i].id] = {'author': newName};
       }
     }
-    if (changed) notifyListeners();
+    if (changed.isEmpty) return;
+    _write((s) => s.setMany(postsPath, changed, merge: true));
+    notifyListeners();
   }
 
   // ---------------------------------------------------------------------------
@@ -177,6 +289,7 @@ class PostProvider extends ChangeNotifier {
         likeCount: 0,
       );
       _posts.insert(0, post);
+      _write((s) => s.set(postsPath, post.id, _newDoc(post)));
       notifyListeners();
       return post;
     }
@@ -191,6 +304,15 @@ class PostProvider extends ChangeNotifier {
       status: status,
     );
     _posts[index] = updated;
+    _write((s) => s.set(
+          postsPath,
+          updated.id,
+          {
+            for (final e in updated.toMap().entries)
+              if (e.key != 'likeCount' && e.key != 'createdAt') e.key: e.value,
+          },
+          merge: true,
+        ));
     notifyListeners();
     return updated;
   }
@@ -199,16 +321,23 @@ class PostProvider extends ChangeNotifier {
     final index = _posts.indexWhere((p) => p.id == postId);
     if (index == -1) return;
     _posts[index] = _posts[index].copyWith(status: status);
+    _write((s) => s.update(postsPath, postId, {'status': status.name}));
     notifyListeners();
   }
 
   void removePost(String postId) {
     _posts.removeWhere((p) => p.id == postId);
+    _write((s) => s.delete(postsPath, postId));
     notifyListeners();
   }
 
-  /// Xoá dữ liệu gắn với phiên đăng nhập: lượt thích và lượt lưu.
+  /// Xoá dữ liệu gắn với phiên đăng nhập khỏi máy. Bản Firestore chỉ bỏ cờ
+  /// hiển thị (lượt thích vẫn lưu trên server); bản demo bỏ thích/lưu.
   void clearSession() {
+    if (_store != null) {
+      bindUser(null);
+      return;
+    }
     for (final post in _posts) {
       if (post.isLiked) {
         post.isLiked = false;
