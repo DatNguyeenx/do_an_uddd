@@ -4,6 +4,7 @@ import '../widgets/comments_bottom_sheet.dart';
 import '../provider/comment_provider.dart';
 import '../provider/post_provider.dart';
 import '../services/community_share_service.dart';
+import '../services/session_service.dart';
 import '../widgets/app_network_image.dart';
 
 class PostDetailPage extends StatelessWidget {
@@ -40,7 +41,9 @@ class PostDetailPage extends StatelessWidget {
                   : const Color(0xFF0F172A),
             ),
             onPressed: () {
-              postProvider.toggleBookmark(post.id);
+              if (SessionService.requireLogin(context, action: 'lưu bài viết')) {
+                postProvider.toggleBookmark(post.id);
+              }
             },
           ),
           IconButton(
@@ -208,7 +211,9 @@ class PostDetailPage extends StatelessWidget {
                     color: const Color(0xFFE11D48),
                   ),
                   onPressed: () {
-                    postProvider.toggleLike(post.id);
+                    if (SessionService.requireLogin(context, action: 'thích bài viết')) {
+                      postProvider.toggleLike(post.id);
+                    }
                   },
                 ),
                 Text(

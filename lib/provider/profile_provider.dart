@@ -1,21 +1,29 @@
 import 'package:flutter/foundation.dart';
 
-/// Hồ sơ mẫu trong bộ nhớ. Đây không phải xác thực Firebase.
+import '../models/account.dart';
+
+/// Hồ sơ của người đang dùng app, nạp từ tài khoản khi đăng nhập
+/// (xem `SessionService`). Khi chưa đăng nhập ([isGuest]) [userId] là `null`.
 class ProfileProvider extends ChangeNotifier {
-  /// Định danh của người dùng đang dùng app. Dùng để biết bài viết / đánh giá
-  /// nào là "của tôi". Sẽ thay bằng Firebase UID khi tích hợp xác thực.
-  static const String localUserId = 'local-user';
+  static const guestName = 'Khách';
 
-  String get userId => localUserId;
-
-  String name = 'Nguyễn Văn X';
-  String username = 'nvx_36';
-  String email = 'user@example.com';
-  String phone = '0936 363 636';
+  String? userId;
+  String name = guestName;
+  String username = '';
+  String email = '';
+  String phone = '';
   String? avatarUrl;
 
-  void setDemoEmail(String value) {
-    email = value;
+  bool get isGuest => userId == null;
+
+  /// Nạp hồ sơ từ [account]; truyền `null` để trở về trạng thái khách.
+  void loadAccount(Account? account) {
+    userId = account?.id;
+    name = account?.name ?? guestName;
+    email = account?.email ?? '';
+    phone = account?.phone ?? '';
+    username = account == null ? '' : account.email.split('@').first;
+    avatarUrl = null;
     notifyListeners();
   }
 

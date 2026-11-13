@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../provider/account_provider.dart';
 import '../provider/admin_provider.dart';
 import '../services/session_service.dart';
 
@@ -150,33 +151,35 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 color: const Color(0xFFF8FAFC),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  CircleAvatar(
+                  const CircleAvatar(
                     radius: 17,
                     backgroundColor: _tealLight,
                     child: Icon(Icons.person, color: _teal, size: 18),
                   ),
-                  SizedBox(width: 9),
+                  const SizedBox(width: 9),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Quản trị viên',
-                          style: TextStyle(
+                          context.watch<AccountProvider>().current?.name ??
+                              'Quản trị viên',
+                          style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 12,
                           ),
                         ),
                         Text(
-                          'admin@vietdi.demo',
-                          style: TextStyle(color: _muted, fontSize: 10),
+                          context.watch<AccountProvider>().current?.email ?? '',
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: _muted, fontSize: 10),
                         ),
                       ],
                     ),
                   ),
-                  Icon(Icons.more_horiz, color: _muted),
+                  const Icon(Icons.more_horiz, color: _muted),
                 ],
               ),
             ),
@@ -294,7 +297,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
             if (v == 'logout') SessionService.signOut(context);
           },
           itemBuilder: (_) => const [
-            PopupMenuItem(value: 'logout', child: Text('Đăng xuất demo')),
+            PopupMenuItem(value: 'logout', child: Text('Đăng xuất')),
           ],
           child: const Icon(Icons.expand_more, color: _muted),
         ),
@@ -1216,7 +1219,7 @@ class _ManagerPageState extends State<_ManagerPage> {
           const PopupMenuItem(value: 'toggle', child: Text('Ẩn / hiển thị')),
         if (s == 'Đánh giá')
           const PopupMenuItem(value: 'toggle', child: Text('Ẩn / khôi phục')),
-        if (s == 'Tài khoản' && row.id != 'user0')
+        if (s == 'Tài khoản' && row.values['Vai trò'] != 'Admin')
           const PopupMenuItem(value: 'toggle', child: Text('Khóa / mở khóa')),
         if (canDelete)
           const PopupMenuItem(value: 'delete', child: Text('Xóa')),

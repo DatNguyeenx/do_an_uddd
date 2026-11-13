@@ -6,6 +6,7 @@ import '../models/place.dart';
 import '../provider/checkin_provider.dart';
 import '../provider/place_provider.dart';
 import '../utils/text_utils.dart';
+import '../services/session_service.dart';
 import '../widgets/app_network_image.dart';
 
 class CheckInPage extends StatefulWidget {
@@ -40,6 +41,7 @@ class _CheckInPageState extends State<CheckInPage> {
   }
 
   Future<void> _showPlace(Place place) async {
+    if (!SessionService.requireLogin(context, action: 'check-in')) return;
     final noteController = TextEditingController();
     final shouldCheckIn = await showModalBottomSheet<bool>(
       context: context,

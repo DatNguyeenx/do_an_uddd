@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
 
+import '../provider/account_provider.dart';
 import '../provider/comment_provider.dart';
 import '../provider/place_provider.dart';
 import '../provider/post_provider.dart';
@@ -54,13 +55,29 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   void _saveProfile() {
     if (_formKey.currentState!.validate()) {
+      final userId = context.read<ProfileProvider>().userId;
+      if (userId == null) return;
       final commentProvider =
           Provider.of<CommentProvider>(context, listen: false);
       final newName = _nameController.text.trim();
 
+      final saved = context.read<AccountProvider>().updateInfo(
+            userId,
+            name: newName,
+            email: _emailController.text,
+            phone: _phoneController.text,
+          );
+      if (!saved) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Email này đã được tài khoản khác sử dụng.'),
+          ),
+        );
+        return;
+      }
+
       if (newName.isNotEmpty) {
         commentProvider.updateGlobalAuthorName(newName);
-        final userId = context.read<ProfileProvider>().userId;
         context.read<PostProvider>().renameAuthor(userId, newName);
         context.read<PlaceProvider>().renameReviewAuthor(userId, newName);
       }

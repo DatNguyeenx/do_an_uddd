@@ -73,8 +73,12 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(const MyApp());
-    await tester.tap(find.text('Mở giao diện quản trị demo'));
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'admin@vietdi.vn');
+    await tester.enterText(fields.at(1), 'admin123');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Đăng nhập'));
     await tester.pumpAndSettle();
+    // Tài khoản admin được chuyển thẳng vào trang quản trị.
     expect(find.text('Không gian quản trị'), findsOneWidget);
 
     await tester.tap(find.text('Tỉnh/thành').first);

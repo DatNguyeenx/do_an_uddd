@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../models/place.dart';
 import '../models/post.dart';
 import '../utils/text_utils.dart';
+import 'account_provider.dart';
 import 'comment_provider.dart';
 import 'place_provider.dart';
 import 'post_provider.dart';
@@ -27,47 +28,37 @@ class AdminRecord {
 /// app. Mọi thao tác ghi thẳng vào [PlaceProvider] / [PostProvider], nên
 /// thêm–sửa–xoá–ẩn trong admin hiện ngay ở phía người dùng.
 ///
-/// Riêng mục "Tài khoản" vẫn là dữ liệu giả vì chưa có xác thực thật.
+/// Mục "Tài khoản" đọc từ [AccountProvider] (tài khoản demo trong bộ nhớ).
 class AdminProvider extends ChangeNotifier {
   AdminProvider({
     required this._places,
     required this._posts,
     this._comments,
-  }) {
+    AccountProvider? accounts,
+  }) : _accounts = accounts ?? AccountProvider() {
     _places.addListener(notifyListeners);
     _posts.addListener(notifyListeners);
     _comments?.addListener(notifyListeners);
+    _accounts.addListener(notifyListeners);
   }
 
   final PlaceProvider _places;
   final PostProvider _posts;
   final CommentProvider? _comments;
+  final AccountProvider _accounts;
 
   static const visible = 'Đang hiển thị';
   static const hidden = 'Đã ẩn';
   static const active = 'Hoạt động';
   static const locked = 'Đã khóa';
 
-  final List<AdminRecord> _accounts = List.generate(
-    10,
-    (i) => AdminRecord(
-      'user$i',
-      {
-        'Người dùng': ['Nguyễn An', 'Trần Bình', 'Lê Chi', 'Phạm Duy'][i % 4],
-        'Email': 'thanhvien${i + 1}@example.com',
-        'Vai trò': i == 0 ? 'Admin' : 'Thành viên',
-        'Trạng thái': i == 3 ? locked : active,
-        'Ngày tham gia': '0${(i % 9) + 1}/08/2026',
-      },
-      section: 'Tài khoản',
-    ),
-  );
 
   @override
   void dispose() {
     _places.removeListener(notifyListeners);
     _posts.removeListener(notifyListeners);
     _comments?.removeListener(notifyListeners);
+    _accounts.removeListener(notifyListeners);
     super.dispose();
   }
 
@@ -115,7 +106,19 @@ class AdminProvider extends ChangeNotifier {
                   section: section,
                 ))
             .toList(),
-        'Tài khoản' => _accounts,
+        'Tài khoản' => _accounts.accounts
+            .map((a) => AdminRecord(
+                  a.id,
+                  {
+                    'Người dùng': a.name,
+                    'Email': a.email,
+                    'Vai trò': a.role.label,
+                    'Trạng thái': a.isLocked ? locked : active,
+                    'Ngày tham gia': formatDate(a.joinedAt),
+                  },
+                  section: section,
+                ))
+            .toList(),
         _ => const [],
       };
 
@@ -232,11 +235,6 @@ class AdminProvider extends ChangeNotifier {
           imageUrl: v('Ảnh').isEmpty ? null : v('Ảnh'),
           status: PostStatus.fromLabel(v('Trạng thái')),
         );
-      case 'Tài khoản':
-        if (old != null) {
-          old.values.addAll(values);
-          notifyListeners();
-        }
     }
   }
 
@@ -260,9 +258,6 @@ class AdminProvider extends ChangeNotifier {
         _comments?.removeCommentsForPost(row.id);
       case 'Đánh giá':
         _places.removeReview(row.id);
-      case 'Tài khoản':
-        _accounts.remove(row);
-        notifyListeners();
     }
   }
 
@@ -286,9 +281,8 @@ class AdminProvider extends ChangeNotifier {
           row.id,
           next == hidden ? PostStatus.hidden : PostStatus.published,
         );
-      default:
-        row.values[field] = next;
-        notifyListeners();
+      case 'Tài khoản':
+        _accounts.setLocked(row.id, next == locked);
     }
   }
 }

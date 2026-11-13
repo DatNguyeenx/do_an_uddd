@@ -7,6 +7,7 @@ import '../provider/comment_provider.dart';
 import '../provider/post_provider.dart';
 import '../provider/profile_provider.dart';
 import '../services/community_share_service.dart';
+import '../services/session_service.dart';
 import 'create_community_post_page.dart';
 
 class CommunityFeedPage extends StatefulWidget {
@@ -30,6 +31,7 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
   }
 
   Future<void> _createPost() async {
+    if (!SessionService.requireLogin(context, action: 'đăng bài')) return;
     await Navigator.push<bool>(
       context,
       MaterialPageRoute(builder: (_) => const CreateCommunityPostPage()),
@@ -85,6 +87,7 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
                   onPressed: () {
                     final content = controller.text.trim();
                     if (content.isEmpty) return;
+                    if (!SessionService.requireLogin(context, action: 'bình luận')) return;
                     context.read<CommentProvider>().addComment(postId: postId, content: content);
                     controller.clear();
                   },
@@ -107,7 +110,11 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
         subtitle: Text(comment.content),
         trailing: IconButton(
           tooltip: 'Thích bình luận',
-          onPressed: () => provider.toggleLikeComment(comment.id),
+          onPressed: () {
+            if (SessionService.requireLogin(context, action: 'thích bình luận')) {
+              provider.toggleLikeComment(comment.id);
+            }
+          },
           icon: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(comment.isLiked ? Icons.favorite : Icons.favorite_border,
                 color: comment.isLiked ? Colors.red : AppColors.textSecondary, size: 18),
@@ -229,7 +236,7 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
                                     Text(post.author, style: const TextStyle(fontWeight: FontWeight.w700)),
                                     Text('${post.date} · ${post.categories.join(' · ')}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                                   ])),
-                                  if (post.authorId == myId)
+                                  if (myId != null && post.authorId == myId)
                                   PopupMenuButton<String>(
                                     tooltip: 'Tùy chọn bài viết',
                                     onSelected: (value) { if (value == 'delete') _deletePost(post.id); },
@@ -243,7 +250,11 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
                                 const Divider(height: 24),
                                 Wrap(alignment: WrapAlignment.spaceAround, spacing: 8, children: [
                                   TextButton.icon(
-                                    onPressed: () => posts.toggleLike(post.id),
+                                    onPressed: () {
+                                      if (SessionService.requireLogin(context, action: 'thích bài viết')) {
+                                        posts.toggleLike(post.id);
+                                      }
+                                    },
                                     icon: Icon(post.isLiked ? Icons.favorite : Icons.favorite_border, color: post.isLiked ? Colors.red : AppColors.primary),
                                     label: Text('${post.likeCount}'),
                                   ),
@@ -254,7 +265,11 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
                                   ),
                                   IconButton(
                                     tooltip: post.isBookMarked ? 'Bỏ lưu' : 'Lưu bài',
-                                    onPressed: () => posts.toggleBookmark(post.id),
+                                    onPressed: () {
+                                      if (SessionService.requireLogin(context, action: 'lưu bài viết')) {
+                                        posts.toggleBookmark(post.id);
+                                      }
+                                    },
                                     icon: Icon(post.isBookMarked ? Icons.bookmark : Icons.bookmark_border),
                                   ),
                                   IconButton(

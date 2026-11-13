@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
-import 'package:provider/provider.dart';
-import '../provider/profile_provider.dart';
+import '../provider/account_provider.dart';
+import '../services/session_service.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -14,6 +14,8 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
+  bool _obscure = true;
+
   @override
   void dispose() {
     _email.dispose();
@@ -21,14 +23,30 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _loginDemo() {
+  void _showError(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _login() {
     if (!_email.text.trim().contains('@') || _password.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Nhập email và mật khẩu để thử giao diện.')));
+      _showError('Nhập email hợp lệ và mật khẩu.');
       return;
     }
-    context.read<ProfileProvider>().setDemoEmail(_email.text.trim());
-    Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);
+    final result = SessionService.signIn(
+      context,
+      email: _email.text,
+      password: _password.text,
+    );
+    switch (result) {
+      case SignInResult.wrongCredentials:
+        _showError('Email hoặc mật khẩu không đúng.');
+      case SignInResult.locked:
+        _showError('Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.');
+      case SignInResult.success:
+        break;
+    }
   }
 
   @override
@@ -86,7 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     SizedBox(height: 8),
                     Text(
-                      'Bản giao diện thử nghiệm · chưa xác thực tài khoản',
+                      'Đăng nhập để lưu địa danh yêu thích, đánh giá và chia sẻ trải nghiệm',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14,
@@ -136,11 +154,22 @@ class _LoginScreenState extends State<LoginScreen> {
 
               TextField(
                 controller: _password,
-                obscureText: true,
+                obscureText: _obscure,
+                onSubmitted: (_) => _login(),
                 decoration: inputDecoration(
                   hint: 'Nhập mật khẩu',
                   icon: Icons.lock_outline,
-                  suffixIcon: Icons.visibility_off_outlined,
+                ).copyWith(
+                  suffixIcon: IconButton(
+                    tooltip: _obscure ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                    onPressed: () => setState(() => _obscure = !_obscure),
+                    icon: Icon(
+                      _obscure
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      color: textSecondary,
+                    ),
+                  ),
                 ),
               ),
 
@@ -179,7 +208,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  onPressed: _loginDemo,
+                  onPressed: _login,
                   child: const Text(
                     'Đăng nhập',
                     style: TextStyle(
@@ -227,18 +256,42 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 12),
               Center(
                 child: TextButton.icon(
-                  onPressed: () => Navigator.pushNamed(context, '/admin'),
-                  icon: const Icon(Icons.admin_panel_settings_outlined, size: 18),
-                  label: const Text('Mở giao diện quản trị demo'),
+                  onPressed: () => SessionService.continueAsGuest(context),
+                  icon: const Icon(Icons.travel_explore, size: 18),
+                  label: const Text('Xem với tư cách khách'),
                   style: TextButton.styleFrom(foregroundColor: primaryColor),
                 ),
               ),
+              const SizedBox(height: 16),
+              const _DemoAccountsHint(),
+              const SizedBox(height: 24),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Gợi ý tài khoản demo (dữ liệu mẫu trong `sample_accounts.dart`).
+class _DemoAccountsHint extends StatelessWidget {
+  const _DemoAccountsHint();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: lightTeal.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: const Text(
+          'Tài khoản demo\n'
+          'Thành viên: demo@vietdi.vn / 123456\n'
+          'Quản trị: admin@vietdi.vn / admin123',
+          style: TextStyle(fontSize: 13, color: textSecondary, height: 1.5),
+        ),
+      );
 }
 
 // Style dùng cho các ô nhập

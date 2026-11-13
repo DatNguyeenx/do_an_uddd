@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../provider/comment_provider.dart';
+import '../services/session_service.dart';
 import '../models/comment.dart';
 
 class CommentsBottomSheet extends StatefulWidget {
@@ -20,6 +21,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   void _submitComment(CommentProvider provider) {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
+    if (!SessionService.requireLogin(context, action: 'bình luận')) return;
 
     provider.addComment(
       postId: widget.postId,
@@ -273,7 +275,11 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
               ),
               // Nút Thả Tim Comment
               InkWell(
-                onTap: () => provider.toggleLikeComment(comment.id),
+                onTap: () {
+                  if (SessionService.requireLogin(context, action: 'thích bình luận')) {
+                    provider.toggleLikeComment(comment.id);
+                  }
+                },
                 child: Padding(
                   padding: const EdgeInsets.all(4.0),
                   child: Row(

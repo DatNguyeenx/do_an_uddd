@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
+import '../services/session_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -21,7 +22,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _registerDemo() {
+  void _register() {
     if (_name.text.trim().isEmpty ||
         !_email.text.trim().contains('@') ||
         _password.text.length < 6 ||
@@ -31,10 +32,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
               'Nhập đủ họ tên, email, mật khẩu ít nhất 6 ký tự và xác nhận trùng khớp.')));
       return;
     }
-    Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text(
-            'Đã kiểm tra biểu mẫu. Chưa tạo tài khoản Firebase; bạn có thể thử đăng nhập mẫu.')));
+    final ok = SessionService.register(
+      context,
+      name: _name.text,
+      email: _email.text,
+      password: _password.text,
+    );
+    if (!ok) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(
+            content: Text('Email này đã được sử dụng. Hãy đăng nhập.')));
+    }
   }
 
   @override
@@ -165,7 +174,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  onPressed: _registerDemo,
+                  onPressed: _register,
                   child: const Text(
                     'Đăng ký',
                     style: TextStyle(

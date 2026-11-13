@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/post.dart';
 import '../provider/post_provider.dart';
+import '../services/session_service.dart';
 import 'posts_detail_page.dart';
 
 class PostsPage extends StatefulWidget {
@@ -480,8 +481,10 @@ class _PostsPageState extends State<PostsPage> {
                                               size: 20,
                                             ),
                                             onPressed: () {
-                                              postProvider
-                                                  .toggleBookmark(post.id);
+                                              if (SessionService.requireLogin(context, action: 'lưu bài viết')) {
+                                                postProvider
+                                                    .toggleBookmark(post.id);
+                                              }
                                             },
                                           ),
                                         ],
@@ -555,8 +558,10 @@ class _PostsPageState extends State<PostsPage> {
                                                 borderRadius:
                                                     BorderRadius.circular(12),
                                                 onTap: () {
-                                                  postProvider
-                                                      .toggleLike(post.id);
+                                                  if (SessionService.requireLogin(context, action: 'thích bài viết')) {
+                                                    postProvider
+                                                        .toggleLike(post.id);
+                                                  }
                                                 },
                                                 child: Padding(
                                                   padding:

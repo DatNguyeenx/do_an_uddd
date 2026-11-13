@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'provider/account_provider.dart';
 import 'provider/admin_provider.dart';
 import 'provider/checkin_provider.dart';
 import 'provider/comment_provider.dart';
@@ -8,6 +9,7 @@ import 'provider/place_provider.dart';
 import 'provider/post_provider.dart';
 import 'provider/profile_provider.dart';
 import 'screens/admin_dashboard.dart';
+import 'screens/admin_gate.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/map_screen.dart';
@@ -26,6 +28,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => AccountProvider()),
           ChangeNotifierProvider(create: (_) => ProfileProvider()),
           ChangeNotifierProvider(create: (_) => PlaceProvider()),
           ChangeNotifierProvider(create: (_) => PostProvider()),
@@ -37,6 +40,7 @@ class MyApp extends StatelessWidget {
               places: context.read<PlaceProvider>(),
               posts: context.read<PostProvider>(),
               comments: context.read<CommentProvider>(),
+              accounts: context.read<AccountProvider>(),
             ),
           ),
         ],
@@ -48,7 +52,7 @@ class MyApp extends StatelessWidget {
           routes: {
             '/login': (_) => const LoginScreen(),
             '/home': (_) => const MainNavigationScreen(),
-            '/admin': (_) => const AdminDashboard(),
+            '/admin': (_) => const AdminGate(child: AdminDashboard()),
             '/map': (_) => const MapScreen(),
           },
         ),

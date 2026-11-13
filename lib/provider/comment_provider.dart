@@ -17,6 +17,11 @@ class CommentProvider extends ChangeNotifier {
 
   List<Comment> get comments => _comments;
 
+  /// Đặt tên người bình luận khi đăng nhập/đăng xuất (không đổi bình luận cũ).
+  void setCurrentAuthor(String name) {
+    _currentAuthorName = name;
+  }
+
   // 📍 Cập nhật tên tác giả khi đổi ở trang cá nhân (dùng cho cả comment mới & cũ)
   void updateGlobalAuthorName(String newName) {
     if (_currentAuthorName == newName) return;

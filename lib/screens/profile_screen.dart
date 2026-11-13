@@ -14,6 +14,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final profile = context.watch<ProfileProvider>();
+    if (profile.isGuest) return const _GuestProfile();
     return Scaffold(
       backgroundColor: backgroundColor,
       body: SafeArea(
@@ -295,4 +296,55 @@ class _ActivityStats extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Tab Cá nhân khi chưa đăng nhập.
+class _GuestProfile extends StatelessWidget {
+  const _GuestProfile();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: backgroundColor,
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                children: [
+                  const CircleAvatar(
+                    radius: 48,
+                    backgroundColor: lightTeal,
+                    child: Icon(Icons.person_outline, size: 52, color: primaryColor),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Bạn đang xem với tư cách khách',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Đăng nhập để lưu địa danh yêu thích, đánh giá, check-in và tham gia cộng đồng.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: textSecondary, height: 1.5),
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () => Navigator.of(context)
+                          .pushNamedAndRemoveUntil('/login', (_) => false),
+                      child: const Text('Đăng nhập / Đăng ký'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 }

@@ -12,6 +12,7 @@ import '../utils/text_utils.dart';
 import '../widgets/app_network_image.dart';
 import '../widgets/rating_stars.dart';
 import 'checkin_page.dart';
+import '../services/session_service.dart';
 import 'map_screen.dart';
 
 void _openPlace(BuildContext context, Place place) => Navigator.push(
@@ -54,7 +55,11 @@ class PlaceCard extends StatelessWidget {
                     right: 12,
                     child: _FavoriteButton(
                       isFavorite: isFavorite,
-                      onPressed: () => places.toggleFavorite(place.id),
+                      onPressed: () {
+                      if (SessionService.requireLogin(context, action: 'lưu địa danh yêu thích')) {
+                        places.toggleFavorite(place.id);
+                      }
+                    },
                     ),
                   ),
                   Positioned(
@@ -696,10 +701,10 @@ class PlaceDetailPage extends StatelessWidget {
     final reviews = places.reviewsFor(place.id);
     final rating = places.ratingOf(place);
     final reviewCount = places.reviewCountOf(place);
-    final myReview = places.reviewBy(
-      placeId: place.id,
-      authorId: context.read<ProfileProvider>().userId,
-    );
+    final userId = context.watch<ProfileProvider>().userId;
+    final myReview = userId == null
+        ? null
+        : places.reviewBy(placeId: place.id, authorId: userId);
 
     return Scaffold(
       body: CustomScrollView(
@@ -730,7 +735,11 @@ class PlaceDetailPage extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 12),
                 child: _FavoriteButton(
                   isFavorite: isFavorite,
-                  onPressed: () => places.toggleFavorite(place.id),
+                  onPressed: () {
+                      if (SessionService.requireLogin(context, action: 'lưu địa danh yêu thích')) {
+                        places.toggleFavorite(place.id);
+                      }
+                    },
                 ),
               ),
             ],
@@ -827,7 +836,11 @@ class PlaceDetailPage extends StatelessWidget {
                     // Mỗi người chỉ có một đánh giá cho mỗi địa danh.
                     if (myReview == null)
                       TextButton.icon(
-                        onPressed: () => showReviewSheet(context, place),
+                        onPressed: () {
+                          if (SessionService.requireLogin(context, action: 'viết đánh giá')) {
+                            showReviewSheet(context, place);
+                          }
+                        },
                         icon: const Icon(Icons.rate_review_outlined),
                         label: const Text('Viết đánh giá'),
                       )
@@ -1044,7 +1057,7 @@ class _ReviewFormState extends State<_ReviewForm> {
       places.addReview(
         placeId: widget.place.id,
         author: profile.name,
-        authorId: profile.userId,
+        authorId: profile.userId!,
         stars: _stars,
         content: _content.text,
       );
