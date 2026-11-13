@@ -12,6 +12,10 @@ const _line = Color(0xFFE2E8F0);
 const _tealSoft = Color(0xFFE6F7F4);
 const _tealLight = Color(0xFFCCFBF1);
 
+/// Dưới ngưỡng này (điện thoại) dùng bố cục một cột: danh sách thẻ thay cho
+/// bảng, form toàn màn hình.
+const _phoneWidth = 600.0;
+
 const _sections = [
   'Tổng quan',
   'Địa danh',
@@ -47,6 +51,7 @@ class AdminDashboard extends StatefulWidget {
 }
 
 class _AdminDashboardState extends State<AdminDashboard> {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
   int selected = 0;
   bool collapsed = false;
 
@@ -56,26 +61,31 @@ class _AdminDashboardState extends State<AdminDashboard> {
   Widget build(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < 760;
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: const Color(0xFFF8FAFC),
-      // FIX: drawer phải dùng sidebar dạng mở rộng
-      drawer: narrow ? Drawer(width: 248, child: _sidebar(true)) : null,
-      body: Row(
-        children: [
-          if (!narrow) _sidebar(!collapsed),
-          Expanded(
-            child: Column(
-              children: [
-                _topbar(narrow),
-                Expanded(
-                  child: Consumer<AdminProvider>(
-                    builder: (context, data, _) =>
-                        selected == 0 ? _overview(data) : _manager(data, page),
+      drawer: narrow
+          ? Drawer(width: 260, child: SafeArea(child: _sidebar(true)))
+          : null,
+      body: SafeArea(
+        child: Row(
+          children: [
+            if (!narrow) _sidebar(!collapsed),
+            Expanded(
+              child: Column(
+                children: [
+                  _topbar(narrow),
+                  Expanded(
+                    child: Consumer<AdminProvider>(
+                      builder: (context, data, _) => selected == 0
+                          ? _overview(data)
+                          : _manager(data, page),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -203,10 +213,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
           borderRadius: BorderRadius.circular(10),
           onTap: () {
             setState(() => selected = i);
-            // Đóng drawer nếu đang ở màn hình hẹp
-            if (MediaQuery.sizeOf(context).width < 760 &&
-                Scaffold.of(context).isDrawerOpen) {
-              Navigator.pop(context);
+            // Màn hình hẹp: chọn xong thì đóng menu.
+            if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
+              _scaffoldKey.currentState!.closeDrawer();
             }
           },
           child: Container(
@@ -243,8 +252,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
 
   // Topbar
   Widget _topbar(bool narrow) => Container(
-    height: 72,
-    padding: const EdgeInsets.symmetric(horizontal: 24),
+    height: narrow ? 56 : 72,
+    padding: EdgeInsets.symmetric(horizontal: narrow ? 4 : 24),
     decoration: const BoxDecoration(
       color: Colors.white,
       border: Border(bottom: BorderSide(color: _line)),
@@ -252,11 +261,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
     child: Row(
       children: [
         if (narrow)
-          Builder(
-            builder: (context) => IconButton(
-              onPressed: () => Scaffold.of(context).openDrawer(),
-              icon: const Icon(Icons.menu),
-            ),
+          IconButton(
+            tooltip: 'Menu quản trị',
+            onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+            icon: const Icon(Icons.menu),
           )
         else
           IconButton(
@@ -267,30 +275,33 @@ class _AdminDashboardState extends State<AdminDashboard> {
         Expanded(
           child: Text(
             page == 'Tổng quan' ? 'Không gian quản trị' : 'Quản lý $page',
-            style: const TextStyle(
-              fontSize: 15,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: narrow ? 16 : 15,
               fontWeight: FontWeight.w700,
               color: _ink,
             ),
           ),
         ),
-        const Tooltip(
-          message: 'Chưa có thông báo mới',
-          child: Icon(Icons.notifications_none, color: _muted),
-        ),
-        const SizedBox(width: 18),
-        const CircleAvatar(
-          radius: 17,
-          backgroundColor: _tealLight,
-          child: Icon(Icons.person, color: _teal, size: 18),
-        ),
-        const SizedBox(width: 9),
-        if (!narrow)
+        if (!narrow) ...[
+          const Tooltip(
+            message: 'Chưa có thông báo mới',
+            child: Icon(Icons.notifications_none, color: _muted),
+          ),
+          const SizedBox(width: 18),
+          const CircleAvatar(
+            radius: 17,
+            backgroundColor: _tealLight,
+            child: Icon(Icons.person, color: _teal, size: 18),
+          ),
+          const SizedBox(width: 9),
           const Text(
             'Admin',
             style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
           ),
-        const SizedBox(width: 6),
+          const SizedBox(width: 6),
+        ],
         PopupMenuButton<String>(
           tooltip: 'Tài khoản',
           onSelected: (v) {
@@ -299,7 +310,16 @@ class _AdminDashboardState extends State<AdminDashboard> {
           itemBuilder: (_) => const [
             PopupMenuItem(value: 'logout', child: Text('Đăng xuất')),
           ],
-          child: const Icon(Icons.expand_more, color: _muted),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: narrow
+                ? const CircleAvatar(
+                    radius: 16,
+                    backgroundColor: _tealLight,
+                    child: Icon(Icons.person, color: _teal, size: 18),
+                  )
+                : const Icon(Icons.expand_more, color: _muted),
+          ),
         ),
       ],
     ),
@@ -308,9 +328,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
   // Tổng quan
   Widget _overview(AdminProvider data) => LayoutBuilder(
     builder: (context, box) {
-      final cols = box.maxWidth > 1100 ? 4 : (box.maxWidth > 650 ? 2 : 1);
-      // FIX: trừ padding 28 * 2 của ListView
-      final w = box.maxWidth - 56;
+      final phone = box.maxWidth < _phoneWidth;
+      final cols = box.maxWidth > 1100 ? 4 : 2;
+      final pad = phone ? 16.0 : 28.0;
+      final w = box.maxWidth - pad * 2;
       final stats = [
         ('Địa danh', data.of('Địa danh').length, Icons.place_outlined),
         (
@@ -322,12 +343,12 @@ class _AdminDashboardState extends State<AdminDashboard> {
         ('Tài khoản', data.of('Tài khoản').length, Icons.people_outline),
       ];
       return ListView(
-        padding: const EdgeInsets.all(28),
+        padding: EdgeInsets.all(pad),
         children: [
-          const Text(
+          Text(
             'Chào buổi sáng, Admin 👋',
             style: TextStyle(
-              fontSize: 25,
+              fontSize: phone ? 21 : 25,
               fontWeight: FontWeight.w800,
               color: _ink,
             ),
@@ -337,20 +358,20 @@ class _AdminDashboardState extends State<AdminDashboard> {
             'Đây là tình hình nội dung trên Việt Đi hôm nay.',
             style: TextStyle(color: _muted),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: phone ? 16 : 24),
           if (data.canSeed || data.isSeeding) ...[
-            _seedCard(data),
+            _seedCard(data, phone),
             const SizedBox(height: 22),
           ],
           GridView.count(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             crossAxisCount: cols,
-            mainAxisSpacing: 14,
-            crossAxisSpacing: 14,
-            childAspectRatio: cols == 1 ? 4.0 : 1.8,
+            mainAxisSpacing: phone ? 10 : 14,
+            crossAxisSpacing: phone ? 10 : 14,
+            childAspectRatio: phone ? 1.45 : 1.8,
             children: stats
-                .map((s) => _statCard(s.$1, '${s.$2}', s.$3))
+                .map((s) => _statCard(s.$1, '${s.$2}', s.$3, compact: phone))
                 .toList(),
           ),
           const SizedBox(height: 22),
@@ -375,21 +396,28 @@ class _AdminDashboardState extends State<AdminDashboard> {
   );
 
   /// Firestore chưa có địa danh: cho admin nạp dữ liệu mẫu một lần.
-  Widget _seedCard(AdminProvider data) => Container(
+  Widget _seedCard(AdminProvider data, bool phone) => Container(
     padding: const EdgeInsets.all(18),
     decoration: _cardDecoration(),
-    child: Row(
+    child: Flex(
+      direction: phone ? Axis.vertical : Axis.horizontal,
+      crossAxisAlignment: phone
+          ? CrossAxisAlignment.stretch
+          : CrossAxisAlignment.center,
       children: [
-        const Icon(Icons.cloud_upload_outlined, color: _teal, size: 32),
-        const SizedBox(width: 14),
-        const Expanded(
-          child: Text(
+        if (!phone) ...[
+          const Icon(Icons.cloud_upload_outlined, color: _teal, size: 32),
+          const SizedBox(width: 14),
+        ],
+        Flexible(
+          fit: phone ? FlexFit.loose : FlexFit.tight,
+          child: const Text(
             'Cơ sở dữ liệu Firebase chưa có địa danh. Nạp 15 địa danh, '
             'tỉnh/thành, loại hình, đánh giá, bài viết và bình luận mẫu?',
             style: TextStyle(color: _ink),
           ),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: 14, height: 14),
         FilledButton.icon(
           style: FilledButton.styleFrom(backgroundColor: _teal),
           onPressed: data.isSeeding
@@ -420,10 +448,22 @@ class _AdminDashboardState extends State<AdminDashboard> {
     ),
   );
 
-  Widget _statCard(String label, String value, IconData icon) => Container(
-    padding: const EdgeInsets.all(18),
+  Widget _statCard(
+    String label,
+    String value,
+    IconData icon, {
+    bool compact = false,
+  }) => Container(
+    padding: EdgeInsets.all(compact ? 14 : 18),
     decoration: _cardDecoration(),
-    child: Row(
+    child: Flex(
+      direction: compact ? Axis.vertical : Axis.horizontal,
+      crossAxisAlignment: compact
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      mainAxisAlignment: compact
+          ? MainAxisAlignment.spaceBetween
+          : MainAxisAlignment.start,
       children: [
         Container(
           width: 42,
@@ -434,8 +474,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
           ),
           child: Icon(icon, color: _teal),
         ),
-        const SizedBox(width: 13),
+        if (!compact) const SizedBox(width: 13),
         Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -641,11 +682,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
     if (result == null || !mounted) return;
     data.save(section, record, result);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          record == null ? 'Đã thêm' : 'Đã cập nhật',
-        ),
-      ),
+      SnackBar(content: Text(record == null ? 'Đã thêm' : 'Đã cập nhật')),
     );
   }
 
@@ -753,13 +790,101 @@ class _RecordDialogState extends State<_RecordDialog> {
     });
   }
 
+  static const _optional = ['Vĩ độ', 'Kinh độ', 'Ảnh'];
+  static const _multiline = ['Mô tả', 'Nội dung', 'Mô tả ngắn'];
+
+  String get _title => widget.record == null
+      ? 'Thêm ${widget.section}'
+      : 'Chỉnh sửa ${widget.section}';
+
+  String? _validate(String field, String? v) {
+    final text = v?.trim() ?? '';
+    if (text.isEmpty) {
+      return _optional.contains(field) ? null : 'Vui lòng nhập $field';
+    }
+    if (field == 'Vĩ độ' || field == 'Kinh độ') {
+      final limit = field == 'Vĩ độ' ? 90 : 180;
+      final n = double.tryParse(text);
+      if (n == null || n.abs() > limit) {
+        return '$field là số từ -$limit đến $limit';
+      }
+    }
+    return null;
+  }
+
+  Widget _field(String field) {
+    final list = widget.choices[field] ?? const <String>[];
+    final decoration = InputDecoration(
+      labelText: field,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+      isDense: true,
+    );
+    if (list.isNotEmpty) {
+      final current = controllers[field]!.text;
+      return DropdownButtonFormField<String>(
+        initialValue: list.contains(current) ? current : null,
+        isExpanded: true,
+        decoration: decoration,
+        items: list
+            .map(
+              (v) => DropdownMenuItem(
+                value: v,
+                child: Text(v, overflow: TextOverflow.ellipsis),
+              ),
+            )
+            .toList(),
+        onChanged: (v) => controllers[field]!.text = v ?? '',
+        validator: (v) => _validate(field, v),
+      );
+    }
+    return TextFormField(
+      controller: controllers[field],
+      minLines: _multiline.contains(field) ? 3 : 1,
+      maxLines: _multiline.contains(field) ? 6 : 1,
+      keyboardType: _optional.contains(field) && field != 'Ảnh'
+          ? const TextInputType.numberWithOptions(decimal: true, signed: true)
+          : null,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      decoration: decoration,
+      validator: (v) => _validate(field, v),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final fields = widget.fields;
-    final width = fields.length > 3 ? 270.0 : 560.0;
-    const optional = ['Vĩ độ', 'Kinh độ', 'Ảnh'];
-    const multiline = ['Mô tả', 'Nội dung', 'Mô tả ngắn'];
+    final phone = MediaQuery.sizeOf(context).width < _phoneWidth;
 
+    // Điện thoại: form toàn màn hình, mỗi ô một hàng, nút Lưu trên thanh tiêu đề.
+    if (phone) {
+      return Dialog.fullscreen(
+        child: Scaffold(
+          appBar: AppBar(
+            leading: IconButton(
+              tooltip: 'Đóng',
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.close),
+            ),
+            title: Text(_title, overflow: TextOverflow.ellipsis),
+            actions: [
+              TextButton(onPressed: _submit, child: const Text('Lưu')),
+              const SizedBox(width: 4),
+            ],
+          ),
+          body: Form(
+            key: form,
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              itemCount: fields.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 14),
+              itemBuilder: (_, i) => _field(fields[i]),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final width = fields.length > 3 ? 270.0 : 560.0;
     return Dialog(
       insetPadding: const EdgeInsets.all(20),
       child: ConstrainedBox(
@@ -776,9 +901,7 @@ class _RecordDialogState extends State<_RecordDialog> {
                   children: [
                     Expanded(
                       child: Text(
-                        widget.record == null
-                            ? 'Thêm ${widget.section}'
-                            : 'Chỉnh sửa ${widget.section}',
+                        _title,
                         style: const TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w800,
@@ -797,74 +920,10 @@ class _RecordDialogState extends State<_RecordDialog> {
                     child: Wrap(
                       spacing: 14,
                       runSpacing: 12,
-                      children: fields.map((field) {
-                        final list = widget.choices[field] ?? const <String>[];
-                        final decoration = InputDecoration(
-                          labelText: field,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          isDense: true,
-                        );
-                        String? validator(String? v) {
-                          final text = v?.trim() ?? '';
-                          if (text.isEmpty) {
-                            return optional.contains(field)
-                                ? null
-                                : 'Vui lòng nhập $field';
-                          }
-                          if (field == 'Vĩ độ' || field == 'Kinh độ') {
-                            final limit = field == 'Vĩ độ' ? 90 : 180;
-                            final n = double.tryParse(text);
-                            if (n == null || n.abs() > limit) {
-                              return '$field là số từ -$limit đến $limit';
-                            }
-                          }
-                          return null;
-                        }
-
-                        if (list.isNotEmpty) {
-                          final current = controllers[field]!.text;
-                          return SizedBox(
-                            width: width,
-                            child: DropdownButtonFormField<String>(
-                              initialValue: list.contains(current)
-                                  ? current
-                                  : null,
-                              decoration: decoration,
-                              items: list
-                                  .map(
-                                    (v) => DropdownMenuItem(
-                                      value: v,
-                                      child: Text(v),
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (v) =>
-                                  controllers[field]!.text = v ?? '',
-                              validator: validator,
-                            ),
-                          );
-                        }
-                        return SizedBox(
-                          width: width,
-                          child: TextFormField(
-                            controller: controllers[field],
-                            maxLines: multiline.contains(field) ? 4 : 1,
-                            keyboardType: optional.contains(field) &&
-                                    field != 'Ảnh'
-                                ? const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                    signed: true,
-                                  )
-                                : null,
-                            autovalidateMode:
-                                AutovalidateMode.onUserInteraction,
-                            decoration: decoration,
-                            validator: validator,
-                          ),
-                        );
-                      }).toList(),
+                      children: [
+                        for (final field in fields)
+                          SizedBox(width: width, child: _field(field)),
+                      ],
                     ),
                   ),
                 ),
@@ -942,116 +1001,150 @@ class _ManagerPageState extends State<_ManagerPage> {
     }).toList();
 
     return LayoutBuilder(
-      builder: (context, box) => ListView(
-        padding: EdgeInsets.all(box.maxWidth < 700 ? 16 : 28),
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Quản lý ${widget.section.toLowerCase()}',
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: _ink,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      _description(widget.section),
-                      style: const TextStyle(color: _muted, fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-              if (_canCreate)
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: _teal),
-                  onPressed: widget.onCreate,
-                  icon: const Icon(Icons.add, size: 18),
-                  label: Text(
-                    box.maxWidth < 600
-                        ? 'Thêm'
-                        : 'Thêm ${widget.section.toLowerCase()}',
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: _cardDecoration(),
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 10,
+      builder: (context, box) {
+        final phone = box.maxWidth < _phoneWidth;
+        return ListView(
+          padding: EdgeInsets.all(phone ? 16 : 28),
+          children: [
+            Row(
               children: [
-                SizedBox(
-                  width: box.maxWidth > 700 ? 300 : box.maxWidth - 60,
-                  height: 42,
-                  child: TextField(
-                    onChanged: (v) => setState(() => query = v),
-                    decoration: InputDecoration(
-                      hintText: 'Tìm trong ${widget.section.toLowerCase()}...',
-                      prefixIcon: const Icon(Icons.search, size: 19),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Quản lý ${widget.section.toLowerCase()}',
+                        style: TextStyle(
+                          fontSize: phone ? 20 : 24,
+                          fontWeight: FontWeight.w800,
+                          color: _ink,
+                        ),
                       ),
-                      isDense: true,
-                      contentPadding: const EdgeInsets.all(10),
-                    ),
+                      const SizedBox(height: 5),
+                      Text(
+                        _description(widget.section),
+                        style: const TextStyle(color: _muted, fontSize: 12),
+                      ),
+                    ],
                   ),
                 ),
-                ...filterFields.map((field) {
-                  final options = all
-                      .map((e) => e.values[field])
-                      .whereType<String>()
-                      .toSet()
-                      .toList();
-                  return SizedBox(
-                    width: 190,
+                if (_canCreate && phone) ...[
+                  const SizedBox(width: 12),
+                  IconButton.filled(
+                    tooltip: 'Thêm ${widget.section.toLowerCase()}',
+                    style: IconButton.styleFrom(backgroundColor: _teal),
+                    onPressed: widget.onCreate,
+                    icon: const Icon(Icons.add),
+                  ),
+                ] else if (_canCreate)
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(backgroundColor: _teal),
+                    onPressed: widget.onCreate,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text('Thêm ${widget.section.toLowerCase()}'),
+                  ),
+              ],
+            ),
+            SizedBox(height: phone ? 14 : 20),
+            Container(
+              padding: EdgeInsets.all(phone ? 10 : 14),
+              decoration: _cardDecoration(),
+              child: Wrap(
+                spacing: phone ? 8 : 12,
+                runSpacing: 10,
+                children: [
+                  SizedBox(
+                    width: phone
+                        ? double.infinity
+                        : (box.maxWidth > 700 ? 300 : box.maxWidth - 60),
                     height: 42,
-                    child: DropdownButtonFormField<String>(
-                      initialValue: filters[field] ?? 'Tất cả',
-                      isExpanded: true,
+                    child: TextField(
+                      onChanged: (v) => setState(() => query = v),
                       decoration: InputDecoration(
-                        labelText: field,
+                        hintText:
+                            'Tìm trong ${widget.section.toLowerCase()}...',
+                        prefixIcon: const Icon(Icons.search, size: 19),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
                         isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
+                        contentPadding: const EdgeInsets.all(10),
                       ),
-                      items: ['Tất cả', ...options]
-                          .map(
-                            (e) => DropdownMenuItem(
-                              value: e,
-                              child: Text(e, overflow: TextOverflow.ellipsis),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (v) =>
-                          setState(() => filters[field] = v ?? 'Tất cả'),
                     ),
-                  );
-                }),
-              ],
+                  ),
+                  ...filterFields.map((field) {
+                    final options = all
+                        .map((e) => e.values[field])
+                        .whereType<String>()
+                        .toSet()
+                        .toList();
+                    // Điện thoại: các bộ lọc chia đều bề ngang.
+                    final filterWidth = phone
+                        ? (box.maxWidth - 52 - 8 * (filterFields.length - 1)) /
+                              filterFields.length
+                        : 190.0;
+                    return SizedBox(
+                      width: filterWidth,
+                      height: 42,
+                      child: DropdownButtonFormField<String>(
+                        initialValue: filters[field] ?? 'Tất cả',
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: field,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                        ),
+                        items: ['Tất cả', ...options]
+                            .map(
+                              (e) => DropdownMenuItem(
+                                value: e,
+                                child: Text(e, overflow: TextOverflow.ellipsis),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (v) =>
+                            setState(() => filters[field] = v ?? 'Tất cả'),
+                      ),
+                    );
+                  }),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          if (visible.isEmpty)
-            _empty()
-          else
-            _table(context, visible, box.maxWidth),
-        ],
-      ),
+            const SizedBox(height: 14),
+            if (visible.isEmpty)
+              _empty()
+            else if (phone)
+              ...visible.map(
+                (row) => _RecordCard(
+                  section: widget.section,
+                  row: row,
+                  columns: _columns(),
+                  status: _status,
+                  actions: (ctx) => _actions(ctx, row),
+                  onTap: _canEdit
+                      ? () => widget.onEdit(row)
+                      : (widget.section == 'Bài viết' ||
+                                widget.section == 'Cộng đồng'
+                            ? () => _preview(context, row)
+                            : null),
+                ),
+              )
+            else
+              _table(context, visible, box.maxWidth),
+          ],
+        );
+      },
     );
   }
+
+  bool get _canEdit =>
+      !const ['Cộng đồng', 'Đánh giá', 'Tài khoản'].contains(widget.section);
 
   String _description(String s) => switch (s) {
     'Địa danh' => 'Quản lý các điểm đến và thông tin hiển thị trên ứng dụng.',
@@ -1271,8 +1364,7 @@ class _ManagerPageState extends State<_ManagerPage> {
           const PopupMenuItem(value: 'toggle', child: Text('Ẩn / khôi phục')),
         if (s == 'Tài khoản' && row.values['Vai trò'] != 'Admin')
           const PopupMenuItem(value: 'toggle', child: Text('Khóa / mở khóa')),
-        if (canDelete)
-          const PopupMenuItem(value: 'delete', child: Text('Xóa')),
+        if (canDelete) const PopupMenuItem(value: 'delete', child: Text('Xóa')),
       ],
     );
   }
@@ -1320,9 +1412,7 @@ class _ManagerPageState extends State<_ManagerPage> {
     );
     if (ok == true) {
       widget.data.remove(widget.section, row);
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Đã xóa')),
-      );
+      messenger.showSnackBar(const SnackBar(content: Text('Đã xóa')));
     }
   }
 
@@ -1350,4 +1440,152 @@ class _ManagerPageState extends State<_ManagerPage> {
       ],
     ),
   );
+}
+
+/// Một dòng dữ liệu dạng thẻ cho màn hình điện thoại (thay cho bảng).
+class _RecordCard extends StatelessWidget {
+  const _RecordCard({
+    required this.section,
+    required this.row,
+    required this.columns,
+    required this.status,
+    required this.actions,
+    this.onTap,
+  });
+
+  final String section;
+  final AdminRecord row;
+  final List<String> columns;
+  final Widget Function(String value) status;
+  final Widget Function(BuildContext context) actions;
+  final VoidCallback? onTap;
+
+  static const _longColumns = ['Nội dung', 'Mô tả'];
+
+  IconData get _icon => switch (section) {
+    'Tỉnh/thành' => Icons.location_city_outlined,
+    'Loại hình' => Icons.category_outlined,
+    'Bài viết' => Icons.article_outlined,
+    'Cộng đồng' => Icons.forum_outlined,
+    'Đánh giá' => Icons.star_outline,
+    'Tài khoản' => Icons.person_outline,
+    _ => Icons.landscape_outlined,
+  };
+
+  String _format(String column, String value) => switch (column) {
+    'Đánh giá' || 'Điểm' => '$value ★',
+    'Số địa danh' => '$value địa danh',
+    'Lượt thích' => '$value lượt thích',
+    'Bình luận' => '$value bình luận',
+    _ => value,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final details = columns
+        .skip(1)
+        .where((c) => c != 'Trạng thái' && !_longColumns.contains(c))
+        .map((c) => row.values[c] ?? '')
+        .where((v) => v.isNotEmpty)
+        .toList();
+    final formatted = [
+      for (final c in columns.skip(1))
+        if (c != 'Trạng thái' &&
+            !_longColumns.contains(c) &&
+            (row.values[c] ?? '').isNotEmpty)
+          _format(c, row.values[c]!),
+    ];
+    final long = columns
+        .where(_longColumns.contains)
+        .map((c) => row.values[c] ?? '')
+        .firstWhere((v) => v.isNotEmpty, orElse: () => '');
+    final hasStatus = columns.contains('Trạng thái');
+    final imageUrl = section == 'Địa danh' ? row.values['Ảnh'] ?? '' : '';
+
+    Widget placeholder() => Container(
+      width: 52,
+      height: 52,
+      color: _tealSoft,
+      child: Icon(_icon, color: _teal, size: 22),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: _line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: imageUrl.isEmpty
+                      ? placeholder()
+                      : Image.network(
+                          imageUrl,
+                          width: 52,
+                          height: 52,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => placeholder(),
+                        ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        row.values[columns.first] ?? row.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          color: _ink,
+                        ),
+                      ),
+                      if (details.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          formatted.join(' · '),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: _muted, fontSize: 12),
+                        ),
+                      ],
+                      if (long.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          long,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF334155),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                      if (hasStatus) ...[
+                        const SizedBox(height: 8),
+                        status(row.status),
+                      ],
+                    ],
+                  ),
+                ),
+                actions(context),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
