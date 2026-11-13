@@ -275,7 +275,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
           ),
         ),
         const Tooltip(
-          message: 'Bản mô phỏng dùng dữ liệu trong bộ nhớ',
+          message: 'Chưa có thông báo mới',
           child: Icon(Icons.notifications_none, color: _muted),
         ),
         const SizedBox(width: 18),
@@ -643,7 +643,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          record == null ? 'Đã thêm dữ liệu demo' : 'Đã cập nhật dữ liệu demo',
+          record == null ? 'Đã thêm' : 'Đã cập nhật',
         ),
       ),
     );
@@ -1304,7 +1304,7 @@ class _ManagerPageState extends State<_ManagerPage> {
       builder: (c) => AlertDialog(
         title: const Text('Xóa dữ liệu?'),
         content: Text(
-          'Bạn có chắc muốn xóa “${row.title}”?${_deleteNote(widget.section)} Dữ liệu demo chỉ lưu trong phiên hiện tại.',
+          'Bạn có chắc muốn xóa “${row.title}”?${_deleteNote(widget.section)} Thao tác này không hoàn tác được.',
         ),
         actions: [
           TextButton(
@@ -1321,7 +1321,7 @@ class _ManagerPageState extends State<_ManagerPage> {
     if (ok == true) {
       widget.data.remove(widget.section, row);
       messenger.showSnackBar(
-        const SnackBar(content: Text('Đã xóa dữ liệu demo')),
+        const SnackBar(content: Text('Đã xóa')),
       );
     }
   }
