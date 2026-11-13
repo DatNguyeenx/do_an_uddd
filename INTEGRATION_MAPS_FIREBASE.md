@@ -24,13 +24,13 @@ Các ô địa chỉ chỉ đọc; chưa có tìm kiếm Places hoặc lấy GPS
 
 ## Cấu hình Android
 
-`applicationId` dùng `com.example.viet_di_ghep` để khớp Firebase Android app đã có.
+`applicationId` dùng `com.example.viet_di` để khớp Firebase Android app đã có.
 Namespace Kotlin vẫn là `com.example.do_an`; tên package Dart vẫn là `do_an`.
 Nếu máy đã cài bản `com.example.do_an`, bản này sẽ là ứng dụng riêng, không nâng cấp dữ liệu bản cũ.
 Muốn giữ ID cũ, đăng ký Android app `com.example.do_an` trong Firebase rồi thay cấu hình và `applicationId` tương ứng.
 
 Google Cloud của nhóm cần bật Maps SDK for Android, Routes API và billing.
-Nếu khóa Maps giới hạn ứng dụng, thêm package `com.example.viet_di_ghep` và SHA-1 của máy build.
+Nếu khóa Maps giới hạn ứng dụng, thêm package `com.example.viet_di` và SHA-1 của máy build.
 Chưa kiểm chứng quyền truy cập, billing hoặc giới hạn khóa trên Google Cloud của nhóm.
 Không bật lớp vị trí của tôi vì chưa triển khai xin quyền GPS.
 

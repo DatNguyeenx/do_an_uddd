@@ -54,7 +54,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyDgcyTdZ3U0mKKAljg0hMNJFGrAplMV6l8',
-    appId: '1:781100401659:android:bcb35ae668eec94be9415e',
+    appId: '1:781100401659:android:2cb0a951d1de4261e9415e',
     messagingSenderId: '781100401659',
     projectId: 'viet-di-app',
     storageBucket: 'viet-di-app.firebasestorage.app',
