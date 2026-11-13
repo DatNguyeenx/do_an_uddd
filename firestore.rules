@@ -1,0 +1,156 @@
+rules_version = '2';
+
+// Quy tắc bảo mật Cloud Firestore cho Việt Đi.
+// - Khách (chưa đăng nhập) chỉ đọc nội dung công khai.
+// - Thành viên đang hoạt động (users/{uid}.status == 'active') được tạo/sửa
+//   nội dung của chính mình; tài khoản bị khoá không ghi được gì.
+// - Admin (users/{uid}.role == 'admin') quản lý toàn bộ nội dung và khoá tài
+//   khoản thành viên. Không ai tự đổi được vai trò/trạng thái của mình.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myProfilePath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function isActive() {
+      return signedIn()
+        && exists(myProfilePath())
+        && get(myProfilePath()).data.status == 'active';
+    }
+
+    function isAdmin() {
+      return isActive() && get(myProfilePath()).data.role == 'admin';
+    }
+
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // Mảng [field] chỉ khác đúng uid của người đang thao tác (thích/bỏ thích).
+    function togglesSelf(field) {
+      let before = resource.data.get(field, []).toSet();
+      let after = request.resource.data.get(field, []).toSet();
+      return after.difference(before).union(before.difference(after))
+        == [request.auth.uid].toSet();
+    }
+
+    // Bộ đếm chỉ tăng/giảm 1 mỗi lần.
+    function stepsByOne(field) {
+      let delta = request.resource.data.get(field, 0) - resource.data.get(field, 0);
+      return delta == 1 || delta == -1;
+    }
+
+    // ----- Người dùng -------------------------------------------------------
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'user'
+        && request.resource.data.status == 'active';
+
+      // Chủ tài khoản sửa hồ sơ, danh sách yêu thích; admin chỉ khoá/mở khoá
+      // thành viên.
+      allow update: if (request.auth.uid == uid && isActive()
+          && !request.resource.data.diff(resource.data).affectedKeys()
+              .hasAny(['role', 'status', 'email', 'joinedAt']))
+        || (isAdmin() && resource.data.role != 'admin'
+          && changedOnly(['status'])
+          && request.resource.data.status in ['active', 'locked']);
+
+      match /checkins/{checkinId} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow write: if request.auth.uid == uid && isActive();
+      }
+    }
+
+    // ----- Danh mục và địa danh (admin quản lý) ----------------------------
+    match /provinces/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /destinations/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ----- Đánh giá: mỗi người một đánh giá / địa danh ---------------------
+    match /reviews/{reviewId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+        || (isActive()
+          && request.resource.data.authorId == request.auth.uid
+          && reviewId == request.resource.data.placeId + '_' + request.auth.uid
+          && request.resource.data.stars is int
+          && request.resource.data.stars >= 1
+          && request.resource.data.stars <= 5
+          && request.resource.data.isHidden == false);
+
+      allow update: if isAdmin()
+        || (isActive()
+          && resource.data.authorId == request.auth.uid
+          && changedOnly(['stars', 'content', 'author'])
+          && request.resource.data.stars >= 1
+          && request.resource.data.stars <= 5);
+
+      allow delete: if isAdmin()
+        || (isActive() && resource.data.authorId == request.auth.uid);
+    }
+
+    // ----- Bài viết cẩm nang (admin) và bài cộng đồng (thành viên) ---------
+    match /posts/{postId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+        || (isActive()
+          && request.resource.data.isCommunity == true
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.status == 'published');
+
+      allow update: if isAdmin()
+        || (isActive()
+          && resource.data.isCommunity == true
+          && resource.data.authorId == request.auth.uid
+          && changedOnly(['title', 'content', 'summary', 'author', 'categories']))
+        || (isActive() && changedOnly(['likedBy', 'likeCount'])
+          && togglesSelf('likedBy') && stepsByOne('likeCount'))
+        || (isActive() && changedOnly(['bookmarkedBy'])
+          && togglesSelf('bookmarkedBy'));
+
+      allow delete: if isAdmin()
+        || (isActive()
+          && resource.data.isCommunity == true
+          && resource.data.authorId == request.auth.uid);
+    }
+
+    // ----- Bình luận (lưu phẳng, trả lời có parentId) -----------------------
+    match /comments/{commentId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+        || (isActive() && request.resource.data.authorId == request.auth.uid);
+
+      allow update: if isAdmin()
+        || (isActive()
+          && resource.data.authorId == request.auth.uid
+          && changedOnly(['author', 'content']))
+        || (isActive() && changedOnly(['likedBy', 'likeCount'])
+          && togglesSelf('likedBy') && stepsByOne('likeCount'));
+
+      allow delete: if isAdmin()
+        || (isActive() && resource.data.authorId == request.auth.uid);
+    }
+  }
+}
