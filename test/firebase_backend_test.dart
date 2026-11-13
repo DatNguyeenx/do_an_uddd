@@ -7,6 +7,7 @@ import 'package:do_an/provider/comment_provider.dart';
 import 'package:do_an/provider/firebase_account_provider.dart';
 import 'package:do_an/provider/place_provider.dart';
 import 'package:do_an/provider/post_provider.dart';
+import 'package:do_an/provider/profile_provider.dart';
 import 'package:do_an/services/remote_store.dart';
 import 'package:do_an/services/seed_service.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -257,6 +258,31 @@ void main() {
       expect(accounts.current!.name, 'Lan Anh');
       expect(accounts.isAdmin, isFalse);
       expect(accounts.canChangeEmail, isFalse);
+    });
+
+    test('ảnh đại diện lưu vào users/{uid} và nạp lại vào hồ sơ', () async {
+      final auth = MockFirebaseAuth();
+      final accounts = FirebaseAccountProvider(auth: auth, store: store);
+      addTearDown(accounts.dispose);
+      await accounts.ready;
+      await accounts.register(
+        name: 'Lan Anh',
+        email: 'lan@vietdi.vn',
+        password: 'matkhau1',
+      );
+      final uid = auth.currentUser!.uid;
+      const url = 'https://res.cloudinary.com/demo/image/upload/a.jpg';
+
+      expect(
+        await accounts.updateInfo(uid,
+            name: 'Lan Anh', email: 'lan@vietdi.vn', phone: '', avatarUrl: url),
+        isTrue,
+      );
+      final doc = await db.collection('users').doc(uid).get();
+      expect(doc.data()!['avatarUrl'], url);
+
+      final profile = ProfileProvider()..loadAccount(accounts.current);
+      expect(profile.avatarUrl, url);
     });
 
     test('đăng nhập: tài khoản bị khoá bị đăng xuất, admin nhận đúng vai trò',

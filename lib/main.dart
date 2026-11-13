@@ -16,6 +16,7 @@ import 'screens/login_screen.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/map_screen.dart';
 import 'services/app_initializer.dart';
+import 'services/image_upload_service.dart';
 import 'services/remote_store.dart';
 import 'theme/app_theme.dart';
 
@@ -28,13 +29,17 @@ Future<void> main() async {
 /// [store] là Firestore khi Firebase sẵn sàng; `null` thì dùng dữ liệu demo
 /// trong bộ nhớ (web, desktop, test).
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, this.store});
+  const MyApp({super.key, this.store, this.images});
 
   final RemoteStore? store;
+
+  /// Chọn và tải ảnh; `null` thì dùng Cloudinary thật.
+  final ImageService? images;
 
   @override
   Widget build(BuildContext context) => MultiProvider(
         providers: [
+          Provider<ImageService>(create: (_) => images ?? ImageService()),
           ChangeNotifierProvider<AccountProvider>(
             create: (_) => store == null
                 ? AccountProvider()

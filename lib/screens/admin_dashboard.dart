@@ -5,6 +5,7 @@ import '../data/places_data.dart';
 import '../provider/account_provider.dart';
 import '../provider/admin_provider.dart';
 import '../services/session_service.dart';
+import '../widgets/image_picker_field.dart';
 
 const _teal = Color(0xFF0F766E);
 const _ink = Color(0xFF0F172A);
@@ -811,8 +812,10 @@ class _RecordDialogState extends State<_RecordDialog> {
     super.dispose();
   }
 
+  bool _uploading = false;
+
   void _submit() {
-    if (!form.currentState!.validate()) return;
+    if (_uploading || !form.currentState!.validate()) return;
     Navigator.pop(context, {
       for (final e in controllers.entries) e.key: e.value.text.trim(),
     });
@@ -841,6 +844,13 @@ class _RecordDialogState extends State<_RecordDialog> {
   }
 
   Widget _field(String field) {
+    if (field == 'Ảnh') {
+      return ImagePickerField(
+        controller: controllers[field]!,
+        folder: widget.section == 'Bài viết' ? 'posts' : 'places',
+        onUploadingChanged: (v) => setState(() => _uploading = v),
+      );
+    }
     final list = widget.choices[field] ?? const <String>[];
     final decoration = InputDecoration(
       labelText: field,
@@ -895,7 +905,10 @@ class _RecordDialogState extends State<_RecordDialog> {
             ),
             title: Text(_title, overflow: TextOverflow.ellipsis),
             actions: [
-              TextButton(onPressed: _submit, child: const Text('Lưu')),
+              TextButton(
+                onPressed: _uploading ? null : _submit,
+                child: const Text('Lưu'),
+              ),
               const SizedBox(width: 4),
             ],
           ),
@@ -966,7 +979,7 @@ class _RecordDialogState extends State<_RecordDialog> {
                     const SizedBox(width: 8),
                     FilledButton(
                       style: FilledButton.styleFrom(backgroundColor: _teal),
-                      onPressed: _submit,
+                      onPressed: _uploading ? null : _submit,
                       child: const Text('Lưu thay đổi'),
                     ),
                   ],
