@@ -1078,10 +1078,12 @@ class _ManagerPageState extends State<_ManagerPage> {
                         .whereType<String>()
                         .toSet()
                         .toList();
-                    // Điện thoại: các bộ lọc chia đều bề ngang.
+                    // Điện thoại: các bộ lọc chia đều bề ngang (trừ lề trang
+                    // 2x16, đệm khung 2x10, viền 2x1 và khoảng cách giữa ô).
                     final filterWidth = phone
-                        ? (box.maxWidth - 52 - 8 * (filterFields.length - 1)) /
-                              filterFields.length
+                        ? ((box.maxWidth - 56 - 8 * (filterFields.length - 1)) /
+                                  filterFields.length)
+                              .floorToDouble()
                         : 190.0;
                     return SizedBox(
                       width: filterWidth,

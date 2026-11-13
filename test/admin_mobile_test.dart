@@ -38,6 +38,11 @@ void main() {
     expect(find.text('Quản lý Địa danh'), findsOneWidget);
     expect(find.byType(DataTable), findsNothing, reason: 'điện thoại dùng thẻ');
     expect(find.text('Vịnh Hạ Long'), findsOneWidget);
+
+    // Hai bộ lọc nằm trên cùng một hàng.
+    final province = tester.getTopLeft(find.text('Tỉnh/thành').first);
+    final category = tester.getTopLeft(find.text('Loại hình').first);
+    expect(province.dy, category.dy);
   });
 
   testWidgets('nút thao tác nằm trong màn hình và ẩn được địa danh', (tester) async {
