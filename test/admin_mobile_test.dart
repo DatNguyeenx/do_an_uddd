@@ -1,4 +1,4 @@
-import 'package:do_an/main.dart';
+﻿import 'package:do_an/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,22 +13,25 @@ Future<void> _loginAdminOnPhone(WidgetTester tester) async {
   final fields = find.byType(TextField);
   await tester.enterText(fields.at(0), 'admin@vietdi.vn');
   await tester.enterText(fields.at(1), 'admin123');
-  await tester.tap(find.widgetWithText(ElevatedButton, 'Đăng nhập'));
+  final login = find.widgetWithText(ElevatedButton, 'Đăng nhập');
+  await tester.ensureVisible(login);
+  await tester.tap(login);
   await tester.pumpAndSettle();
 }
 
 Future<void> _openSection(WidgetTester tester, String section) async {
   await tester.tap(find.byTooltip('Menu quản trị'));
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(
-    of: find.byType(Drawer),
-    matching: find.text(section),
-  ));
+  await tester.tap(
+    find.descendant(of: find.byType(Drawer), matching: find.text(section)),
+  );
   await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('tổng quan hiển thị gọn, menu tự đóng khi chọn mục', (tester) async {
+  testWidgets('tổng quan hiển thị gọn, menu tự đóng khi chọn mục', (
+    tester,
+  ) async {
     await _loginAdminOnPhone(tester);
     expect(find.text('Không gian quản trị'), findsOneWidget);
     expect(find.text('15'), findsOneWidget, reason: 'thẻ số địa danh');
@@ -45,13 +48,18 @@ void main() {
     expect(province.dy, category.dy);
   });
 
-  testWidgets('nút thao tác nằm trong màn hình và ẩn được địa danh', (tester) async {
+  testWidgets('nút thao tác nằm trong màn hình và ẩn được địa danh', (
+    tester,
+  ) async {
     await _loginAdminOnPhone(tester);
     await _openSection(tester, 'Địa danh');
 
     final menu = find.byTooltip('Thao tác').first;
-    expect(menu.hitTestable(), findsOneWidget,
-        reason: 'không cần kéo ngang mới thấy');
+    expect(
+      menu.hitTestable(),
+      findsOneWidget,
+      reason: 'không cần kéo ngang mới thấy',
+    );
     await tester.tap(menu);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ẩn / hiển thị'));
@@ -72,7 +80,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Vui lòng nhập Tên'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Tên'), 'Quảng Ngãi');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Tên'),
+      'Quảng Ngãi',
+    );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Mô tả'),
       'Đảo Lý Sơn, biển Mỹ Khê',
@@ -84,6 +95,22 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'Quảng Ngãi');
     await tester.pumpAndSettle();
     expect(find.text('Quảng Ngãi'), findsWidgets);
+  });
+
+  testWidgets('cỡ chữ hệ thống lớn không làm tràn giao diện', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _loginAdminOnPhone(tester);
+    expect(find.text('15'), findsOneWidget);
+
+    for (final section in ['Tỉnh/thành', 'Tài khoản', 'Địa danh']) {
+      await _openSection(tester, section);
+      expect(find.text('Quản lý $section'), findsOneWidget);
+    }
+    await tester.tap(find.byTooltip('Thao tác').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Chỉnh sửa'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('các mục khác hiển thị dạng thẻ không tràn', (tester) async {

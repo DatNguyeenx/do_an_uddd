@@ -112,26 +112,32 @@ class _AdminDashboardState extends State<AdminDashboard> {
               ),
               if (expanded) ...[
                 const SizedBox(width: 12),
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Việt Đi',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: _ink,
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Việt Đi',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: _ink,
+                        ),
                       ),
-                    ),
-                    Text(
-                      'ADMIN CONSOLE',
-                      style: TextStyle(
-                        fontSize: 9,
-                        letterSpacing: 1.2,
-                        color: _muted,
+                      Text(
+                        'ADMIN CONSOLE',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 9,
+                          letterSpacing: 1.2,
+                          color: _muted,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ],
@@ -233,12 +239,16 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 Icon(_icons[i], size: 19, color: active ? _teal : _muted),
                 if (expanded) ...[
                   const SizedBox(width: 12),
-                  Text(
-                    _sections[i],
-                    style: TextStyle(
-                      color: active ? _teal : const Color(0xFF334155),
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                      fontSize: 13,
+                  Expanded(
+                    child: Text(
+                      _sections[i],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: active ? _teal : const Color(0xFF334155),
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                 ],
@@ -363,15 +373,18 @@ class _AdminDashboardState extends State<AdminDashboard> {
             _seedCard(data, phone),
             const SizedBox(height: 22),
           ],
-          GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: cols,
-            mainAxisSpacing: phone ? 10 : 14,
-            crossAxisSpacing: phone ? 10 : 14,
-            childAspectRatio: phone ? 1.45 : 1.8,
+          // Chiều cao thẻ theo nội dung để không tràn khi điện thoại phóng to cỡ chữ.
+          Wrap(
+            spacing: phone ? 10 : 14,
+            runSpacing: phone ? 10 : 14,
             children: stats
-                .map((s) => _statCard(s.$1, '${s.$2}', s.$3, compact: phone))
+                .map(
+                  (s) => SizedBox(
+                    width: ((w - (phone ? 10 : 14) * (cols - 1)) / cols)
+                        .floorToDouble(),
+                    child: _statCard(s.$1, '${s.$2}', s.$3, compact: phone),
+                  ),
+                )
                 .toList(),
           ),
           const SizedBox(height: 22),
@@ -458,12 +471,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
     decoration: _cardDecoration(),
     child: Flex(
       direction: compact ? Axis.vertical : Axis.horizontal,
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: compact
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.center,
-      mainAxisAlignment: compact
-          ? MainAxisAlignment.spaceBetween
-          : MainAxisAlignment.start,
       children: [
         Container(
           width: 42,
@@ -474,26 +485,34 @@ class _AdminDashboardState extends State<AdminDashboard> {
           ),
           child: Icon(icon, color: _teal),
         ),
-        if (!compact) const SizedBox(width: 13),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: const TextStyle(color: _muted, fontSize: 12)),
-            const SizedBox(height: 5),
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: _ink,
-              ),
-            ),
-          ],
-        ),
+        const SizedBox(width: 13, height: 10),
+        compact
+            ? _statText(label, value)
+            : Expanded(child: _statText(label, value)),
       ],
     ),
+  );
+
+  Widget _statText(String label, String value) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(color: _muted, fontSize: 12),
+      ),
+      const SizedBox(height: 5),
+      Text(
+        value,
+        style: const TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+          color: _ink,
+        ),
+      ),
+    ],
   );
 
   Widget _recentCard(AdminProvider data) => Container(
