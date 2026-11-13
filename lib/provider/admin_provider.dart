@@ -54,9 +54,21 @@ class AdminProvider extends ChangeNotifier {
 
   bool get isSeeding => _seeding;
 
-  /// Dùng Firestore nhưng chưa có địa danh nào: cho phép nạp dữ liệu mẫu.
-  bool get canSeed =>
-      _store != null && _places.isLoaded && _places.places.isEmpty;
+  /// Dùng Firestore và còn thiếu dữ liệu mẫu (chưa nạp lần nào, hoặc bản mẫu
+  /// mới có thêm địa danh, tỉnh/thành, loại hình): cho phép nạp/cập nhật.
+  bool get canSeed => missingSeedCount > 0;
+
+  /// Firestore chưa có địa danh nào (lần nạp đầu tiên).
+  bool get isFirstSeed => canSeed && _places.places.isEmpty;
+
+  int get missingSeedCount {
+    if (_store == null || !_places.isLoaded) return 0;
+    return SeedService.missingCount(
+      placeIds: _places.places.map((p) => p.id),
+      provinceIds: _places.provinces.map((p) => p.id),
+      categoryIds: _places.categories.map((c) => c.id),
+    );
+  }
 
   /// Nạp dữ liệu mẫu lên Firestore (chỉ admin; Security Rules kiểm tra).
   Future<void> seedSampleData() async {

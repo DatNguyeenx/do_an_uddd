@@ -1,4 +1,6 @@
+import 'package:do_an/data/places_data.dart';
 import 'package:do_an/models/post.dart';
+import 'package:do_an/provider/admin_provider.dart';
 import 'package:do_an/provider/account_provider.dart';
 import 'package:do_an/provider/checkin_provider.dart';
 import 'package:do_an/provider/comment_provider.dart';
@@ -37,14 +39,64 @@ void main() {
       await SeedService.seed(store);
       await settle();
 
-      expect(places.places, hasLength(15));
+      expect(places.places, hasLength(samplePlaces.length));
       expect(places.places.first.name, 'Vịnh Hạ Long',
           reason: 'giữ đúng thứ tự dữ liệu mẫu');
-      expect(places.provinces, hasLength(14));
+      expect(places.provinces, hasLength(34));
+      expect(places.provinces.first.name, 'Hà Nội');
       expect(places.categories.map((c) => c.name),
-          containsAll(['Biển', 'Núi', 'Văn hóa']));
+          containsAll(['Biển đảo', 'Núi rừng', 'Văn hóa']));
       expect(places.reviews, hasLength(12));
       expect(places.search(query: 'ha long').single.lat, isNotNull);
+    });
+
+    test('cập nhật từ bản mẫu cũ: dọn tỉnh/thành cũ, giữ dữ liệu admin',
+        () async {
+      // Trạng thái Firestore do bản mẫu cũ tạo ra.
+      await db.collection('provinces').doc('province0').set({'name': 'Quảng Nam'});
+      await db.collection('provinces').doc('province1').set({'name': 'Kon Tum'});
+      await db.collection('categories').doc('category0').set({'name': 'Biển'});
+      await db.collection('destinations').doc('3').set({
+        'name': 'Phố cổ Hội An',
+        'location': 'Quảng Nam',
+        'isHidden': true,
+      });
+      // Địa danh admin tự thêm vẫn dùng tỉnh cũ "Kon Tum".
+      await db.collection('destinations').doc('admin-1').set({
+        'name': 'Ngục Kon Tum',
+        'location': 'Kon Tum',
+        'category': 'Di tích lịch sử',
+      });
+
+      final places = PlaceProvider(store: store);
+      final admin = AdminProvider(
+        places: places,
+        posts: PostProvider(),
+        store: store,
+      );
+      addTearDown(admin.dispose);
+      addTearDown(places.dispose);
+      await settle();
+      expect(admin.canSeed, isTrue);
+      expect(admin.isFirstSeed, isFalse);
+
+      await admin.seedSampleData();
+      await settle();
+
+      final provinceIds =
+          (await db.collection('provinces').get()).docs.map((d) => d.id);
+      expect(provinceIds, isNot(contains('province0')));
+      expect(provinceIds, contains('province1'), reason: 'còn địa danh dùng');
+      expect(provinceIds, contains('da-nang'));
+      expect(
+        (await db.collection('categories').get()).docs.map((d) => d.id),
+        isNot(contains('category0')),
+      );
+      final hoiAn = places.byId('3')!;
+      expect(hoiAn.location, 'Đà Nẵng');
+      expect(hoiAn.isHidden, isTrue, reason: 'giữ trạng thái admin đã ẩn');
+      expect(places.byId('admin-1'), isNotNull);
+      expect(admin.canSeed, isFalse, reason: 'đã đủ dữ liệu mẫu');
     });
 
     test('nạp lại không xoá dữ liệu cũ (merge)', () async {

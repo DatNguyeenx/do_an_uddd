@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../data/places_data.dart';
 import '../provider/account_provider.dart';
 import '../provider/admin_provider.dart';
 import '../services/session_service.dart';
@@ -408,7 +409,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
     },
   );
 
-  /// Firestore chưa có địa danh: cho admin nạp dữ liệu mẫu một lần.
+  /// Firestore chưa có hoặc còn thiếu dữ liệu mẫu: cho admin nạp/cập nhật.
   Widget _seedCard(AdminProvider data, bool phone) => Container(
     padding: const EdgeInsets.all(18),
     decoration: _cardDecoration(),
@@ -424,10 +425,16 @@ class _AdminDashboardState extends State<AdminDashboard> {
         ],
         Flexible(
           fit: phone ? FlexFit.loose : FlexFit.tight,
-          child: const Text(
-            'Cơ sở dữ liệu Firebase chưa có địa danh. Nạp 15 địa danh, '
-            'tỉnh/thành, loại hình, đánh giá, bài viết và bình luận mẫu?',
-            style: TextStyle(color: _ink),
+          child: Text(
+            data.isFirstSeed
+                ? 'Cơ sở dữ liệu Firebase chưa có địa danh. Nạp '
+                      '${samplePlaces.length} địa danh, 34 tỉnh/thành, loại '
+                      'hình, đánh giá, bài viết và bình luận mẫu?'
+                : 'Có ${data.missingSeedCount} mục dữ liệu mẫu mới (địa '
+                      'danh, tỉnh/thành theo đơn vị hành chính 2025, loại '
+                      'hình). Cập nhật sẽ ghi đè nội dung các địa danh mẫu '
+                      'và xoá tỉnh/thành cũ không còn dùng.',
+            style: const TextStyle(color: _ink),
           ),
         ),
         const SizedBox(width: 14, height: 14),
@@ -440,7 +447,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                   try {
                     await data.seedSampleData();
                     messenger.showSnackBar(
-                      const SnackBar(content: Text('Đã nạp dữ liệu mẫu')),
+                      const SnackBar(content: Text('Đã cập nhật dữ liệu mẫu')),
                     );
                   } catch (e) {
                     messenger.showSnackBar(
@@ -455,7 +462,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.download_outlined, size: 18),
-          label: const Text('Nạp dữ liệu mẫu'),
+          label: Text(
+            data.isFirstSeed ? 'Nạp dữ liệu mẫu' : 'Cập nhật dữ liệu',
+          ),
         ),
       ],
     ),

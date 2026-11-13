@@ -34,7 +34,7 @@ void main() {
   ) async {
     await _loginAdminOnPhone(tester);
     expect(find.text('Không gian quản trị'), findsOneWidget);
-    expect(find.text('15'), findsOneWidget, reason: 'thẻ số địa danh');
+    expect(find.text('90'), findsOneWidget, reason: 'thẻ số địa danh');
 
     await _openSection(tester, 'Địa danh');
     expect(find.byType(Drawer), findsNothing, reason: 'menu phải tự đóng');
@@ -82,7 +82,7 @@ void main() {
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Tên'),
-      'Quảng Ngãi',
+      'Tỉnh thử nghiệm',
     );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Mô tả'),
@@ -92,16 +92,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Thêm Tỉnh/thành'), findsNothing);
-    await tester.enterText(find.byType(TextField).first, 'Quảng Ngãi');
+    await tester.enterText(find.byType(TextField).first, 'Tỉnh thử nghiệm');
     await tester.pumpAndSettle();
-    expect(find.text('Quảng Ngãi'), findsWidgets);
+    expect(find.text('Tỉnh thử nghiệm'), findsWidgets);
   });
 
   testWidgets('cỡ chữ hệ thống lớn không làm tràn giao diện', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await _loginAdminOnPhone(tester);
-    expect(find.text('15'), findsOneWidget);
+    expect(find.text('90'), findsOneWidget);
 
     for (final section in ['Tỉnh/thành', 'Tài khoản', 'Địa danh']) {
       await _openSection(tester, section);
