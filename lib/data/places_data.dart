@@ -8,7 +8,8 @@ export '../models/place.dart';
 ///   Firestore tham chiếu theo id).
 /// - Toạ độ là vị trí gần đúng của trung tâm địa danh, đủ cho bản đồ và chỉ
 ///   đường; điểm/lượt đánh giá là số liệu mẫu.
-/// - Địa danh thêm mới chưa có ảnh (`imageUrl` rỗng, hiển thị ảnh thay thế).
+/// - Ảnh lấy từ Wikimedia Commons (giấy phép tự do), lưu trên Cloudinary;
+///   nguồn và tác giả ghi trong `docs/07-nguon-anh.md`.
 const List<Place> samplePlaces = [
   Place(
     id: '1',
@@ -22,7 +23,7 @@ const List<Place> samplePlaces = [
     reviewCount: 128,
     description: 'Di sản thiên nhiên thế giới với gần 2.000 đảo đá vôi nhấp nhô trên mặt nước xanh ngọc, nổi tiếng với hang Sửng Sốt, đảo Ti Tốp và trải nghiệm chèo kayak, nghỉ đêm trên du thuyền.',
     imageUrl:
-        'https://images.unsplash.com/photo-1528127269322-539801943592?w=600',
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794579150/viet_di/places/kdkgxcafjen4nqap0ei2.jpg',
   ),
   Place(
     id: '2',
@@ -35,7 +36,8 @@ const List<Place> samplePlaces = [
     rating: 4.9,
     reviewCount: 256,
     description: 'Thành phố ngàn hoa trên cao nguyên Lâm Viên ở độ cao khoảng 1.500 m, khí hậu mát mẻ quanh năm, nổi tiếng với hồ Xuân Hương, đồi chè Cầu Đất, những quán cà phê săn mây và chợ đêm sôi động.',
-    imageUrl: 'https://vstatic.vietnam.vn/vietnam/resource/IMAGE/2025/1/19/ee6ebc59825f4871997c8782281b485a',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794579154/viet_di/places/tvgd7pkykbsmxelhfegp.jpg',
   ),
   Place(
     id: '3',
@@ -48,7 +50,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 190,
     description: 'Thương cảng cổ được UNESCO công nhận là di sản văn hóa thế giới năm 1999, với Chùa Cầu, những dãy nhà tường vàng, đêm phố đèn lồng lung linh bên sông Hoài và ẩm thực Cao Lầu, Mì Quảng.',
-    imageUrl: 'https://tinviettravel.com.vn/uploads/cam-nang-du-lich/2025_07/hoi-an-6.jpg',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622441/viet_di/places/wkperqh9yymdus8lic1x.jpg',
   ),
   Place(
     id: '4',
@@ -62,7 +65,8 @@ const List<Place> samplePlaces = [
     rating: 4.9,
     reviewCount: 950,
     description: 'Đảo lớn nhất Việt Nam, nổi tiếng với bãi Sao cát trắng, hoàng hôn Dinh Cậu, cáp treo vượt biển Hòn Thơm, làng chài Hàm Ninh và đặc sản nước mắm, hồ tiêu.',
-    imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeUZfEkt572Cm3H3-AF9XsMxBK2X6Y7y63waJnp2_9ibYmoImu96SY1CQY&s=10',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794579390/viet_di/places/x3bynfa3ym8ojjkwmlsq.jpg',
   ),
   Place(
     id: '5',
@@ -75,7 +79,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 820,
     description: 'Bãi biển dài hơn 6 km chạy dọc đường Trần Phú, nằm trong vịnh Nha Trang với các đảo Hòn Mun, Hòn Tằm; điểm đến quen thuộc để tắm biển, lặn ngắm san hô và thưởng thức hải sản.',
-    imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzwcoNbK7wpzccy4LoqcKboctk1P68JEGE1zjhXbKf3A&s=10',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794579394/viet_di/places/hoxihc5ex8zf4cjd5cqi.jpg',
   ),
   Place(
     id: '6',
@@ -88,7 +93,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 640,
     description: 'Thiên đường lướt ván diều với đồi cát bay, đồi cát trắng Bàu Trắng, suối Tiên và làng chài Mũi Né rực rỡ thuyền thúng mỗi sáng sớm.',
-    imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRYIE5V_LaBdhrIIG825tNog_gItxsxEemJkI3UPFzUCw&s=10',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794579398/viet_di/places/ko1exagrjwybokik5sku.jpg',
   ),
   Place(
     id: '7',
@@ -101,7 +107,8 @@ const List<Place> samplePlaces = [
     rating: 4.9,
     reviewCount: 430,
     description: 'Quần đảo hoang sơ với Vườn quốc gia Côn Đảo, bãi Đầm Trầu, mùa rùa biển lên đẻ trứng và hệ thống di tích nhà tù Côn Đảo, nghĩa trang Hàng Dương linh thiêng.',
-    imageUrl: 'https://cdn2.tuoitre.vn/nld/291774122806476800/2026/3/2/img6889-1772430465727648357996.jpeg',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794579402/viet_di/places/ftdci264jk2ol8qvov1o.jpg',
   ),
   Place(
     id: '11',
@@ -114,7 +121,8 @@ const List<Place> samplePlaces = [
     rating: 4.8,
     reviewCount: 1780,
     description: 'Thị trấn trong sương dưới chân dãy Hoàng Liên Sơn, nổi tiếng với ruộng bậc thang thung lũng Mường Hoa, bản Cát Cát, Tả Van và chợ phiên của người H’Mông, Dao đỏ.',
-    imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCf4ks68jkVAv54guwqw0sRjHpm5a8Ok0ESMMgF-FD6A&s=10',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794579406/viet_di/places/zx1yuefxq00k7ncrcu17.jpg',
   ),
   Place(
     id: '8',
@@ -127,7 +135,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 310,
     description: 'Vùng núi cao trên 1.500 m có khí hậu mát lạnh quanh năm, mây phủ bốn mùa và là một trong số ít nơi ở Việt Nam có thể xuất hiện băng tuyết vào mùa đông.',
-    imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkW1BN3oKkNVgcTJpBGffGqlxzsaUadcyRnFcf4aKP6Q&s=10',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794579410/viet_di/places/zeib4bjawu4xbzuxrgsa.jpg',
   ),
   Place(
     id: '9',
@@ -140,7 +149,8 @@ const List<Place> samplePlaces = [
     rating: 4.9,
     reviewCount: 1420,
     description: 'Công viên địa chất toàn cầu UNESCO với những núi đá tai mèo trùng điệp, phố cổ Đồng Văn, dinh thự họ Vương và mùa hoa tam giác mạch phủ hồng sườn núi mỗi cuối thu.',
-    imageUrl: 'https://lh7-rt.googleusercontent.com/docsz/AD_4nXdMREV9njd2l9p6EVdpp5XbZ7TpYB5Rylp9oig5W4Y4V-nHRiCsxDTHWAjnklmd9Wg1NoviDH32a2rawfuikDUBZhbo1CZ7cW-JPN9nHySopR0DATcu6kkpem-2Y3sYKy1mJhTmtNGhxaS_tC37T_OPEl4?key=0o_qhYvjBhYLDAMpKkS7TA',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794579414/viet_di/places/dmi0l5khor6jo9zcf8wf.jpg',
   ),
   Place(
     id: '10',
@@ -153,7 +163,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 890,
     description: 'Cao nguyên khoảng 1.000 m với đồi chè trái tim, thác Dải Yếm, rừng thông bản Áng và mùa hoa mận, hoa cải trắng nở rộ vào đầu năm.',
-    imageUrl: 'https://cloudcdnvod.tek4tv.vn/2025/10/1/11/444817194_146567886cao-nguyen-moc-chau.webp',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794579418/viet_di/places/uk5t7c5lq7v75upeienc.jpg',
   ),
   Place(
     id: '12',
@@ -166,7 +177,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 1350,
     description: 'Hoàng thành của triều Nguyễn thuộc Quần thể di tích Cố đô Huế (di sản thế giới năm 1993), với Ngọ Môn, điện Thái Hòa, Tử Cấm Thành và Thế Miếu bên bờ sông Hương.',
-    imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQxze2EixMQIZMP7e_NtbrTN3chtP61297G5d5oRMQepQ&s=10',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794579422/viet_di/places/cu38lsnuohkhlhzog0vx.jpg',
   ),
   Place(
     id: '13',
@@ -179,7 +191,8 @@ const List<Place> samplePlaces = [
     rating: 4.9,
     reviewCount: 1620,
     description: 'Di sản thế giới kép đầu tiên của Việt Nam (2014): ngồi đò len qua các hang xuyên thủy, giữa núi đá vôi và thung nước, ghé đền Trình, đền Trần, phủ Khống.',
-    imageUrl: 'https://thungnham.com/wp-content/uploads/2024/03/khu-du-lich-trang-an-2.webp',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794579425/viet_di/places/dgvts0pwwdk2ou8b9rgq.jpg',
   ),
   Place(
     id: '14',
@@ -192,7 +205,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 780,
     description: 'Quần thể chùa quy mô lớn với hành lang 500 tượng La Hán, chính điện thờ Phật Pháp Thân bằng đồng và chùa Bái Đính cổ nằm trên sườn núi.',
-    imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSTq45itqk6fs8IB15Hr59xE4ma-t9pvZyo0-MxltnDQ&s=10',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794579430/viet_di/places/klbin9ssulnqmzk4htxe.jpg',
   ),
   Place(
     id: '15',
@@ -205,7 +219,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 1100,
     description: 'Ngôi chợ hơn trăm năm với cổng tháp đồng hồ là biểu tượng của Sài Gòn, nơi mua đặc sản, hàng lưu niệm và thưởng thức ẩm thực Nam Bộ.',
-    imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbg55D4tc1W9LgFyf78zwyUlReuWqus4jmsfmZfg51ww&s=10',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622447/viet_di/places/pvivaxnyywlrmjlbd1wn.jpg',
   ),
 
   // Hà Nội
@@ -220,7 +235,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 2100,
     description: 'Trái tim của thủ đô gắn với truyền thuyết trả gươm, có Tháp Rùa, đền Ngọc Sơn và cầu Thê Húc; cuối tuần quanh hồ thành phố đi bộ nhộn nhịp.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622455/viet_di/places/to80ooruezo0nuixm71e.jpg',
   ),
   Place(
     id: '17',
@@ -233,7 +249,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 1340,
     description: 'Trường đại học đầu tiên của Việt Nam (1076), nơi lưu giữ 82 bia tiến sĩ là Di sản tư liệu thế giới, với Khuê Văn Các và kiến trúc cổ nội tự ngoại thủy.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622462/viet_di/places/w5bwxfcl424ix3frmks0.jpg',
   ),
   Place(
     id: '18',
@@ -246,7 +263,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 760,
     description: 'Di sản văn hóa thế giới (2010) với Đoan Môn, điện Kính Thiên, khu khảo cổ 18 Hoàng Diệu và hầm chỉ huy D67, lưu dấu hơn 13 thế kỷ lịch sử.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622472/viet_di/places/lxpxfyxkzgaskutaxjhs.jpg',
   ),
 
   // Cao Bằng
@@ -261,7 +279,8 @@ const List<Place> samplePlaces = [
     rating: 4.8,
     reviewCount: 980,
     description: 'Một trong những thác nước biên giới lớn nhất Đông Nam Á trên sông Quây Sơn, nước đổ trắng xóa qua nhiều tầng đá; gần đó là động Ngườm Ngao và chùa Phật tích Trúc Lâm Bản Giốc.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622479/viet_di/places/czuqnvuk4facnuboslor.jpg',
   ),
   Place(
     id: '20',
@@ -274,7 +293,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 420,
     description: 'Nơi Chủ tịch Hồ Chí Minh sống và làm việc khi về nước năm 1941, với hang Cốc Bó, suối Lê-nin, núi Các Mác trong khung cảnh sơn thủy hữu tình.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622486/viet_di/places/nuzb0zfnj5iqcxqwcg7i.jpg',
   ),
 
   // Tuyên Quang
@@ -289,7 +309,8 @@ const List<Place> samplePlaces = [
     rating: 4.9,
     reviewCount: 1150,
     description: 'Một trong "tứ đại đỉnh đèo" miền Bắc, dài khoảng 20 km vắt qua vách núi; từ trên đèo nhìn xuống hẻm Tu Sản và dòng Nho Quế xanh ngọc, có thể đi thuyền dưới lòng sông.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622493/viet_di/places/qmdnwy5xlfovpih8d86t.jpg',
   ),
   Place(
     id: '22',
@@ -302,7 +323,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 310,
     description: 'Thủ đô khu giải phóng năm 1945 với lán Nà Nưa, đình Tân Trào, cây đa Tân Trào - nơi diễn ra Quốc dân Đại hội trước Cách mạng tháng Tám.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622500/viet_di/places/hhr8awkdale6xphk6huc.jpg',
   ),
 
   // Điện Biên
@@ -317,7 +339,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 640,
     description: 'Cụm di tích của chiến thắng 1954 gồm đồi A1, hầm De Castries, Bảo tàng Chiến thắng lịch sử Điện Biên Phủ và Nghĩa trang liệt sĩ A1.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622516/viet_di/places/i40qmf4w0p8pepjvxuj6.jpg',
   ),
 
   // Lai Châu
@@ -332,7 +355,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 520,
     description: 'Con đèo dài gần 50 km vượt dãy Hoàng Liên Sơn, đỉnh đèo Cổng Trời cao khoảng 2.000 m, nơi săn mây và ngắm hoàng hôn đẹp bậc nhất Tây Bắc.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622529/viet_di/places/dnf0mc6zbrcgx2ig0jbp.jpg',
   ),
 
   // Sơn La
@@ -347,7 +371,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 450,
     description: '"Thiên đường mây" của Tây Bắc với sống lưng khủng long, cây cô đơn và biển mây bồng bềnh vào mùa thu đông; điểm đến yêu thích của dân trekking.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622536/viet_di/places/a3byg5thnbr6mjybnl4w.jpg',
   ),
 
   // Lào Cai
@@ -362,7 +387,8 @@ const List<Place> samplePlaces = [
     rating: 4.8,
     reviewCount: 2300,
     description: '"Nóc nhà Đông Dương" cao 3.143 m; có thể chinh phục bằng trekking 1 - 2 ngày hoặc cáp treo từ Sa Pa, trên đỉnh có quần thể tâm linh và biển mây.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622541/viet_di/places/ymvm0ey1dt3utbvq9wjm.jpg',
   ),
   Place(
     id: '27',
@@ -375,7 +401,8 @@ const List<Place> samplePlaces = [
     rating: 4.8,
     reviewCount: 870,
     description: 'Những thửa ruộng bậc thang của người H’Mông uốn lượn quanh núi, đẹp nhất mùa nước đổ (tháng 5 - 6) và mùa lúa chín (cuối tháng 9); đồi Mâm Xôi là điểm chụp ảnh nổi tiếng.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622549/viet_di/places/vrbccvplwzk0ajdcxa91.jpg',
   ),
 
   // Thái Nguyên
@@ -391,7 +418,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 390,
     description: 'Hồ nước ngọt tự nhiên lớn nhất Việt Nam giữa núi rừng, đi thuyền qua động Puông, thác Đầu Đẳng, đảo Bà Góa và nghỉ homestay nhà sàn của người Tày ở bản Pác Ngòi.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622555/viet_di/places/x1so8ajqhngd705pv7ez.jpg',
   ),
   Place(
     id: '29',
@@ -404,7 +432,8 @@ const List<Place> samplePlaces = [
     rating: 4.4,
     reviewCount: 210,
     description: 'Vùng chè đặc sản nổi tiếng cả nước với những đồi chè xanh mướt; du khách có thể hái chè, xem sao chè thủ công và thưởng trà cùng người dân.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622563/viet_di/places/qxgyxxvegd6wet9tnvlu.jpg',
   ),
 
   // Lạng Sơn
@@ -419,7 +448,8 @@ const List<Place> samplePlaces = [
     rating: 4.4,
     reviewCount: 260,
     description: 'Hang động đá vôi có chùa Tam Thanh bên trong, gần núi Tô Thị và thành nhà Mạc - những danh thắng xứ Lạng đi vào ca dao.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622572/viet_di/places/lpa9l96hxjsieskoochf.jpg',
   ),
 
   // Quảng Ninh
@@ -434,7 +464,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 940,
     description: 'Cái nôi của Thiền phái Trúc Lâm do vua Trần Nhân Tông sáng lập, với chùa Đồng trên đỉnh cao hơn 1.000 m, có thể leo bộ hoặc đi cáp treo; lễ hội Yên Tử kéo dài suốt mùa xuân.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622582/viet_di/places/lewmoxwegypvgvdzdyxt.jpg',
   ),
   Place(
     id: '32',
@@ -447,7 +478,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 530,
     description: 'Hòn đảo hoang sơ với bãi Hồng Vàn, bãi Vàn Chảy, con đường bê tông xuyên rừng và ngọn hải đăng Cô Tô ngắm toàn cảnh biển trời.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622591/viet_di/places/zyfrrjrspsqpqnfwjlgo.jpg',
   ),
 
   // Bắc Ninh
@@ -462,7 +494,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 180,
     description: 'Ngôi chùa cổ bên đê sông Đuống, lưu giữ pho tượng Quan Âm nghìn mắt nghìn tay là Bảo vật quốc gia và tháp Báo Nghiêm bằng đá chạm khắc tinh xảo.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622598/viet_di/places/pdekyrwviyjeptzk6czf.jpg',
   ),
   Place(
     id: '34',
@@ -475,7 +508,8 @@ const List<Place> samplePlaces = [
     rating: 4.3,
     reviewCount: 140,
     description: 'Làng nghề tranh dân gian khắc gỗ in trên giấy điệp với màu từ thiên nhiên, nổi tiếng với "Đám cưới chuột", "Lợn nái", "Đánh ghen".',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622606/viet_di/places/knxezmujo73t7ktrspvg.jpg',
   ),
 
   // Phú Thọ
@@ -490,7 +524,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 860,
     description: 'Nơi thờ các Vua Hùng trên núi Nghĩa Lĩnh với đền Hạ, đền Trung, đền Thượng, lăng Hùng Vương; lễ Giỗ Tổ ngày 10/3 âm lịch thu hút hàng triệu người hành hương.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622615/viet_di/places/llxweisbc0oishs5f73g.jpg',
   ),
   Place(
     id: '36',
@@ -504,7 +539,8 @@ const List<Place> samplePlaces = [
     rating: 4.4,
     reviewCount: 620,
     description: 'Khu nghỉ mát trên núi có từ thời Pháp, cách Hà Nội khoảng 80 km, khí hậu mát lạnh, có nhà thờ đá, thác Bạc và Tháp truyền hình nhìn xuống biển mây.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622623/viet_di/places/kyruqeunsynpqavngpg6.jpg',
   ),
   Place(
     id: '37',
@@ -517,7 +553,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 480,
     description: 'Thung lũng lúa xanh bao quanh bởi núi, bản Lác và bản Pom Coọng của người Thái trắng với nhà sàn homestay, đạp xe qua cánh đồng và xem múa xòe.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622631/viet_di/places/wj7la0ogos2pno82hehc.jpg',
   ),
 
   // Hải Phòng
@@ -532,7 +569,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 870,
     description: 'Khu dự trữ sinh quyển thế giới với Vườn quốc gia Cát Bà, các bãi Cát Cò, vịnh Lan Hạ yên bình và tuyến cáp treo vượt biển từ Phù Long.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622638/viet_di/places/ocnb0wpnbwhjmgkqnveg.jpg',
   ),
   Place(
     id: '39',
@@ -545,7 +583,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 330,
     description: 'Khu di tích đặc biệt gắn với Đức Thánh Trần Hưng Đạo (đền Kiếp Bạc) và Nguyễn Trãi (chùa Côn Sơn, Thạch Bàn, Bàn cờ Tiên).',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622645/viet_di/places/edjpymzsnt6f3jxz0vaz.jpg',
   ),
 
   // Hưng Yên
@@ -560,7 +599,8 @@ const List<Place> samplePlaces = [
     rating: 4.3,
     reviewCount: 160,
     description: '"Thứ nhất kinh kỳ, thứ nhì Phố Hiến" - thương cảng sầm uất thế kỷ 17, còn lại Văn Miếu Xích Đằng, chùa Chuông, đền Mẫu và vườn nhãn lồng tiến vua.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622651/viet_di/places/fymn0rz5ptmjmrgllaq6.jpg',
   ),
   Place(
     id: '41',
@@ -573,7 +613,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 210,
     description: 'Ngôi chùa thế kỷ 17 tiêu biểu cho kiến trúc gỗ Bắc Bộ, nổi bật với gác chuông ba tầng mái cong và lễ hội chùa Keo mùa thu.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622661/viet_di/places/wytrr071nzlztowovzvp.jpg',
   ),
 
   // Ninh Bình
@@ -588,7 +629,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 1240,
     description: '"Vịnh Hạ Long trên cạn" với ba hang xuyên nước, đẹp nhất mùa lúa chín vàng tháng 5 - 6; gần đó là chùa Bích Động và Hang Múa ngắm toàn cảnh.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622667/viet_di/places/hizfzy8mbz1g449ki03m.jpg',
   ),
   Place(
     id: '43',
@@ -601,7 +643,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 380,
     description: 'Quần thể nhà thờ cuối thế kỷ 19 bằng đá và gỗ lim, kết hợp kiến trúc Công giáo với mái đình chùa Việt, nổi bật là Phương Đình và nhà thờ lớn.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622674/viet_di/places/xbrgukdk1dovx41cqx0f.jpg',
   ),
 
   // Thanh Hóa
@@ -616,7 +659,8 @@ const List<Place> samplePlaces = [
     rating: 4.3,
     reviewCount: 760,
     description: 'Bãi biển sôi động bậc nhất miền Bắc với bờ cát thoai thoải, quảng trường biển, hòn Trống Mái và đền Độc Cước trên núi Trường Lệ.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622684/viet_di/places/y4y4lzazctunlois0va5.jpg',
   ),
   Place(
     id: '45',
@@ -629,7 +673,8 @@ const List<Place> samplePlaces = [
     rating: 4.4,
     reviewCount: 240,
     description: 'Di sản văn hóa thế giới (2011): kinh thành đá xây năm 1397 dưới triều Hồ, những khối đá nặng hàng chục tấn ghép khít không cần vữa.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622690/viet_di/places/kab7pxrbz0ufapub9ohg.jpg',
   ),
 
   // Nghệ An
@@ -644,7 +689,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 690,
     description: 'Quê nội làng Sen và quê ngoại làng Hoàng Trù của Chủ tịch Hồ Chí Minh, với những ngôi nhà tranh mộc mạc gắn với tuổi thơ của Người.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622698/viet_di/places/ecll0ytlgpukhhtfaik2.jpg',
   ),
   Place(
     id: '47',
@@ -657,7 +703,8 @@ const List<Place> samplePlaces = [
     rating: 4.3,
     reviewCount: 580,
     description: 'Bãi biển dài cát trắng mịn, nước trong, có đảo Lan Châu, đảo Song Ngư và nhiều quán hải sản tươi ngon.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622707/viet_di/places/xwulxmemc4rmazuqnpug.jpg',
   ),
 
   // Hà Tĩnh
@@ -672,7 +719,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 420,
     description: 'Tọa độ lửa trên tuyến đường chi viện thời kháng chiến chống Mỹ, nơi tưởng niệm 10 nữ thanh niên xung phong hy sinh năm 1968.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622714/viet_di/places/supyf9kpywtzouydyuwg.jpg',
   ),
   Place(
     id: '49',
@@ -685,7 +733,8 @@ const List<Place> samplePlaces = [
     rating: 4.3,
     reviewCount: 190,
     description: 'Bãi biển yên bình hình vòng cung giữa hai dãy núi, tương truyền gió thổi qua tạo tiếng như đàn trời; có chùa Cầm Sơn trên núi.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622721/viet_di/places/q6g7lnfjjbrshjz9t27y.jpg',
   ),
 
   // Quảng Trị
@@ -700,7 +749,8 @@ const List<Place> samplePlaces = [
     rating: 4.8,
     reviewCount: 1520,
     description: 'Hang động nằm trong di sản thiên nhiên thế giới Phong Nha - Kẻ Bàng, đi thuyền trên sông Son vào lòng hang với thạch nhũ kỳ ảo; gần đó có động Thiên Đường và hang Tối.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622731/viet_di/places/msdpqf2x9twh6wvmvlaz.jpg',
   ),
   Place(
     id: '51',
@@ -713,7 +763,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 510,
     description: 'Di tích của 81 ngày đêm chiến đấu năm 1972, nay là công viên tưởng niệm; người dân thả hoa đăng trên sông Thạch Hãn tưởng nhớ các liệt sĩ.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622738/viet_di/places/iqejjgthrgvovoxetmdm.jpg',
   ),
 
   // Huế
@@ -728,7 +779,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 980,
     description: 'Ngôi chùa cổ dựng từ năm 1601 trên đồi Hà Khê, với tháp Phước Duyên bảy tầng soi bóng xuống sông Hương - biểu tượng của xứ Huế.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622747/viet_di/places/xt91m4ulz2twv1zt4rbg.jpg',
   ),
   Place(
     id: '53',
@@ -741,7 +793,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 640,
     description: 'Lăng tẩm kết hợp kiến trúc Đông - Tây độc đáo, nội thất cung Thiên Định khảm sành sứ, thủy tinh cầu kỳ, được xây trong 11 năm.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622754/viet_di/places/v2eqp81b85tuopvaoogo.jpg',
   ),
 
   // Đà Nẵng
@@ -756,7 +809,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 2400,
     description: 'Khu du lịch trên núi ở độ cao khoảng 1.500 m với Cầu Vàng nổi tiếng thế giới, làng Pháp, vườn hoa Le Jardin và khu vui chơi Fantasy Park.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622761/viet_di/places/epgl3g8phgeatvyscbcj.jpg',
   ),
   Place(
     id: '55',
@@ -769,7 +823,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 1600,
     description: 'Bãi biển cát trắng mịn trải dài giữa lòng thành phố, sóng êm, thích hợp tắm biển, chơi thể thao và ngắm bình minh trên bán đảo Sơn Trà.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622768/viet_di/places/vsi6oj2rpt9v66h5nxhz.jpg',
   ),
   Place(
     id: '56',
@@ -782,7 +837,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 870,
     description: 'Năm ngọn núi đá vôi mang tên Kim, Mộc, Thủy, Hỏa, Thổ với chùa Tam Thai, động Huyền Không và làng nghề đá mỹ nghệ Non Nước dưới chân núi.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622774/viet_di/places/zxzjmsivdqddkjew4lnb.jpg',
   ),
   Place(
     id: '57',
@@ -795,7 +851,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 560,
     description: 'Di sản văn hóa thế giới (1999): quần thể đền tháp Chăm Pa xây từ thế kỷ 4 đến 13 trong thung lũng bao quanh bởi núi, kỹ thuật xây gạch còn nhiều bí ẩn.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794622783/viet_di/places/qspejs40zoxe8outnmfw.jpg',
   ),
   Place(
     id: '58',
@@ -808,7 +865,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 470,
     description: 'Khu dự trữ sinh quyển thế giới cách Hội An khoảng 15 km bằng ca nô, nổi tiếng với rạn san hô, bãi Ông, bãi Chồng và chùa Hải Tạng.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623811/viet_di/places/kinvow5eqdkppyzmln3e.jpg',
   ),
 
   // Quảng Ngãi
@@ -823,7 +881,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 690,
     description: 'Hòn đảo núi lửa với cổng Tò Vò, đỉnh Thới Lới, Đảo Bé hoang sơ và những cánh đồng tỏi đặc sản; lưu dấu đội hùng binh Hoàng Sa.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623515/viet_di/places/i0pqqqebfhmzaawk8lhr.jpg',
   ),
   Place(
     id: '60',
@@ -836,7 +895,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 380,
     description: '"Đà Lạt thứ hai" ở độ cao khoảng 1.200 m với rừng thông, hồ Đắk Ke, thác Pa Sỹ, mùa hoa mai anh đào và văn hóa của người Mơ Nâm.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623523/viet_di/places/f6zsddb6firgzndw5zlb.jpg',
   ),
   Place(
     id: '61',
@@ -849,7 +909,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 290,
     description: 'Nhà thờ hơn trăm năm tuổi làm hoàn toàn bằng gỗ cà chít, kết hợp kiến trúc Roman với nhà rông Ba Na, là biểu tượng của phố núi Kon Tum.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623531/viet_di/places/y1js93tto0yjkzaqtups.jpg',
   ),
 
   // Gia Lai
@@ -865,7 +926,8 @@ const List<Place> samplePlaces = [
     rating: 4.7,
     reviewCount: 820,
     description: 'Bãi Kỳ Co nước xanh như Maldives và Eo Gió với con đường đi bộ men vách đá ngắm hoàng hôn, cách trung tâm Quy Nhơn khoảng 25 km.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623538/viet_di/places/dwe4beprwit74vyemxpq.jpg',
   ),
   Place(
     id: '63',
@@ -878,7 +940,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 340,
     description: '"Đôi mắt Pleiku" - hồ nước hình thành từ miệng núi lửa cổ, con đường thông hai hàng dẫn xuống hồ và đồi chè Biển Hồ bạt ngàn.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623546/viet_di/places/jnpjpcvntqpmkbcnkzxr.jpg',
   ),
 
   // Khánh Hòa
@@ -893,7 +956,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 610,
     description: 'Quần thể đền tháp Chăm Pa hơn 1.000 năm tuổi thờ nữ thần Thiên Y A Na bên cửa sông Cái, nơi diễn ra lễ hội Tháp Bà vào tháng Ba âm lịch.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623554/viet_di/places/rbtparlm31ensmbmeuvu.jpg',
   ),
   Place(
     id: '65',
@@ -906,7 +970,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 430,
     description: 'Một trong những vịnh đẹp nhất Việt Nam trong Vườn quốc gia Núi Chúa, đi tàu đáy kính ngắm san hô, ghé hang Rái với bãi đá rêu xanh.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623565/viet_di/places/g5e6rjaeu5pyzn2jh5ay.jpg',
   ),
   Place(
     id: '66',
@@ -919,7 +984,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 1900,
     description: 'Công viên chủ đề trên đảo Hòn Tre với khu trò chơi, công viên nước, thủy cung và show diễn nhạc nước về đêm.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623573/viet_di/places/tuf4r4p8rhamopcozgtx.jpg',
   ),
 
   // Đắk Lắk
@@ -934,7 +1000,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 520,
     description: 'Thắng cảnh đá bazan hình lục giác xếp khít như những chồng đĩa khổng lồ, hình thành từ dung nham núi lửa nguội đi đột ngột khi gặp nước biển.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623583/viet_di/places/h9mj62uwjhoeuc7rx77u.jpg',
   ),
   Place(
     id: '68',
@@ -947,7 +1014,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 360,
     description: 'Điểm cực Đông trên đất liền Việt Nam, nơi đón bình minh sớm nhất cả nước, có ngọn hải đăng Đại Lãnh và bãi Môn hoang sơ.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623602/viet_di/places/dshnj5aivphs7t4y8xdk.png',
   ),
   Place(
     id: '69',
@@ -960,7 +1028,8 @@ const List<Place> samplePlaces = [
     rating: 4.3,
     reviewCount: 270,
     description: 'Vùng đất gắn với nghề săn bắt, thuần dưỡng voi xưa, có cầu treo qua sông Sêrêpốk, nhà sàn dài của người Ê Đê và Vườn quốc gia Yok Đôn.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623613/viet_di/places/tmpry6dsgoi23ddabzqu.jpg',
   ),
 
   // Lâm Đồng
@@ -975,21 +1044,23 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 730,
     description: 'Thác nước giữa rừng thông ngay cửa ngõ Đà Lạt, có máng trượt xuyên rừng và các trò chơi mạo hiểm như vượt thác, đu dây.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623623/viet_di/places/yuwwtwoyydkr0lowgxsm.jpg',
   ),
   Place(
     id: '71',
-    name: 'Hồ Tà Đùng',
+    name: 'Thác Dray Sáp – Gia Long',
     location: 'Lâm Đồng',
     category: 'Thiên nhiên',
     address:
-        'Vườn quốc gia Tà Đùng, tỉnh Lâm Đồng (trước đây thuộc tỉnh Đắk Nông)',
-    lat: 11.88,
-    lng: 107.98,
+        'Xã Đắk Sôr, tỉnh Lâm Đồng (trước đây thuộc huyện Krông Nô, tỉnh Đắk Nông)',
+    lat: 12.535,
+    lng: 107.877,
     rating: 4.6,
     reviewCount: 310,
-    description: '"Vịnh Hạ Long của Tây Nguyên" với hơn 30 đảo lớn nhỏ trên lòng hồ thủy điện Đồng Nai 3, đẹp nhất khi sương sớm phủ mặt hồ.',
-    imageUrl: '',
+    description: 'Cụm thác hùng vĩ trên dòng Sêrêpôk, nơi thác Dray Sáp ("thác khói") đổ nước trắng xoá giữa rừng già, bên cạnh thác Gia Long với vách đá bazan và những hồ nước trong xanh.',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623631/viet_di/places/kw2jidsudivdb1ecsijo.jpg',
   ),
   Place(
     id: '72',
@@ -1002,7 +1073,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 280,
     description: 'Hòn đảo cách đất liền khoảng 120 km với nước biển trong vắt, Gành Hang, bãi Triều Dương, cánh đồng điện gió và chùa Linh Sơn trên núi Cấm.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623638/viet_di/places/ntfx0dvvqupw3erzeaqj.jpg',
   ),
 
   // Đồng Nai
@@ -1017,7 +1089,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 340,
     description: 'Khu dự trữ sinh quyển thế giới với rừng nhiệt đới nguyên sinh, Bàu Sấu, cây tung cổ thụ; có thể đạp xe xuyên rừng và xem động vật hoang dã ban đêm.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623646/viet_di/places/kxixyfvtmr3tufyelvyx.jpg',
   ),
   Place(
     id: '74',
@@ -1030,7 +1103,8 @@ const List<Place> samplePlaces = [
     rating: 4.3,
     reviewCount: 150,
     description: 'Ngọn núi cao nhất vùng Đông Nam Bộ (khoảng 723 m) bên hồ thác Mơ, có cáp treo và đường mòn leo núi qua miếu Bà Rá.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623653/viet_di/places/h7bcovbntg3fwtnbrhnq.jpg',
   ),
 
   // TP. Hồ Chí Minh
@@ -1045,7 +1119,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 1750,
     description: 'Di tích quốc gia đặc biệt gắn với sự kiện 30/4/1975, kiến trúc hiện đại của Ngô Viết Thụ với hầm chỉ huy, phòng khánh tiết và chiếc xe tăng lịch sử.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623665/viet_di/places/woxdw2wxkpvfzblsf0hm.jpg',
   ),
   Place(
     id: '76',
@@ -1058,7 +1133,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 1430,
     description: 'Vương cung thánh đường xây cuối thế kỷ 19 bằng gạch đỏ mang từ Pháp sang, cạnh Bưu điện Thành phố và đường sách Nguyễn Văn Bình.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623677/viet_di/places/pyzuka6z8503hivpssaj.jpg',
   ),
   Place(
     id: '77',
@@ -1071,7 +1147,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 1280,
     description: 'Hệ thống đường hầm dài khoảng 250 km thời kháng chiến; du khách có thể chui địa đạo, xem bếp Hoàng Cầm và thưởng thức khoai mì chấm muối mè.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623686/viet_di/places/ukckcenf4189dqccijid.jpg',
   ),
   Place(
     id: '78',
@@ -1084,7 +1161,8 @@ const List<Place> samplePlaces = [
     rating: 4.4,
     reviewCount: 1150,
     description: 'Thành phố biển gần Sài Gòn với Bãi Sau, Bãi Trước, ngọn hải đăng và tượng Chúa Kitô Vua cao 32 m trên núi Nhỏ nhìn ra biển.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623700/viet_di/places/hnjgtoklxyumraf2bfky.jpg',
   ),
 
   // Tây Ninh
@@ -1099,7 +1177,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 1350,
     description: '"Nóc nhà Nam Bộ" cao 986 m, có hệ thống cáp treo, chùa Bà linh thiêng và tượng Phật Bà Tây Bổ Đà Sơn bằng đồng trên đỉnh.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623707/viet_di/places/e0oy4av7adfcav8hll8s.jpg',
   ),
   Place(
     id: '80',
@@ -1112,7 +1191,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 480,
     description: 'Trung tâm của đạo Cao Đài với kiến trúc giao thoa Đông - Tây rực rỡ sắc màu; du khách có thể dự khán các thời cúng trong ngày.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623715/viet_di/places/aqsszyc6slg2wuivsac0.jpg',
   ),
 
   // Đồng Tháp
@@ -1127,7 +1207,8 @@ const List<Place> samplePlaces = [
     rating: 4.4,
     reviewCount: 260,
     description: 'Vùng đất ngập nước Đồng Tháp Mười, khu Ramsar với hàng trăm loài chim, nơi có thể bắt gặp sếu đầu đỏ; đi xuồng xuyên rừng tràm, sen súng vào mùa nước nổi.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623721/viet_di/places/qobygxfnqclvsl15gwwy.jpg',
   ),
   Place(
     id: '82',
@@ -1140,7 +1221,8 @@ const List<Place> samplePlaces = [
     rating: 4.4,
     reviewCount: 520,
     description: 'Cồn giữa sông Tiền với vườn trái cây, đi xuồng ba lá trong rạch dừa nước, nghe đờn ca tài tử và thưởng thức mật ong, kẹo dừa.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623729/viet_di/places/qee80apnitrigmmfwtvi.jpg',
   ),
 
   // Vĩnh Long
@@ -1155,7 +1237,8 @@ const List<Place> samplePlaces = [
     rating: 4.3,
     reviewCount: 210,
     description: 'Ao nước vuông vắn bao quanh bởi hàng dầu cổ thụ rễ trồi kỳ dị, gần chùa Âng cổ kính và Bảo tàng văn hóa dân tộc Khmer.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623736/viet_di/places/ihvbzigkdqalm3csyjpu.jpg',
   ),
   Place(
     id: '84',
@@ -1169,7 +1252,8 @@ const List<Place> samplePlaces = [
     rating: 4.3,
     reviewCount: 330,
     description: 'Cồn xứ dừa với di tích đạo Dừa, lò kẹo dừa, xưởng mật ong và những con rạch rợp bóng dừa nước để chèo xuồng.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623748/viet_di/places/pmiybt932hewrgs0fuzi.jpg',
   ),
 
   // An Giang
@@ -1184,7 +1268,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 640,
     description: 'Rừng tràm ngập nước phủ bèo xanh, đi xuồng máy rồi xuồng chèo xuyên rừng, lên tháp quan sát ngắm đàn cò, đẹp nhất mùa nước nổi tháng 9 - 11.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623757/viet_di/places/xh4cxlnlca5zmpmfx6gu.jpg',
   ),
   Place(
     id: '86',
@@ -1197,7 +1282,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 890,
     description: 'Ngôi miếu linh thiêng bậc nhất Nam Bộ, lễ hội vía Bà từ 23 đến 27/4 âm lịch là di sản văn hóa phi vật thể; gần đó có lăng Thoại Ngọc Hầu.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623765/viet_di/places/ljatgdy9z3oxkuxlgqjx.jpg',
   ),
 
   // Cần Thơ
@@ -1212,7 +1298,8 @@ const List<Place> samplePlaces = [
     rating: 4.5,
     reviewCount: 1120,
     description: 'Chợ nổi tấp nập từ tờ mờ sáng với ghe hàng treo "cây bẹo", ăn hủ tiếu trên thuyền và ghé lò hủ tiếu, vườn trái cây ven sông.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623774/viet_di/places/pwgdz2h40nj14uojlcnv.jpg',
   ),
   Place(
     id: '88',
@@ -1225,7 +1312,8 @@ const List<Place> samplePlaces = [
     rating: 4.4,
     reviewCount: 300,
     description: 'Ngôi chùa Khmer cổ (chùa Mahatup) nổi tiếng với hàng nghìn con dơi treo mình trên cây trong khuôn viên và kiến trúc mái nhọn đặc trưng.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623782/viet_di/places/kdiroj5yv00rzseacpfq.jpg',
   ),
 
   // Cà Mau
@@ -1240,7 +1328,8 @@ const List<Place> samplePlaces = [
     rating: 4.6,
     reviewCount: 470,
     description: 'Điểm cực Nam trên đất liền với cột mốc tọa độ GPS 0001, biểu tượng con tàu hướng ra biển và rừng ngập mặn đước, mắm mỗi năm lấn ra biển.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623792/viet_di/places/zbyefdiulxoksd4p2hav.jpg',
   ),
   Place(
     id: '90',
@@ -1253,6 +1342,7 @@ const List<Place> samplePlaces = [
     rating: 4.3,
     reviewCount: 280,
     description: 'Dinh thự kiến trúc Pháp đầu thế kỷ 20 của gia đình công tử Trần Trinh Huy, gắn với giai thoại "đốt tiền nấu trứng"; gần đó là khu lưu niệm nghệ thuật đờn ca tài tử.',
-    imageUrl: '',
+    imageUrl:
+        'https://res.cloudinary.com/tyy9tokx/image/upload/f_auto,q_auto,c_limit,w_1600/v1794623798/viet_di/places/llio8jdo1wvinn57m25n.jpg',
   ),
 ];

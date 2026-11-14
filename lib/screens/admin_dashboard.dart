@@ -431,9 +431,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 ? 'Cơ sở dữ liệu Firebase chưa có địa danh. Nạp '
                       '${samplePlaces.length} địa danh, 34 tỉnh/thành, loại '
                       'hình, đánh giá, bài viết và bình luận mẫu?'
-                : 'Có ${data.missingSeedCount} mục dữ liệu mẫu mới (địa '
-                      'danh, tỉnh/thành theo đơn vị hành chính 2025, loại '
-                      'hình). Cập nhật sẽ ghi đè nội dung các địa danh mẫu '
+                : 'Có ${data.missingSeedCount} mục dữ liệu mẫu mới hoặc '
+                      'còn thiếu ảnh (địa danh, tỉnh/thành theo đơn vị hành '
+                      'chính 2025, loại hình). Cập nhật sẽ ghi đè nội dung các địa danh mẫu '
                       'và xoá tỉnh/thành cũ không còn dùng.',
             style: const TextStyle(color: _ink),
           ),

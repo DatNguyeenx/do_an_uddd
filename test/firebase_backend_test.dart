@@ -100,6 +100,29 @@ void main() {
       expect(admin.canSeed, isFalse, reason: 'đã đủ dữ liệu mẫu');
     });
 
+    test('địa danh mẫu đã nạp nhưng thiếu ảnh được bổ sung khi cập nhật',
+        () async {
+      await SeedService.seed(store);
+      await db.collection('destinations').doc('20').update({'imageUrl': ''});
+
+      final places = PlaceProvider(store: store);
+      final admin = AdminProvider(
+        places: places,
+        posts: PostProvider(),
+        store: store,
+      );
+      addTearDown(admin.dispose);
+      addTearDown(places.dispose);
+      await settle();
+      expect(admin.missingSeedCount, 1);
+      expect(admin.isFirstSeed, isFalse);
+
+      await admin.seedSampleData();
+      await settle();
+      expect(places.byId('20')!.imageUrl, isNotEmpty);
+      expect(admin.canSeed, isFalse);
+    });
+
     test('nạp lại không xoá dữ liệu cũ (merge)', () async {
       await db.collection('posts').doc('1').set({'likedBy': ['u1'], 'likeCount': 5});
       await SeedService.seed(store);

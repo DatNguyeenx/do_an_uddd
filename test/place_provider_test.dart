@@ -1,4 +1,4 @@
-import 'package:do_an/models/place.dart';
+import 'package:do_an/data/places_data.dart';
 import 'package:do_an/models/review.dart';
 import 'package:do_an/provider/place_provider.dart';
 import 'package:do_an/utils/text_utils.dart';
@@ -56,6 +56,19 @@ void main() {
         expect(p.description.length, greaterThan(60), reason: p.name);
         expect(p.address, isNot(p.location), reason: p.name);
       }
+    });
+
+    test('mọi địa danh mẫu có ảnh trên Cloudinary, không trùng nhau', () {
+      final urls = samplePlaces.map((p) => p.imageUrl).toList();
+      for (final p in samplePlaces) {
+        expect(
+          p.imageUrl,
+          startsWith('https://res.cloudinary.com/tyy9tokx/image/upload/'
+              'f_auto,q_auto,c_limit,w_1600/'),
+          reason: p.name,
+        );
+      }
+      expect(urls.toSet(), hasLength(urls.length));
     });
 
     test('tìm không dấu theo tên hoặc tỉnh', () {

@@ -67,6 +67,9 @@ class AdminProvider extends ChangeNotifier {
       placeIds: _places.places.map((p) => p.id),
       provinceIds: _places.provinces.map((p) => p.id),
       categoryIds: _places.categories.map((c) => c.id),
+      placesWithoutImage: _places.places
+          .where((p) => p.imageUrl.trim().isEmpty)
+          .map((p) => p.id),
     );
   }
 

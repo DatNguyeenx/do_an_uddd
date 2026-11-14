@@ -27,11 +27,13 @@ class SeedService {
   static final _legacyId = RegExp(r'^(province|category)\d+$');
 
   /// Số mục dữ liệu mẫu (địa danh, tỉnh/thành, loại hình) chưa có trên
-  /// Firestore, tính từ danh sách id đang có.
+  /// Firestore, tính từ danh sách id đang có; cộng thêm địa danh mẫu đã có
+  /// nhưng còn thiếu ảnh (`placesWithoutImage`) trong khi bản mẫu có ảnh.
   static int missingCount({
     required Iterable<String> placeIds,
     required Iterable<String> provinceIds,
     required Iterable<String> categoryIds,
+    Iterable<String> placesWithoutImage = const [],
   }) {
     int missing(Iterable<String> sample, Iterable<String> have) {
       final set = have.toSet();
@@ -40,7 +42,13 @@ class SeedService {
 
     return missing(samplePlaces.map((p) => p.id), placeIds) +
         missing(sampleProvinces.map((p) => p.id), provinceIds) +
-        missing(sampleCategories.map((c) => c.id), categoryIds);
+        missing(sampleCategories.map((c) => c.id), categoryIds) +
+        samplePlaces
+            .where(
+              (p) =>
+                  p.imageUrl.isNotEmpty && placesWithoutImage.contains(p.id),
+            )
+            .length;
   }
 
   static Future<void> seed(RemoteStore store) async {
