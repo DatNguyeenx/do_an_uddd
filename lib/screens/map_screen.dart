@@ -1,16 +1,9 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
-
-import '../config/maps_config.dart';
-
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:http/http.dart' as http;
 import 'package:flutter_polyline_points/flutter_polyline_points.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-// API Key dự án của nhóm
-const String googleApiKey = MapsConfig.apiKey;
+import '../services/routes_service.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key, this.destination, this.destinationName});
@@ -25,6 +18,7 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> {
   GoogleMapController? mapController;
+  final RoutesService _routes = RoutesService();
   int _routeRequest = 0;
   bool _loading = false;
   String? _routeError;
@@ -115,89 +109,40 @@ class _MapScreenState extends State<MapScreen> {
     if (_selectedMode == 'motorcycle') routingPreferenceMode = 'TWO_WHEELER';
     if (_selectedMode == 'walking') routingPreferenceMode = 'WALK';
 
-    final url = Uri.parse(
-      'https://routes.googleapis.com/directions/v2:computeRoutes',
-    );
-
-    final body = jsonEncode({
-      "origin": {
-        "location": {
-          "latLng": {
-            "latitude": _currentOrigin.latitude,
-            "longitude": _currentOrigin.longitude,
-          },
-        },
-      },
-      "destination": {
-        "location": {
-          "latLng": {
-            "latitude": _currentDestination.latitude,
-            "longitude": _currentDestination.longitude,
-          },
-        },
-      },
-      "travelMode": routingPreferenceMode,
-      if (_selectedMode != 'walking') "routingPreference": "TRAFFIC_AWARE",
-    });
-
     try {
-      final response = await http
-          .post(
-            url,
-            headers: {
-              'Content-Type': 'application/json',
-              'X-Goog-Api-Key': googleApiKey,
-              'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline',
-            },
-            body: body,
-          )
-          .timeout(const Duration(seconds: 20));
+      final result = await _routes.computeRoute(
+        originLat: _currentOrigin.latitude,
+        originLng: _currentOrigin.longitude,
+        destinationLat: _currentDestination.latitude,
+        destinationLng: _currentDestination.longitude,
+        travelMode: routingPreferenceMode,
+      );
       if (!mounted || request != _routeRequest) return;
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        if (data['routes'] != null && data['routes'].isNotEmpty) {
-          final encodedPolyline =
-              data['routes'][0]['polyline']['encodedPolyline'];
-
-          // Giải mã chuỗi polyline thành danh sách điểm
-
-          List<PointLatLng> decodedPoints = PolylinePoints.decodePolyline(
-            encodedPolyline,
-          );
-
-          List<LatLng> polylineCoordinates = decodedPoints
-              .map((point) => LatLng(point.latitude, point.longitude))
-              .toList();
-
-          setState(() {
-            _polylines.clear();
-            _polylines.add(
-              Polyline(
-                polylineId: const PolylineId('real_route'),
-                points: polylineCoordinates,
-                color: const Color(0xFF0F766E), // Màu xanh Việt Đi
-                width: 5,
-                patterns: _selectedMode == 'walking'
-                    ? [PatternItem.dash(20), PatternItem.gap(10)]
-                    : [], // Đi bộ nét đứt, lái xe nét liền
-              ),
-            );
-          });
-
-          // Tự động chỉnh lại góc nhìn camera khi vẽ đường mới
-          _fitRoute();
-        } else {
-          setState(
-            () => _routeError = 'Không tìm thấy đường đi cho phương tiện này.',
-          );
-        }
-      } else {
-        setState(
-          () => _routeError =
-              'Không tải được đường đi (${response.statusCode}). Kiểm tra cấu hình Routes API.',
-        );
+      final encodedPolyline = result.encodedPolyline;
+      if (encodedPolyline == null) {
+        setState(() => _routeError = result.error);
+        return;
       }
+      final polylineCoordinates = PolylinePoints.decodePolyline(
+        encodedPolyline,
+      ).map((point) => LatLng(point.latitude, point.longitude)).toList();
+
+      setState(() {
+        _polylines.clear();
+        _polylines.add(
+          Polyline(
+            polylineId: const PolylineId('real_route'),
+            points: polylineCoordinates,
+            color: const Color(0xFF0F766E),
+            width: 5,
+            patterns: _selectedMode == 'walking'
+                ? [PatternItem.dash(20), PatternItem.gap(10)]
+                : [],
+          ),
+        );
+      });
+      _fitRoute();
     } catch (e) {
       if (!mounted || request != _routeRequest) return;
       setState(
