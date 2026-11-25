@@ -3,15 +3,22 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../data/posts_data.dart';
+import '../models/app_notification.dart';
 import '../services/remote_store.dart';
 import '../utils/text_utils.dart';
+import 'notification_provider.dart';
 
 /// Bài viết cẩm nang (admin quản lý) và bài cộng đồng (người dùng đăng).
 ///
 /// Có [RemoteStore] thì đọc/ghi collection `posts` của Firestore; lượt thích
 /// và lượt lưu theo từng người nằm ở mảng `likedBy`, `bookmarkedBy`.
 class PostProvider extends ChangeNotifier {
-  PostProvider({List<Post>? posts, bool seedCommunity = true, this._store})
+  PostProvider({
+    List<Post>? posts,
+    bool seedCommunity = true,
+    this._store,
+    this._notifications,
+  })
       // copyWith tạo bản sao để lượt thích/lưu không sửa dữ liệu mẫu dùng chung.
       : _posts = _store == null
             ? (posts ?? samplePosts).map((p) => p.copyWith()).toList()
@@ -26,6 +33,7 @@ class PostProvider extends ChangeNotifier {
   static const postsPath = 'posts';
 
   final RemoteStore? _store;
+  final NotificationProvider? _notifications;
   final List<Post> _posts;
   final Map<String, Set<String>> _likedBy = {};
   final Map<String, Set<String>> _bookmarkedBy = {};
@@ -163,6 +171,16 @@ class PostProvider extends ChangeNotifier {
     if (post == null) return;
     post.isLiked = !post.isLiked;
     post.likeCount += post.isLiked ? 1 : -1;
+    if (post.isLiked && post.isCommunity) {
+      _notifications?.notify(
+        recipientId: post.authorId,
+        type: NotificationType.postLike,
+        targetType: NotificationTarget.post,
+        targetId: post.id,
+        sourceId: post.id,
+        message: post.title,
+      );
+    }
     final uid = _uid;
     if (uid != null) {
       final liked = post.isLiked;
@@ -320,7 +338,20 @@ class PostProvider extends ChangeNotifier {
   void setStatus(String postId, PostStatus status) {
     final index = _posts.indexWhere((p) => p.id == postId);
     if (index == -1) return;
-    _posts[index] = _posts[index].copyWith(status: status);
+    final before = _posts[index];
+    _posts[index] = before.copyWith(status: status);
+    if (status == PostStatus.hidden &&
+        before.status != PostStatus.hidden &&
+        before.isCommunity) {
+      _notifications?.notify(
+        recipientId: before.authorId,
+        type: NotificationType.contentHidden,
+        targetType: NotificationTarget.post,
+        targetId: before.id,
+        sourceId: before.id,
+        message: before.title,
+      );
+    }
     _write((s) => s.update(postsPath, postId, {'status': status.name}));
     notifyListeners();
   }
