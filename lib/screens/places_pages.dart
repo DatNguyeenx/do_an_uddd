@@ -128,24 +128,22 @@ class _DistanceLabel extends StatelessWidget {
   final String prefix;
 
   @override
-  Widget build(BuildContext context) => Text.rich(
-        TextSpan(
-          children: [
-            const WidgetSpan(
-              alignment: PlaceholderAlignment.middle,
-              child: Padding(
-                padding: EdgeInsets.only(right: 4),
-                child: Icon(Icons.near_me, size: 14, color: AppColors.primary),
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.near_me, size: 14, color: AppColors.primary),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              '$prefix${formatDistance(km)}',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
               ),
             ),
-            TextSpan(text: '$prefix${formatDistance(km)}'),
-          ],
-        ),
-        style: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: AppColors.primary,
-        ),
+          ),
+        ],
       );
 }
 
