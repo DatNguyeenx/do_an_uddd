@@ -177,7 +177,7 @@ void main() {
     expect(find.text('18 phút'), findsWidgets);
     expect(find.text('2 giờ 10 phút'), findsOneWidget);
     expect(find.text('Tuyến đường nhanh nhất'), findsOneWidget);
-    expect(find.text('Điểm B'), findsOneWidget);
+    expect(find.text('Điểm B'), findsNothing);
 
     await tester.tap(find.text('22 phút'));
     await tester.pump();
@@ -187,6 +187,22 @@ void main() {
     await tester.tap(find.byIcon(Icons.two_wheeler));
     await tester.pumpAndSettle();
     expect(planner.mode, TravelMode.motorcycle);
-    expect(find.textContaining('ước tính theo tuyến ô tô'), findsOneWidget);
+    expect(find.textContaining('ước tính'), findsNothing);
+    expect(find.textContaining('OSRM'), findsNothing);
+  });
+
+  test('đổi điểm đi, điểm đến rồi tải lại tuyến', () async {
+    final service = _FakeRoutes(_byProfile);
+    final planner = _planner(service);
+    const c = LatLng(21.0, 105.8);
+
+    await planner.setDestination(c, 'Hồ Gươm');
+    expect(planner.destinationName, 'Hồ Gươm');
+    expect(service.calls.last.$2, c);
+
+    await planner.setOrigin(_b, 'Điểm B');
+    expect(planner.origin, _b);
+    expect(service.calls.last.$1, _b);
+    expect(planner.route, isNotNull);
   });
 }

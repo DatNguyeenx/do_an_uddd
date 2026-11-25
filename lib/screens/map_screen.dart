@@ -6,9 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../constants/app_colors.dart';
+import '../services/geocoding_service.dart';
 import '../services/map_style.dart';
 import '../services/route_planner.dart';
 import '../services/routes_service.dart';
+import 'route_point_picker.dart';
 
 const _routeBlue = '#1A73E8';
 const _routeCasing = '#1557B0';
@@ -63,6 +65,7 @@ class _MapScreenState extends State<MapScreen> {
   List<RouteOption>? _drawnRoutes;
   int _drawnSelected = -1;
   LatLng? _drawnOrigin;
+  LatLng? _drawnDestination;
 
   bool get _isSupported =>
       !kIsWeb &&
@@ -93,6 +96,22 @@ class _MapScreenState extends State<MapScreen> {
       ..removeListener(_onPlannerChanged)
       ..dispose();
     super.dispose();
+  }
+
+  Future<void> _pickPoint({required bool origin}) async {
+    final picked = await Navigator.push<RoutePoint>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            RoutePointPicker(hint: origin ? 'Chọn điểm đi' : 'Chọn điểm đến'),
+      ),
+    );
+    if (picked == null) return;
+    if (origin) {
+      _planner.setOrigin(picked.point, picked.name);
+    } else {
+      _planner.setDestination(picked.point, picked.name);
+    }
   }
 
   void _onPlannerChanged() {
@@ -185,14 +204,17 @@ class _MapScreenState extends State<MapScreen> {
     _styleReady = true;
     _drawnRoutes = null;
     _drawnOrigin = null;
+    _drawnDestination = null;
     _syncMap();
   }
 
   Future<void> _syncMap() async {
     final controller = _controller;
     if (controller == null || !_styleReady) return;
-    if (_drawnOrigin != _planner.origin) {
+    if (_drawnOrigin != _planner.origin ||
+        _drawnDestination != _planner.destination) {
       _drawnOrigin = _planner.origin;
+      _drawnDestination = _planner.destination;
       await controller.setGeoJsonSource(
         'vd-endpoints',
         _features([
@@ -348,6 +370,8 @@ class _MapScreenState extends State<MapScreen> {
               ),
               onMapCreated: (controller) => _controller = controller,
               onStyleLoadedCallback: _onStyleLoaded,
+              onMapLongClick: (_, point) =>
+                  _planner.setDestination(point, 'Điểm đã ghim'),
               compassEnabled: true,
               compassViewPosition: CompassViewPosition.topRight,
               compassViewMargins: Point(16 * ratio, (top + 200) * ratio),
@@ -365,7 +389,11 @@ class _MapScreenState extends State<MapScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    RouteEndpointsCard(planner: _planner),
+                    RouteEndpointsCard(
+                      planner: _planner,
+                      onPickOrigin: () => _pickPoint(origin: true),
+                      onPickDestination: () => _pickPoint(origin: false),
+                    ),
                     const SizedBox(height: 10),
                     TravelModeBar(planner: _planner),
                   ],
@@ -446,9 +474,16 @@ class MapAttribution extends StatelessWidget {
 }
 
 class RouteEndpointsCard extends StatelessWidget {
-  const RouteEndpointsCard({super.key, required this.planner});
+  const RouteEndpointsCard({
+    super.key,
+    required this.planner,
+    this.onPickOrigin,
+    this.onPickDestination,
+  });
 
   final RoutePlanner planner;
+  final VoidCallback? onPickOrigin;
+  final VoidCallback? onPickDestination;
 
   @override
   Widget build(BuildContext context) {
@@ -477,6 +512,7 @@ class RouteEndpointsCard extends StatelessWidget {
                       size: 18,
                     ),
                     text: planner.originName,
+                    onTap: onPickOrigin,
                   ),
                   const SizedBox(height: 8),
                   _EndpointField(
@@ -486,6 +522,7 @@ class RouteEndpointsCard extends StatelessWidget {
                       size: 18,
                     ),
                     text: planner.destinationName,
+                    onTap: onPickDestination,
                   ),
                 ],
               ),
@@ -503,10 +540,11 @@ class RouteEndpointsCard extends StatelessWidget {
 }
 
 class _EndpointField extends StatelessWidget {
-  const _EndpointField({required this.icon, required this.text});
+  const _EndpointField({required this.icon, required this.text, this.onTap});
 
   final Widget icon;
   final String text;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -515,17 +553,24 @@ class _EndpointField extends StatelessWidget {
         icon,
         const SizedBox(width: 10),
         Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceMuted,
+          child: Material(
+            color: AppColors.surfaceMuted,
+            borderRadius: BorderRadius.circular(10),
+            child: InkWell(
               borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 15),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 15),
+                ),
+              ),
             ),
           ),
         ),
@@ -712,14 +757,6 @@ class RouteSheet extends StatelessWidget {
                   : 'Tuyến đường thay thế',
               style: const TextStyle(color: AppColors.textSecondary),
             ),
-            if (planner.mode == TravelMode.motorcycle)
-              const Padding(
-                padding: EdgeInsets.only(top: 4),
-                child: Text(
-                  'Thời gian xe máy đang ước tính theo tuyến ô tô.',
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 13),
-                ),
-              ),
             if (planner.routes.length > 1) ...[
               const Divider(height: 28),
               const Text(
@@ -747,27 +784,6 @@ class RouteSheet extends StatelessWidget {
                 ),
             ],
           ],
-          const Divider(height: 28),
-          Row(
-            children: [
-              const Icon(Icons.location_on, color: Color(0xFFEA4335)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  planner.destinationName,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Bản đồ © OpenStreetMap, OpenFreeMap · Chỉ đường OSRM',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
-          ),
         ],
       ),
     );

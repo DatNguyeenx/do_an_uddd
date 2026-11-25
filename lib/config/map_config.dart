@@ -9,5 +9,10 @@ class MapConfig {
     defaultValue: 'https://routing.openstreetmap.de',
   );
 
+  static const nominatimBaseUrl = String.fromEnvironment(
+    'NOMINATIM_BASE_URL',
+    defaultValue: 'https://nominatim.openstreetmap.org',
+  );
+
   static const userAgent = 'VietDi/1.0 (com.example.viet_di)';
 }

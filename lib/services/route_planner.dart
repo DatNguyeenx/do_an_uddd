@@ -88,6 +88,18 @@ class RoutePlanner extends ChangeNotifier {
     await load();
   }
 
+  Future<void> setOrigin(LatLng point, String name) async {
+    origin = point;
+    originName = name;
+    await load();
+  }
+
+  Future<void> setDestination(LatLng point, String name) async {
+    destination = point;
+    destinationName = name;
+    await load();
+  }
+
   Future<void> swap() async {
     final point = origin;
     origin = destination;
