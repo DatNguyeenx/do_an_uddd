@@ -19,7 +19,7 @@ Future<void> _login(WidgetTester tester) async {
 void main() {
   testWidgets('lọc theo tỉnh/thành ở trang Khám phá', (tester) async {
     await _login(tester);
-    expect(find.text('15 địa danh'), findsOneWidget);
+    expect(find.text('90 địa danh'), findsOneWidget);
 
     await tester.tap(find.text('Tỉnh/thành'));
     await tester.pumpAndSettle();
@@ -32,12 +32,12 @@ void main() {
     await tester.tap(find.text('Ninh Bình'));
     await tester.pumpAndSettle();
 
-    expect(find.text('2 địa danh'), findsOneWidget);
-    expect(find.text('Quần thể Tràng An'), findsOneWidget);
+    expect(find.text('4 địa danh'), findsOneWidget);
+    expect(find.text('Quần thể danh thắng Tràng An'), findsOneWidget);
 
     await tester.tap(find.text('Xóa bộ lọc'));
     await tester.pumpAndSettle();
-    expect(find.text('15 địa danh'), findsOneWidget);
+    expect(find.text('90 địa danh'), findsOneWidget);
   });
 
   testWidgets('gửi đánh giá từ trang chi tiết địa danh', (tester) async {
@@ -45,7 +45,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField).first, 'trang an');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Quần thể Tràng An').last);
+    await tester.tap(find.text('Quần thể danh thắng Tràng An').last);
     await tester.pumpAndSettle();
     expect(find.byTooltip('Quay lại'), findsOneWidget);
 

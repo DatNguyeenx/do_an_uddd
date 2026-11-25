@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/places_data.dart';
 import '../data/sample_reviews.dart';
-import '../models/taxonomy.dart';
+import '../data/taxonomy_data.dart';
 import '../services/remote_store.dart';
 import '../utils/text_utils.dart';
 
@@ -19,7 +19,11 @@ class PlaceProvider extends ChangeNotifier {
   PlaceProvider({List<Place>? places, List<Review>? reviews, this._store})
       : _places = _store == null ? List.of(places ?? samplePlaces) : [],
         _reviews = _store == null ? List.of(reviews ?? sampleReviews) : [] {
-    if (_store == null) {
+    if (_store == null && places == null) {
+      _provinces = List.of(sampleProvinces);
+      _categories = List.of(sampleCategories);
+      _loaded = true;
+    } else if (_store == null) {
       _provinces = _distinct(_places.map((p) => p.location))
           .indexed
           .map((e) => Province(

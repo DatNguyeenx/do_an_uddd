@@ -25,20 +25,20 @@ void main() {
 
   test('thêm địa danh trong admin hiện ở phía người dùng', () {
     admin.save('Địa danh', null, {
-      'Tên': 'Đảo Lý Sơn',
-      'Tỉnh/thành': 'Quảng Ngãi',
-      'Loại hình': 'Biển',
-      'Địa chỉ': 'Huyện Lý Sơn',
-      'Mô tả': 'Vương quốc tỏi',
+      'Tên': 'Hòn Sơn',
+      'Tỉnh/thành': 'An Giang',
+      'Loại hình': 'Biển đảo',
+      'Địa chỉ': 'Đặc khu Kiên Hải',
+      'Mô tả': 'Đảo hoang sơ',
       'Vĩ độ': '15.38',
       'Kinh độ': '109.12',
       'Ảnh': '',
       'Trạng thái': 'Đang hiển thị',
     });
-    final created = places.search(query: 'ly son').single;
-    expect(created.address, 'Huyện Lý Sơn');
+    final created = places.search(query: 'hon son').single;
+    expect(created.address, 'Đặc khu Kiên Hải');
     expect(created.lat, 15.38);
-    expect(admin.of('Địa danh').first.title, 'Đảo Lý Sơn');
+    expect(admin.of('Địa danh').first.title, 'Hòn Sơn');
   });
 
   test('sửa và ẩn địa danh phản ánh sang PlaceProvider', () {
@@ -58,11 +58,11 @@ void main() {
   });
 
   test('đổi tên loại hình cập nhật địa danh và chặn xoá khi còn liên kết', () {
-    final bien = row('Loại hình', 'Biển');
+    final bien = row('Loại hình', 'Biển đảo');
     expect(admin.isLinked('Loại hình', bien), isTrue);
-    admin.save('Loại hình', bien, {'Tên': 'Biển đảo', 'Mô tả': ''});
-    expect(places.search(category: 'Biển đảo'), isNotEmpty);
-    expect(places.search(category: 'Biển'), isEmpty);
+    admin.save('Loại hình', bien, {'Tên': 'Biển', 'Mô tả': ''});
+    expect(places.search(category: 'Biển'), isNotEmpty);
+    expect(places.search(category: 'Biển đảo'), isEmpty);
   });
 
   test('bài viết nháp/ẩn không hiện với người dùng', () {

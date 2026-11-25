@@ -85,14 +85,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Thêm tỉnh/thành'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Tên'), 'Quảng Ngãi');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Tên'), 'Tỉnh thử nghiệm');
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Mô tả'),
       'Đảo Lý Sơn, biển Mỹ Khê',
     );
     await tester.tap(find.text('Lưu thay đổi'));
     await tester.pumpAndSettle();
-    expect(find.text('Quảng Ngãi'), findsOneWidget);
+    expect(find.text('Tỉnh thử nghiệm'), findsOneWidget);
 
     await tester.tap(find.text('Cộng đồng').first);
     await tester.pumpAndSettle();

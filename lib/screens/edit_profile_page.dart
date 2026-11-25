@@ -7,6 +7,7 @@ import '../provider/comment_provider.dart';
 import '../provider/place_provider.dart';
 import '../provider/post_provider.dart';
 import '../provider/profile_provider.dart';
+import '../services/image_upload_service.dart';
 
 class PhoneNumberFormatter extends TextInputFormatter {
   @override
@@ -54,9 +55,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
   String? _avatarUrl;
 
   bool _saving = false;
+  bool _uploadingAvatar = false;
 
   Future<void> _saveProfile() async {
-    if (_saving) return;
+    if (_saving || _uploadingAvatar) return;
     if (_formKey.currentState!.validate()) {
       final userId = context.read<ProfileProvider>().userId;
       if (userId == null) return;
@@ -70,6 +72,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             name: newName,
             email: _emailController.text,
             phone: _phoneController.text,
+            avatarUrl: _avatarUrl ?? '',
           );
       if (!mounted) return;
       setState(() => _saving = false);
@@ -133,7 +136,34 @@ class _EditProfilePageState extends State<EditProfilePage> {
     super.dispose();
   }
 
+  Future<void> _uploadAvatar(ImageSource source) async {
+    final images = context.read<ImageService>();
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final picked = await images.pick(source);
+      if (picked == null || !mounted) return;
+      setState(() => _uploadingAvatar = true);
+      final url = await images.uploader.upload(
+        picked.bytes,
+        fileName: picked.name,
+        folder: 'avatars',
+      );
+      if (mounted) setState(() => _avatarUrl = url);
+    } on ImageUploadException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Không mở được ảnh, vui lòng thử lại.')),
+      );
+    } finally {
+      if (mounted && _uploadingAvatar) {
+        setState(() => _uploadingAvatar = false);
+      }
+    }
+  }
+
   void _showAvatarPicker() {
+    if (_uploadingAvatar) return;
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -159,39 +189,28 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 20),
-              Material(
-                  color: Colors.transparent,
-                  child: ListTile(
-                    leading: const CircleAvatar(
-                      backgroundColor: Color(0xFFCCFBF1),
-                      child:
-                          Icon(Icons.photo_library, color: Color(0xFF0F766E)),
-                    ),
-                    title: const Text('Dùng ảnh mẫu 1'),
-                    onTap: () {
-                      Navigator.pop(context);
-                      setState(() {
-                        _avatarUrl =
-                            'https://images.unsplash.com/photo-1534528741775-53994a69daeb';
-                      });
-                    },
-                  )),
-              Material(
-                  color: Colors.transparent,
-                  child: ListTile(
-                    leading: const CircleAvatar(
-                      backgroundColor: Color(0xFFCCFBF1),
-                      child: Icon(Icons.camera_alt, color: Color(0xFF0F766E)),
-                    ),
-                    title: const Text('Dùng ảnh mẫu 2'),
-                    onTap: () {
-                      Navigator.pop(context);
-                      setState(() {
-                        _avatarUrl =
-                            'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d';
-                      });
-                    },
-                  )),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFCCFBF1),
+                  child: Icon(Icons.photo_library, color: Color(0xFF0F766E)),
+                ),
+                title: const Text('Chọn từ thư viện'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _uploadAvatar(ImageSource.gallery);
+                },
+              ),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFCCFBF1),
+                  child: Icon(Icons.camera_alt, color: Color(0xFF0F766E)),
+                ),
+                title: const Text('Chụp ảnh'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _uploadAvatar(ImageSource.camera);
+                },
+              ),
               if (_avatarUrl != null)
                 Material(
                     color: Colors.transparent,
@@ -275,13 +294,15 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               backgroundImage: _avatarUrl != null
                                   ? NetworkImage(_avatarUrl!)
                                   : null,
-                              child: _avatarUrl == null
-                                  ? const Icon(
-                                      Icons.person,
-                                      size: 55,
-                                      color: Color(0xFF0F766E),
-                                    )
-                                  : null,
+                              child: _uploadingAvatar
+                                  ? const CircularProgressIndicator()
+                                  : _avatarUrl == null
+                                      ? const Icon(
+                                          Icons.person,
+                                          size: 55,
+                                          color: Color(0xFF0F766E),
+                                        )
+                                      : null,
                             ),
                           ),
                           Positioned(

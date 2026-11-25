@@ -107,6 +107,7 @@ class AccountProvider extends ChangeNotifier {
     required String name,
     required String email,
     required String phone,
+    String? avatarUrl,
   }) async {
     final other = byEmail(email);
     if (other != null && other.id != id) return false;
@@ -116,6 +117,7 @@ class AccountProvider extends ChangeNotifier {
       name: name.trim(),
       email: email.trim(),
       phone: phone.trim(),
+      avatarUrl: avatarUrl,
     );
     notifyListeners();
     return true;

@@ -1,4 +1,4 @@
-import 'package:do_an/models/place.dart';
+import 'package:do_an/data/places_data.dart';
 import 'package:do_an/models/review.dart';
 import 'package:do_an/provider/place_provider.dart';
 import 'package:do_an/utils/text_utils.dart';
@@ -34,28 +34,63 @@ void main() {
   });
 
   group('PlaceProvider với dữ liệu mẫu', () {
-    test('tạo tỉnh/thành và loại hình từ địa danh', () {
+    test('34 tỉnh/thành, mỗi tỉnh/thành có địa danh, dữ liệu đầy đủ', () {
       final provider = PlaceProvider();
-      expect(provider.places, hasLength(15));
-      expect(provider.provinces.map((p) => p.name), contains('Ninh Bình'));
-      expect(
-        provider.categories.map((c) => c.name),
-        containsAll(['Biển', 'Núi', 'Văn hóa']),
-      );
-      expect(provider.places.every((p) => p.hasCoordinates), isTrue);
+      final provinces = provider.provinces.map((p) => p.name).toSet();
+      final categories = provider.categories.map((c) => c.name).toSet();
+      expect(provinces, hasLength(34));
+      expect(provinces, isNot(contains('Quảng Nam')), reason: 'đã sáp nhập');
+      expect(categories, containsAll(['Biển đảo', 'Núi rừng', 'Tâm linh']));
+      expect(provider.places.map((p) => p.id).toSet(),
+          hasLength(provider.places.length), reason: 'id không trùng');
+      for (final name in provinces) {
+        expect(provider.placeCountInProvince(name), greaterThan(0),
+            reason: '$name chưa có địa danh');
+      }
+      for (final p in provider.places) {
+        expect(provinces, contains(p.location), reason: p.name);
+        expect(categories, contains(p.category), reason: p.name);
+        expect(p.hasCoordinates, isTrue, reason: p.name);
+        expect(p.lat, inInclusiveRange(8, 23.5), reason: p.name);
+        expect(p.lng, inInclusiveRange(102, 110), reason: p.name);
+        expect(p.description.length, greaterThan(60), reason: p.name);
+        expect(p.address, isNot(p.location), reason: p.name);
+      }
+    });
+
+    test('mọi địa danh mẫu có ảnh trên Cloudinary, không trùng nhau', () {
+      final urls = samplePlaces.map((p) => p.imageUrl).toList();
+      for (final p in samplePlaces) {
+        expect(
+          p.imageUrl,
+          startsWith('https://res.cloudinary.com/tyy9tokx/image/upload/'
+              'f_auto,q_auto,c_limit,w_1600/'),
+          reason: p.name,
+        );
+      }
+      expect(urls.toSet(), hasLength(urls.length));
     });
 
     test('tìm không dấu theo tên hoặc tỉnh', () {
       final provider = PlaceProvider();
       expect(provider.search(query: 'ha long').single.name, 'Vịnh Hạ Long');
-      expect(provider.search(query: 'ninh binh'), hasLength(2));
+      expect(
+        provider.search(query: 'hoi an').single.location,
+        'Đà Nẵng',
+        reason: 'Hội An thuộc Đà Nẵng từ 01/7/2025',
+      );
+      expect(provider.search(query: 'ninh binh'), hasLength(4));
     });
 
     test('lọc kết hợp tỉnh/thành và loại hình', () {
       final provider = PlaceProvider();
-      expect(provider.search(province: 'Ninh Bình'), hasLength(2));
+      expect(provider.search(province: 'Ninh Bình'), hasLength(4));
       expect(
-        provider.search(province: 'Ninh Bình', category: 'Biển'),
+        provider.search(province: 'Ninh Bình', category: 'Tâm linh'),
+        hasLength(2),
+      );
+      expect(
+        provider.search(province: 'Ninh Bình', category: 'Biển đảo'),
         isEmpty,
       );
     });

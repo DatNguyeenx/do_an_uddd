@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
+import 'package:maplibre_gl/maplibre_gl.dart' show LatLng;
 import 'package:provider/provider.dart';
 
 import '../constants/app_colors.dart';
@@ -12,7 +12,9 @@ import '../utils/text_utils.dart';
 import '../widgets/app_network_image.dart';
 import '../widgets/rating_stars.dart';
 import 'checkin_page.dart';
+import '../services/link_launcher.dart';
 import '../services/session_service.dart';
+import '../utils/external_links.dart';
 import 'map_screen.dart';
 
 void _openPlace(BuildContext context, Place place) => Navigator.push(
@@ -837,29 +839,35 @@ class PlaceDetailPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 28),
+                _NearbyServicesSection(place: place),
+                const SizedBox(height: 28),
                 Row(
                   children: [
                     const Expanded(child: _SectionTitle('Đánh giá')),
                     // Mỗi người chỉ có một đánh giá cho mỗi địa danh.
                     if (myReview == null)
-                      TextButton.icon(
-                        onPressed: () {
-                          if (SessionService.requireLogin(context, action: 'viết đánh giá')) {
-                            showReviewSheet(context, place);
-                          }
-                        },
-                        icon: const Icon(Icons.rate_review_outlined),
-                        label: const Text('Viết đánh giá'),
+                      Flexible(
+                        child: TextButton.icon(
+                          onPressed: () {
+                            if (SessionService.requireLogin(context, action: 'viết đánh giá')) {
+                              showReviewSheet(context, place);
+                            }
+                          },
+                          icon: const Icon(Icons.rate_review_outlined),
+                          label: const Text('Viết đánh giá'),
+                        ),
                       )
                     else if (!myReview.isHidden)
-                      TextButton.icon(
-                        onPressed: () => showReviewSheet(
-                          context,
-                          place,
-                          existing: myReview,
+                      Flexible(
+                        child: TextButton.icon(
+                          onPressed: () => showReviewSheet(
+                            context,
+                            place,
+                            existing: myReview,
+                          ),
+                          icon: const Icon(Icons.edit_outlined),
+                          label: const Text('Sửa đánh giá'),
                         ),
-                        icon: const Icon(Icons.edit_outlined),
-                        label: const Text('Sửa đánh giá'),
                       ),
                   ],
                 ),
@@ -890,6 +898,61 @@ class PlaceDetailPage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _NearbyServicesSection extends StatelessWidget {
+  const _NearbyServicesSection({required this.place});
+
+  final Place place;
+
+  Future<void> _open(BuildContext context, Uri uri) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final opened = await context.read<LinkLauncher>().open(uri);
+    if (!opened) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Không mở được liên kết. Vui lòng thử lại.'),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _SectionTitle('Lưu trú & ăn uống'),
+          const SizedBox(height: 4),
+          const Text(
+            'Mở Google Maps hoặc Booking.com để tìm quanh địa danh.',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _open(context, ExternalLinks.hotelsNear(place)),
+                icon: const Icon(Icons.hotel_outlined),
+                label: const Text('Khách sạn gần đây'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () =>
+                    _open(context, ExternalLinks.restaurantsNear(place)),
+                icon: const Icon(Icons.restaurant_outlined),
+                label: const Text('Quán ăn gần đây'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () =>
+                    _open(context, ExternalLinks.bookingSearch(place)),
+                icon: const Icon(Icons.open_in_new),
+                label: const Text('Đặt phòng trên Booking.com'),
+              ),
+            ],
+          ),
+        ],
+      );
 }
 
 class _SectionTitle extends StatelessWidget {

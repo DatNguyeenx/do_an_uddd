@@ -23,7 +23,8 @@ class ProfileProvider extends ChangeNotifier {
     email = account?.email ?? '';
     phone = account?.phone ?? '';
     username = account == null ? '' : account.email.split('@').first;
-    avatarUrl = null;
+    final avatar = account?.avatarUrl ?? '';
+    avatarUrl = avatar.isEmpty ? null : avatar;
     notifyListeners();
   }
 

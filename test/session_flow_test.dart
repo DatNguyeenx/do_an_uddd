@@ -40,7 +40,7 @@ void main() {
     await tester.tap(find.text('Xem với tư cách khách'));
     await tester.pumpAndSettle();
 
-    expect(find.text('15 địa danh'), findsOneWidget);
+    expect(find.text('90 địa danh'), findsOneWidget);
     await tester.tap(find.byTooltip('Lưu yêu thích').first);
     await tester.pumpAndSettle();
     expect(find.text('Cần đăng nhập'), findsOneWidget);
@@ -74,7 +74,7 @@ void main() {
     await tester.tap(button);
     await tester.pumpAndSettle();
 
-    expect(find.text('15 địa danh'), findsOneWidget);
+    expect(find.text('90 địa danh'), findsOneWidget);
     await tester.tap(find.text('Cá nhân'));
     await tester.pumpAndSettle();
     expect(find.text('Lan Anh'), findsWidgets);
@@ -84,7 +84,7 @@ void main() {
   testWidgets('thành viên mở /admin bị chặn', (tester) async {
     await _start(tester);
     await _fillLogin(tester, 'demo@vietdi.vn', '123456');
-    final context = tester.element(find.text('15 địa danh'));
+    final context = tester.element(find.text('90 địa danh'));
     Navigator.of(context).pushNamed('/admin');
     await tester.pumpAndSettle();
     expect(find.text('Trang này chỉ dành cho quản trị viên.'), findsOneWidget);

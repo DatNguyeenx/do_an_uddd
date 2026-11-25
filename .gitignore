@@ -55,3 +55,7 @@ docs/*.md
 test/rules/node_modules/
 firebase-debug.log
 firestore-debug.log
+
+# Thư mục sinh ra khi build / cấu hình IDE cá nhân
+android/build/
+.vscode/

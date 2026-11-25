@@ -18,6 +18,7 @@ class Account {
     this.phone = '',
     this.role = AccountRole.member,
     this.isLocked = false,
+    this.avatarUrl = '',
   });
 
   final String id;
@@ -29,6 +30,9 @@ class Account {
   final bool isLocked;
   final DateTime joinedAt;
 
+  /// Link ảnh đại diện, rỗng nếu chưa có.
+  final String avatarUrl;
+
   bool get isAdmin => role == AccountRole.admin;
 
   Account copyWith({
@@ -36,6 +40,7 @@ class Account {
     String? email,
     String? phone,
     bool? isLocked,
+    String? avatarUrl,
   }) =>
       Account(
         id: id,
@@ -46,6 +51,7 @@ class Account {
         role: role,
         isLocked: isLocked ?? this.isLocked,
         joinedAt: joinedAt,
+        avatarUrl: avatarUrl ?? this.avatarUrl,
       );
 
   /// Hồ sơ lưu ở `users/{uid}` (không lưu mật khẩu).
@@ -56,6 +62,7 @@ class Account {
         'role': role == AccountRole.admin ? 'admin' : 'user',
         'status': isLocked ? 'locked' : 'active',
         'joinedAt': joinedAt,
+        'avatarUrl': avatarUrl,
       };
 
   static Account fromMap(Map<String, dynamic> m) => Account(
@@ -69,5 +76,6 @@ class Account {
         joinedAt: m['joinedAt'] is DateTime
             ? m['joinedAt'] as DateTime
             : DateTime.fromMillisecondsSinceEpoch(0),
+        avatarUrl: '${m['avatarUrl'] ?? ''}',
       );
 }

@@ -192,6 +192,7 @@ class FirebaseAccountProvider extends AccountProvider {
     required String name,
     required String email,
     required String phone,
+    String? avatarUrl,
   }) async {
     final me = _current;
     if (me == null || me.id != id) return false;
@@ -202,9 +203,14 @@ class FirebaseAccountProvider extends AccountProvider {
     await _store.update(usersPath, id, {
       'name': name.trim(),
       'phone': phone.trim(),
+      'avatarUrl': ?avatarUrl,
     });
     await _auth.currentUser?.updateDisplayName(name.trim());
-    _setCurrent(me.copyWith(name: name.trim(), phone: phone.trim()));
+    _setCurrent(me.copyWith(
+      name: name.trim(),
+      phone: phone.trim(),
+      avatarUrl: avatarUrl,
+    ));
     return true;
   }
 
