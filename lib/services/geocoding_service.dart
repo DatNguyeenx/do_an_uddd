@@ -116,10 +116,13 @@ class GeocodingService {
 }
 
 class LocationResult {
-  const LocationResult({this.point, this.error});
+  const LocationResult({this.point, this.error, this.deniedForever = false});
 
   final LatLng? point;
   final String? error;
+
+  /// Quyền bị từ chối hẳn, chỉ bật lại được trong Cài đặt.
+  final bool deniedForever;
 }
 
 class LocationService {
@@ -134,8 +137,13 @@ class LocationService {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
+      if (permission == LocationPermission.deniedForever) {
+        return const LocationResult(
+          error: 'Quyền vị trí đã bị tắt. Hãy bật lại trong Cài đặt.',
+          deniedForever: true,
+        );
+      }
+      if (permission == LocationPermission.denied) {
         return const LocationResult(
           error: 'Ứng dụng chưa được cấp quyền vị trí.',
         );
@@ -152,6 +160,14 @@ class LocationService {
     } catch (e) {
       debugPrint('Lỗi lấy vị trí: $e');
       return const LocationResult(error: 'Không lấy được vị trí hiện tại.');
+    }
+  }
+
+  Future<bool> openSettings() async {
+    try {
+      return await Geolocator.openAppSettings();
+    } catch (_) {
+      return false;
     }
   }
 }
