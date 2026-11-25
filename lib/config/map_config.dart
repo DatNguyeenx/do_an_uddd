@@ -1,18 +1,12 @@
 class MapConfig {
-  static const styleUrl = String.fromEnvironment(
-    'MAP_STYLE_URL',
-    defaultValue: 'https://tiles.openfreemap.org/styles/liberty',
-  );
+  static const mapKey = String.fromEnvironment('GOONG_MAP_KEY');
+  static const apiKey = String.fromEnvironment('GOONG_API_KEY');
 
-  static const osrmBaseUrl = String.fromEnvironment(
-    'OSRM_BASE_URL',
-    defaultValue: 'https://routing.openstreetmap.de',
-  );
+  static const restBaseUrl = 'https://rsapi.goong.io';
+  static const styleBaseUrl =
+      'https://tiles.goong.io/assets/goong_map_web.json';
 
-  static const nominatimBaseUrl = String.fromEnvironment(
-    'NOMINATIM_BASE_URL',
-    defaultValue: 'https://nominatim.openstreetmap.org',
-  );
+  static bool get hasKeys => mapKey.isNotEmpty && apiKey.isNotEmpty;
 
-  static const userAgent = 'VietDi/1.0 (com.example.viet_di)';
+  static String get styleUrl => '$styleBaseUrl?api_key=$mapKey';
 }

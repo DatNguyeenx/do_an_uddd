@@ -10,97 +10,107 @@ const _origin = LatLng(10.8061, 106.6262);
 const _destination = LatLng(10.7725, 106.698);
 
 String _ok() => jsonEncode({
-  'code': 'Ok',
   'routes': [
     {
-      'distance': 9739,
-      'duration': 1080,
-      'geometry': {
-        'coordinates': [
-          [106.6262, 10.8061],
-          [106.698, 10.7725],
-        ],
-      },
+      'legs': [
+        {
+          'distance': {'text': '9.25 km', 'value': 9251},
+          'duration': {'text': '28 phút', 'value': 1650},
+        },
+      ],
+      'overview_polyline': {'points': '_p~iF~ps|U_ulLnnqC_mqNvxq`@'},
     },
-    {'distance': 10285.5, 'duration': 1320.4},
+    {
+      'legs': [
+        {
+          'distance': {'value': 9672},
+          'duration': {'value': 1804},
+        },
+      ],
+    },
   ],
 });
 
+RoutesService _service(MockClientHandler handler) => RoutesService(
+  baseUrl: 'https://goong.test',
+  apiKey: 'test-key',
+  client: MockClient(handler),
+);
+
 void main() {
-  test('URL OSRM theo từng phương tiện, toạ độ dạng kinh độ,vĩ độ', () {
-    final service = RoutesService(baseUrl: 'https://osrm.test');
-    final car = service.buildUri(
+  test('URL Goong Direction theo phương tiện, toạ độ vĩ độ,kinh độ', () {
+    final uri = _service((_) async => http.Response('', 200)).buildUri(
       origin: _origin,
       destination: _destination,
       mode: TravelMode.motorcycle,
     );
-    expect(
-      car.path,
-      '/routed-car/route/v1/driving/106.626200,10.806100;106.698000,10.772500',
-    );
-    expect(car.queryParameters, {
-      'overview': 'full',
-      'geometries': 'geojson',
+    expect(uri.path, '/Direction');
+    expect(uri.queryParameters, {
+      'origin': '10.806100,106.626200',
+      'destination': '10.772500,106.698000',
+      'vehicle': 'bike',
       'alternatives': 'true',
+      'api_key': 'test-key',
     });
-    final foot = service.buildUri(
-      origin: _origin,
-      destination: _destination,
-      mode: TravelMode.walking,
-      withGeometry: false,
-    );
-    expect(foot.path, startsWith('/routed-foot/'));
-    expect(foot.queryParameters, {'overview': 'false'});
+    expect(TravelMode.driving.vehicle, 'car');
   });
 
-  test('đọc tuyến chính, tuyến thay thế và gửi User-Agent', () async {
-    late http.Request sent;
-    final service = RoutesService(
-      baseUrl: 'https://osrm.test',
-      client: MockClient((request) async {
-        sent = request;
-        return http.Response(_ok(), 200);
-      }),
-    );
+  test('đọc tuyến chính và tuyến thay thế', () async {
+    final result =
+        await _service(
+          (_) async => http.Response.bytes(utf8.encode(_ok()), 200),
+        ).computeRoutes(
+          origin: _origin,
+          destination: _destination,
+          mode: TravelMode.driving,
+        );
 
-    final result = await service.computeRoutes(
-      origin: _origin,
-      destination: _destination,
-      mode: TravelMode.driving,
-    );
-
-    expect(sent.headers['User-Agent'], contains('VietDi'));
     expect(result.error, isNull);
     expect(result.routes, hasLength(2));
     final first = result.routes.first;
-    expect(first.points.first, _origin);
-    expect(first.points.last, _destination);
-    expect(first.distanceMeters, 9739);
-    expect(first.durationSeconds, 1080);
+    expect(first.distanceMeters, 9251);
+    expect(first.durationSeconds, 1650);
+    expect(first.points, const [
+      LatLng(38.5, -120.2),
+      LatLng(40.7, -120.95),
+      LatLng(43.252, -126.453),
+    ]);
     expect(result.routes.last.points, isEmpty);
   });
 
-  test('thông báo lỗi tiếng Việt theo mã OSRM và HTTP', () {
+  test('thông báo lỗi tiếng Việt', () {
     expect(
-      RoutesService.parse(200, '{"code":"NoRoute","routes":[]}').error,
+      RoutesService.parse(200, '{"routes":[]}').error,
       'Không tìm thấy đường đi cho phương tiện này.',
     );
     expect(
-      RoutesService.parse(400, '{"code":"NoSegment"}').error,
-      contains('quá xa đường'),
+      RoutesService.parse(
+        403,
+        '{"error":{"code":"API_KEY_INVALID","message":"x"}}',
+      ).error,
+      'Khoá Goong không hợp lệ.',
     );
-    expect(RoutesService.parse(429, '').error, contains('quá tải'));
+    expect(RoutesService.parse(429, '').error, contains('hạn mức'));
     expect(RoutesService.parse(502, '<html>').error, contains('(502)'));
   });
 
-  test('mất mạng trả về thông báo, không ném lỗi', () async {
-    final service = RoutesService(
-      client: MockClient((_) async => throw http.ClientException('offline')),
+  test('thiếu khoá hoặc mất mạng thì báo lỗi, không ném', () async {
+    final noKey = RoutesService(apiKey: '');
+    expect(
+      (await noKey.computeRoutes(
+        origin: _origin,
+        destination: _destination,
+        mode: TravelMode.driving,
+      )).error,
+      'Chưa cấu hình khoá Goong.',
     );
-    final result = await service.computeRoutes(
+    final offline = _service(
+      (_) async => throw http.ClientException('offline'),
+    );
+    final result = await offline.computeRoutes(
       origin: _origin,
       destination: _destination,
-      mode: TravelMode.walking,
+      mode: TravelMode.motorcycle,
     );
     expect(result.routes, isEmpty);
     expect(result.error, contains('Không kết nối'));
@@ -108,11 +118,11 @@ void main() {
 
   test('định dạng thời gian và quãng đường', () {
     expect(formatDuration(20), '1 phút');
-    expect(formatDuration(1080), '18 phút');
+    expect(formatDuration(1650), '28 phút');
     expect(formatDuration(3600), '1 giờ');
     expect(formatDuration(3900), '1 giờ 5 phút');
     expect(formatDistance(850.4), '850 m');
-    expect(formatDistance(9739), '9,7 km');
+    expect(formatDistance(9251), '9,3 km');
     expect(formatDistance(152300), '152 km');
   });
 }

@@ -14,16 +14,22 @@ class _FakeGeocoding extends GeocodingService {
   final queries = <String>[];
 
   @override
-  Future<List<RoutePoint>?> search(String query) async {
-    queries.add(query);
+  Future<List<PlaceSuggestion>?> autocomplete(
+    String input, {
+    LatLng? near,
+  }) async {
+    queries.add(input);
     return const [
-      RoutePoint(
-        name: 'Hồ Hoàn Kiếm',
-        detail: 'Hà Nội',
-        point: LatLng(21.0287, 105.8524),
-      ),
+      PlaceSuggestion(placeId: 'p1', name: 'Hồ Hoàn Kiếm', detail: 'Hà Nội'),
     ];
   }
+
+  @override
+  Future<RoutePoint?> detail(PlaceSuggestion suggestion) async => RoutePoint(
+    name: suggestion.name,
+    detail: suggestion.detail,
+    point: const LatLng(21.0287, 105.8524),
+  );
 }
 
 class _FakeLocation extends LocationService {
@@ -58,6 +64,7 @@ Future<RoutePoint?> _open(
                     hint: 'Chọn điểm đến',
                     geocoding: geocoding ?? _FakeGeocoding(),
                     location: location,
+                    debounce: Duration.zero,
                   ),
                 ),
               );
@@ -76,71 +83,84 @@ Future<RoutePoint?> _open(
 }
 
 void main() {
-  test('Nominatim: URL giới hạn Việt Nam và đọc kết quả', () async {
-    late http.Request sent;
+  test('Goong AutoComplete và Detail: URL có khoá, đọc kết quả', () async {
+    final requests = <Uri>[];
     final service = GeocodingService(
-      baseUrl: 'https://geo.test',
+      baseUrl: 'https://goong.test',
+      apiKey: 'test-key',
       client: MockClient((request) async {
-        sent = request;
-        return http.Response.bytes(
-          utf8.encode(
-            jsonEncode([
-              {
-                'lat': '10.7725',
-                'lon': '106.698',
-                'name': 'Chợ Bến Thành',
-                'display_name': 'Chợ Bến Thành, Quận 1, Thành phố Hồ Chí Minh',
-              },
-              {'lat': 'x', 'lon': '1'},
-            ]),
-          ),
-          200,
-        );
+        requests.add(request.url);
+        final body = request.url.path.endsWith('AutoComplete')
+            ? {
+                'predictions': [
+                  {
+                    'place_id': 'abc',
+                    'description': 'Nhà thờ Đức Bà, Quận 1',
+                    'structured_formatting': {
+                      'main_text': 'Nhà thờ Đức Bà',
+                      'secondary_text': 'Quận 1, Hồ Chí Minh',
+                    },
+                  },
+                  {'description': 'thiếu place_id'},
+                ],
+              }
+            : {
+                'result': {
+                  'geometry': {
+                    'location': {'lat': 10.7797, 'lng': 106.699},
+                  },
+                },
+              };
+        return http.Response.bytes(utf8.encode(jsonEncode(body)), 200);
       }),
     );
 
-    final results = await service.search('chợ bến thành');
-
-    expect(sent.url.path, '/search');
-    expect(sent.url.queryParameters['countrycodes'], 'vn');
-    expect(sent.url.queryParameters['accept-language'], 'vi');
-    expect(sent.headers['User-Agent'], contains('VietDi'));
-    expect(results, hasLength(1));
-    expect(results!.first.name, 'Chợ Bến Thành');
-    expect(results.first.detail, 'Quận 1, Thành phố Hồ Chí Minh');
-    expect(results.first.point, const LatLng(10.7725, 106.698));
-  });
-
-  test('Nominatim lỗi trả về null', () async {
-    final service = GeocodingService(
-      client: MockClient((_) async => http.Response('', 503)),
+    final suggestions = await service.autocomplete(
+      'nha tho duc ba',
+      near: const LatLng(10.8, 106.6),
     );
-    expect(await service.search('abc'), isNull);
+    expect(suggestions, hasLength(1));
+    expect(suggestions!.first.name, 'Nhà thờ Đức Bà');
+    expect(suggestions.first.detail, 'Quận 1, Hồ Chí Minh');
+    expect(requests.first.path, '/Place/AutoComplete');
+    expect(requests.first.queryParameters['api_key'], 'test-key');
+    expect(requests.first.queryParameters['location'], '10.800000,106.600000');
+
+    final point = await service.detail(suggestions.first);
+    expect(requests.last.path, '/Place/Detail');
+    expect(requests.last.queryParameters['place_id'], 'abc');
+    expect(point!.point, const LatLng(10.7797, 106.699));
+    expect(point.name, 'Nhà thờ Đức Bà');
   });
 
-  testWidgets('chọn địa danh trong app khi gõ tên', (tester) async {
-    final geocoding = _FakeGeocoding();
+  test('Goong lỗi hoặc thiếu khoá trả về null', () async {
+    final failing = GeocodingService(
+      apiKey: 'k',
+      client: MockClient((_) async => http.Response('', 403)),
+    );
+    expect(await failing.autocomplete('abc'), isNull);
+    expect(await GeocodingService(apiKey: '').autocomplete('abc'), isNull);
+  });
+
+  testWidgets('chọn địa danh trong app khi gõ không dấu', (tester) async {
     final picked = await _open(
       tester,
-      geocoding: geocoding,
       interact: () async {
         await tester.enterText(find.byType(TextField), 'ha long');
-        await tester.pump();
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Vịnh Hạ Long'));
       },
     );
     expect(picked?.name, 'Vịnh Hạ Long');
-    expect(geocoding.queries, isEmpty);
   });
 
-  testWidgets('tìm địa chỉ khi bấm tìm kiếm', (tester) async {
+  testWidgets('gợi ý Goong hiện khi gõ và chọn được', (tester) async {
     final geocoding = _FakeGeocoding();
     final picked = await _open(
       tester,
       geocoding: geocoding,
       interact: () async {
         await tester.enterText(find.byType(TextField), 'hồ gươm');
-        await tester.testTextInput.receiveAction(TextInputAction.search);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Hồ Hoàn Kiếm'));
       },

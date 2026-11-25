@@ -55,3 +55,6 @@ docs/*.md
 test/rules/node_modules/
 firebase-debug.log
 firestore-debug.log
+
+# Khoá Goong (truyền bằng --dart-define-from-file=goong_keys.json)
+goong_keys.json

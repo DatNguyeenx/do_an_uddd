@@ -7,13 +7,12 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import '../config/map_config.dart';
 
 enum TravelMode {
-  driving('routed-car'),
-  motorcycle('routed-car'),
-  walking('routed-foot');
+  driving('car'),
+  motorcycle('bike');
 
-  const TravelMode(this.profile);
+  const TravelMode(this.vehicle);
 
-  final String profile;
+  final String vehicle;
 }
 
 class RouteOption {
@@ -36,31 +35,31 @@ class RouteResult {
 }
 
 class RoutesService {
-  RoutesService({http.Client? client, this.baseUrl = MapConfig.osrmBaseUrl})
-    : _client = client ?? http.Client();
+  RoutesService({
+    http.Client? client,
+    this.baseUrl = MapConfig.restBaseUrl,
+    this.apiKey = MapConfig.apiKey,
+  }) : _client = client ?? http.Client();
 
   final http.Client _client;
   final String baseUrl;
+  final String apiKey;
 
   Uri buildUri({
     required LatLng origin,
     required LatLng destination,
     required TravelMode mode,
-    bool withGeometry = true,
   }) {
     String point(LatLng p) =>
-        '${p.longitude.toStringAsFixed(6)},${p.latitude.toStringAsFixed(6)}';
-    return Uri.parse(
-      '$baseUrl/${mode.profile}/route/v1/driving/'
-      '${point(origin)};${point(destination)}',
-    ).replace(
-      queryParameters: withGeometry
-          ? {
-              'overview': 'full',
-              'geometries': 'geojson',
-              'alternatives': 'true',
-            }
-          : {'overview': 'false'},
+        '${p.latitude.toStringAsFixed(6)},${p.longitude.toStringAsFixed(6)}';
+    return Uri.parse('$baseUrl/Direction').replace(
+      queryParameters: {
+        'origin': point(origin),
+        'destination': point(destination),
+        'vehicle': mode.vehicle,
+        'alternatives': 'true',
+        'api_key': apiKey,
+      },
     );
   }
 
@@ -68,26 +67,20 @@ class RoutesService {
     required LatLng origin,
     required LatLng destination,
     required TravelMode mode,
-    bool withGeometry = true,
   }) async {
+    if (apiKey.isEmpty) {
+      return const RouteResult(error: 'Chưa cấu hình khoá Goong.');
+    }
     try {
       final response = await _client
-          .get(
-            buildUri(
-              origin: origin,
-              destination: destination,
-              mode: mode,
-              withGeometry: withGeometry,
-            ),
-            headers: {'User-Agent': MapConfig.userAgent},
-          )
+          .get(buildUri(origin: origin, destination: destination, mode: mode))
           .timeout(const Duration(seconds: 20));
       if (response.statusCode != 200) {
-        debugPrint('OSRM ${response.statusCode}: ${response.body}');
+        debugPrint('Goong Direction ${response.statusCode}: ${response.body}');
       }
-      return parse(response.statusCode, response.body);
+      return parse(response.statusCode, utf8.decode(response.bodyBytes));
     } catch (e) {
-      debugPrint('OSRM lỗi kết nối: $e');
+      debugPrint('Goong Direction lỗi kết nối: $e');
       return const RouteResult(
         error: 'Không kết nối được dịch vụ chỉ đường. Vui lòng thử lại.',
       );
@@ -99,48 +92,79 @@ class RoutesService {
     try {
       data = jsonDecode(body);
     } catch (_) {}
-    final code = data is Map ? data['code'] : null;
-    if (statusCode == 200 && code == 'Ok') {
+    if (statusCode == 200 && data is Map) {
       final routes = <RouteOption>[];
-      for (final route in (data as Map)['routes'] as List? ?? const []) {
+      for (final route in data['routes'] as List? ?? const []) {
         if (route is! Map) continue;
-        final coordinates = route['geometry'] is Map
-            ? route['geometry']['coordinates']
-            : null;
+        final legs = route['legs'];
+        if (legs is! List || legs.isEmpty) continue;
+        var distance = 0.0;
+        var duration = 0.0;
+        for (final leg in legs) {
+          distance += _value(leg, 'distance');
+          duration += _value(leg, 'duration');
+        }
+        final overview = route['overview_polyline'];
+        final encoded = overview is Map ? overview['points'] : null;
         routes.add(
           RouteOption(
-            points: [
-              if (coordinates is List)
-                for (final c in coordinates)
-                  if (c is List && c.length >= 2)
-                    LatLng((c[1] as num).toDouble(), (c[0] as num).toDouble()),
-            ],
-            distanceMeters: (route['distance'] as num? ?? 0).toDouble(),
-            durationSeconds: (route['duration'] as num? ?? 0).toDouble(),
+            points: encoded is String ? decodePolyline(encoded) : const [],
+            distanceMeters: distance,
+            durationSeconds: duration,
           ),
         );
       }
       if (routes.isNotEmpty) return RouteResult(routes: routes);
-    }
-    if (code == 'NoRoute' || (statusCode == 200 && code == 'Ok')) {
       return const RouteResult(
         error: 'Không tìm thấy đường đi cho phương tiện này.',
       );
     }
-    if (code == 'NoSegment') {
-      return const RouteResult(
-        error: 'Điểm đi hoặc điểm đến nằm quá xa đường giao thông.',
-      );
+    final error = data is Map ? data['error'] : null;
+    final code = error is Map ? error['code'] : null;
+    if (code == 'API_KEY_INVALID' || statusCode == 401 || statusCode == 403) {
+      return const RouteResult(error: 'Khoá Goong không hợp lệ.');
     }
     if (statusCode == 429) {
       return const RouteResult(
-        error: 'Dịch vụ chỉ đường đang quá tải, vui lòng thử lại sau.',
+        error: 'Đã vượt hạn mức chỉ đường Goong, vui lòng thử lại sau.',
       );
     }
     return RouteResult(
       error: 'Không tải được đường đi ($statusCode). Vui lòng thử lại.',
     );
   }
+
+  static double _value(Object? leg, String key) {
+    final item = leg is Map ? leg[key] : null;
+    final value = item is Map ? item['value'] : null;
+    return value is num ? value.toDouble() : 0;
+  }
+}
+
+List<LatLng> decodePolyline(String encoded) {
+  final points = <LatLng>[];
+  var index = 0;
+  var lat = 0;
+  var lng = 0;
+  int next() {
+    var result = 0;
+    var shift = 0;
+    int byte;
+    do {
+      byte = encoded.codeUnitAt(index++) - 63;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20 && index < encoded.length);
+    return (result & 1) != 0 ? ~(result >> 1) : result >> 1;
+  }
+
+  while (index < encoded.length) {
+    lat += next();
+    if (index >= encoded.length) break;
+    lng += next();
+    points.add(LatLng(lat / 1e5, lng / 1e5));
+  }
+  return points;
 }
 
 String formatDuration(double seconds) {

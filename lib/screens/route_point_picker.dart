@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
@@ -10,13 +12,17 @@ class RoutePointPicker extends StatefulWidget {
   const RoutePointPicker({
     super.key,
     required this.hint,
+    this.near,
     this.geocoding,
     this.location = const LocationService(),
+    this.debounce = const Duration(milliseconds: 350),
   });
 
   final String hint;
+  final LatLng? near;
   final GeocodingService? geocoding;
   final LocationService location;
+  final Duration debounce;
 
   @override
   State<RoutePointPicker> createState() => _RoutePointPickerState();
@@ -26,40 +32,60 @@ class _RoutePointPickerState extends State<RoutePointPicker> {
   final _controller = TextEditingController();
   late final GeocodingService _geocoding =
       widget.geocoding ?? GeocodingService();
-  List<RoutePoint>? _addresses;
-  String? _searched;
-  bool _searching = false;
-  bool _locating = false;
+  Timer? _timer;
+  List<PlaceSuggestion> _suggestions = const [];
+  int _request = 0;
+  bool _busy = false;
   String? _error;
 
   @override
   void dispose() {
+    _timer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   String get _query => _controller.text.trim();
 
-  Future<void> _searchAddress() async {
+  void _onChanged(String _) {
+    _timer?.cancel();
     final query = _query;
-    if (query.isEmpty || _searching) return;
+    final request = ++_request;
     setState(() {
-      _searching = true;
+      _error = null;
+      if (query.isEmpty) _suggestions = const [];
+    });
+    if (query.length < 2) return;
+    _timer = Timer(widget.debounce, () async {
+      final results = await _geocoding.autocomplete(query, near: widget.near);
+      if (!mounted || request != _request) return;
+      setState(() {
+        _suggestions = results ?? const [];
+        if (results == null) _error = 'Không tìm được địa điểm, thử lại sau.';
+      });
+    });
+  }
+
+  Future<void> _pickSuggestion(PlaceSuggestion suggestion) async {
+    setState(() {
+      _busy = true;
       _error = null;
     });
-    final results = await _geocoding.search(query);
+    final point = await _geocoding.detail(suggestion);
     if (!mounted) return;
-    setState(() {
-      _searching = false;
-      _searched = query;
-      _addresses = results ?? const [];
-      if (results == null) _error = 'Không tìm được địa chỉ, thử lại sau.';
-    });
+    if (point == null) {
+      setState(() {
+        _busy = false;
+        _error = 'Không lấy được vị trí của địa điểm này.';
+      });
+      return;
+    }
+    Navigator.pop(context, point);
   }
 
   Future<void> _useMyLocation() async {
     setState(() {
-      _locating = true;
+      _busy = true;
       _error = null;
     });
     final result = await widget.location.current();
@@ -67,7 +93,7 @@ class _RoutePointPickerState extends State<RoutePointPicker> {
     final point = result.point;
     if (point == null) {
       setState(() {
-        _locating = false;
+        _busy = false;
         _error = result.error;
       });
       return;
@@ -82,9 +108,8 @@ class _RoutePointPickerState extends State<RoutePointPicker> {
         .watch<PlaceProvider>()
         .search(query: query)
         .where((p) => p.hasCoordinates)
-        .take(query.isEmpty ? 6 : 20)
+        .take(query.isEmpty ? 6 : 5)
         .toList();
-    final showAddresses = _searched != null && _searched == query;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -99,25 +124,27 @@ class _RoutePointPickerState extends State<RoutePointPicker> {
             hintText: widget.hint,
             border: InputBorder.none,
           ),
-          onChanged: (_) => setState(() {}),
-          onSubmitted: (_) => _searchAddress(),
+          onChanged: _onChanged,
         ),
         actions: [
           if (query.isNotEmpty)
             IconButton(
               tooltip: 'Xoá',
               icon: const Icon(Icons.close),
-              onPressed: () => setState(_controller.clear),
+              onPressed: () {
+                _controller.clear();
+                _onChanged('');
+              },
             ),
         ],
       ),
       body: ListView(
         children: [
-          if (_searching || _locating) const LinearProgressIndicator(),
+          if (_busy) const LinearProgressIndicator(),
           ListTile(
             leading: const Icon(Icons.my_location, color: Color(0xFF1A73E8)),
             title: const Text('Vị trí của bạn'),
-            onTap: _locating ? null : _useMyLocation,
+            onTap: _busy ? null : _useMyLocation,
           ),
           if (_error != null)
             Padding(
@@ -127,52 +154,45 @@ class _RoutePointPickerState extends State<RoutePointPicker> {
                 style: const TextStyle(color: AppColors.danger),
               ),
             ),
-          if (query.isNotEmpty && !showAddresses)
-            ListTile(
-              leading: const Icon(Icons.travel_explore),
-              title: Text('Tìm địa chỉ “$query”'),
-              onTap: _searchAddress,
-            ),
-          if (showAddresses)
-            for (final address in _addresses!)
-              _PointTile(icon: Icons.place_outlined, point: address),
-          if (showAddresses && _addresses!.isEmpty && _error == null)
-            const ListTile(
-              leading: Icon(Icons.search_off),
-              title: Text('Không tìm thấy địa chỉ phù hợp'),
-            ),
-          if (places.isNotEmpty) const Divider(height: 1),
           for (final place in places)
-            _PointTile(
+            _tile(
               icon: Icons.photo_camera_outlined,
-              point: RoutePoint(
-                name: place.name,
-                detail: place.location,
-                point: LatLng(place.lat!, place.lng!),
+              name: place.name,
+              detail: place.location,
+              onTap: () => Navigator.pop(
+                context,
+                RoutePoint(
+                  name: place.name,
+                  detail: place.location,
+                  point: LatLng(place.lat!, place.lng!),
+                ),
               ),
+            ),
+          if (places.isNotEmpty && _suggestions.isNotEmpty)
+            const Divider(height: 1),
+          for (final suggestion in _suggestions)
+            _tile(
+              icon: Icons.place_outlined,
+              name: suggestion.name,
+              detail: suggestion.detail,
+              onTap: _busy ? null : () => _pickSuggestion(suggestion),
             ),
         ],
       ),
     );
   }
-}
 
-class _PointTile extends StatelessWidget {
-  const _PointTile({required this.icon, required this.point});
-
-  final IconData icon;
-  final RoutePoint point;
-
-  @override
-  Widget build(BuildContext context) {
-    final detail = point.detail;
-    return ListTile(
-      leading: Icon(icon, color: AppColors.textSecondary),
-      title: Text(point.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: detail == null || detail.isEmpty
-          ? null
-          : Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis),
-      onTap: () => Navigator.pop(context, point),
-    );
-  }
+  Widget _tile({
+    required IconData icon,
+    required String name,
+    String? detail,
+    VoidCallback? onTap,
+  }) => ListTile(
+    leading: Icon(icon, color: AppColors.textSecondary),
+    title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+    subtitle: detail == null || detail.isEmpty
+        ? null
+        : Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis),
+    onTap: onTap,
+  );
 }

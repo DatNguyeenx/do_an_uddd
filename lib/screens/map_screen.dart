@@ -7,7 +7,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../constants/app_colors.dart';
 import '../services/geocoding_service.dart';
-import '../services/map_style.dart';
+import '../config/map_config.dart';
 import '../services/route_planner.dart';
 import '../services/routes_service.dart';
 import 'route_point_picker.dart';
@@ -17,41 +17,17 @@ const _routeCasing = '#1557B0';
 const _routeAlt = '#A8B8D0';
 const _routeAltCasing = '#7F93B2';
 
-const _vietnamIslands = {
-  'type': 'FeatureCollection',
-  'features': [
-    {
-      'type': 'Feature',
-      'properties': {'name': 'Quần đảo Hoàng Sa\n(Việt Nam)'},
-      'geometry': {
-        'type': 'Point',
-        'coordinates': [111.9, 16.4],
-      },
-    },
-    {
-      'type': 'Feature',
-      'properties': {'name': 'Quần đảo Trường Sa\n(Việt Nam)'},
-      'geometry': {
-        'type': 'Point',
-        'coordinates': [114.2, 9.9],
-      },
-    },
-  ],
-};
-
 class MapScreen extends StatefulWidget {
   const MapScreen({
     super.key,
     this.destination,
     this.destinationName,
     this.routesService,
-    this.styleLoader,
   });
 
   final LatLng? destination;
   final String? destinationName;
   final RoutesService? routesService;
-  final MapStyleLoader? styleLoader;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -60,7 +36,6 @@ class MapScreen extends StatefulWidget {
 class _MapScreenState extends State<MapScreen> {
   late final RoutePlanner _planner;
   MapLibreMapController? _controller;
-  String? _style;
   bool _styleReady = false;
   List<RouteOption>? _drawnRoutes;
   int _drawnSelected = -1;
@@ -83,9 +58,6 @@ class _MapScreenState extends State<MapScreen> {
       destinationName: widget.destinationName ?? 'Chợ Bến Thành',
     )..addListener(_onPlannerChanged);
     if (_isSupported) {
-      (widget.styleLoader ?? MapStyleLoader()).load().then((style) {
-        if (mounted) setState(() => _style = style);
-      });
       _planner.load();
     }
   }
@@ -102,8 +74,10 @@ class _MapScreenState extends State<MapScreen> {
     final picked = await Navigator.push<RoutePoint>(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            RoutePointPicker(hint: origin ? 'Chọn điểm đi' : 'Chọn điểm đến'),
+        builder: (_) => RoutePointPicker(
+          hint: origin ? 'Chọn điểm đi' : 'Chọn điểm đến',
+          near: _planner.origin,
+        ),
       ),
     );
     if (picked == null) return;
@@ -127,22 +101,6 @@ class _MapScreenState extends State<MapScreen> {
     await controller.addImage('vd-pin', await _pinImage(ratio), false, ratio);
     await controller.addGeoJsonSource('vd-routes', _features(const []));
     await controller.addGeoJsonSource('vd-endpoints', _features(const []));
-    await controller.addGeoJsonSource('vd-islands', _vietnamIslands);
-    await controller.addSymbolLayer(
-      'vd-islands',
-      'vd-islands-label',
-      const SymbolLayerProperties(
-        textField: ['get', 'name'],
-        textFont: ['Noto Sans Italic'],
-        textSize: 12,
-        textColor: '#3D5A80',
-        textHaloColor: '#FFFFFF',
-        textHaloWidth: 1.2,
-        textAllowOverlap: true,
-      ),
-      maxzoom: 9,
-      enableInteraction: false,
-    );
     for (final (id, color, width, selected) in [
       ('vd-route-alt-casing', _routeAltCasing, 9.0, false),
       ('vd-route-alt', _routeAlt, 6.0, false),
@@ -354,11 +312,20 @@ class _MapScreenState extends State<MapScreen> {
       backgroundColor: const Color(0xFFF2EFE9),
       body: Stack(
         children: [
-          if (_style == null)
-            const Center(child: CircularProgressIndicator())
+          if (!MapConfig.hasKeys)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'Chưa cấu hình khoá Goong. Chạy ứng dụng với '
+                  '--dart-define-from-file=goong_keys.json.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
           else
             MapLibreMap(
-              styleString: _style!,
+              styleString: MapConfig.styleUrl,
               initialCameraPosition: CameraPosition(
                 target: LatLng(
                   (_planner.origin.latitude + _planner.destination.latitude) /
@@ -449,9 +416,7 @@ class MapAttribution extends StatelessWidget {
           builder: (context) => AlertDialog(
             title: const Text('Nguồn bản đồ'),
             content: const Text(
-              'Dữ liệu bản đồ © những người đóng góp OpenStreetMap (ODbL).\n'
-              'Bản đồ nền: OpenFreeMap, OpenMapTiles.\n'
-              'Chỉ đường: OSRM, máy chủ FOSSGIS.',
+              'Bản đồ, chỉ đường và tìm kiếm địa điểm: © Goong.io',
             ),
             actions: [
               TextButton(
@@ -464,7 +429,7 @@ class MapAttribution extends StatelessWidget {
         child: const Padding(
           padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
           child: Text(
-            '© OpenStreetMap',
+            '© Goong',
             style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
           ),
         ),
@@ -582,13 +547,11 @@ class _EndpointField extends StatelessWidget {
 const _modeIcons = {
   TravelMode.driving: Icons.directions_car,
   TravelMode.motorcycle: Icons.two_wheeler,
-  TravelMode.walking: Icons.directions_walk,
 };
 
 const _modeNames = {
   TravelMode.driving: 'Ô tô',
   TravelMode.motorcycle: 'Xe máy',
-  TravelMode.walking: 'Đi bộ',
 };
 
 class TravelModeBar extends StatelessWidget {

@@ -46,16 +46,11 @@ class RoutePlanner extends ChangeNotifier {
       mode: mode,
     );
     final others = {
-      for (final profile
-          in TravelMode.values
-              .map((m) => m.profile)
-              .toSet()
-              .where((p) => p != mode.profile))
-        profile: service.computeRoutes(
+      for (final other in TravelMode.values.where((m) => m != mode))
+        other: service.computeRoutes(
           origin: origin,
           destination: destination,
-          mode: TravelMode.values.firstWhere((m) => m.profile == profile),
-          withGeometry: false,
+          mode: other,
         ),
     };
 
@@ -64,21 +59,18 @@ class RoutePlanner extends ChangeNotifier {
     routes = result.routes;
     error = result.error;
     loading = false;
-    _setDurations(mode.profile, result);
+    if (result.routes.isNotEmpty) {
+      durations[mode] = result.routes.first.durationSeconds;
+    }
     _notify();
 
     for (final entry in others.entries) {
       final other = await entry.value;
       if (request != _request || _disposed) return;
-      _setDurations(entry.key, other);
-      _notify();
-    }
-  }
-
-  void _setDurations(String profile, RouteResult result) {
-    if (result.routes.isEmpty) return;
-    for (final m in TravelMode.values.where((m) => m.profile == profile)) {
-      durations[m] = result.routes.first.durationSeconds;
+      if (other.routes.isNotEmpty) {
+        durations[entry.key] = other.routes.first.durationSeconds;
+        _notify();
+      }
     }
   }
 

@@ -15,64 +15,103 @@ class RoutePoint {
   final LatLng point;
 }
 
+class PlaceSuggestion {
+  const PlaceSuggestion({
+    required this.placeId,
+    required this.name,
+    this.detail,
+  });
+
+  final String placeId;
+  final String name;
+  final String? detail;
+}
+
 class GeocodingService {
   GeocodingService({
     http.Client? client,
-    this.baseUrl = MapConfig.nominatimBaseUrl,
+    this.baseUrl = MapConfig.restBaseUrl,
+    this.apiKey = MapConfig.apiKey,
   }) : _client = client ?? http.Client();
 
   final http.Client _client;
   final String baseUrl;
+  final String apiKey;
 
-  Uri buildUri(String query) => Uri.parse('$baseUrl/search').replace(
-    queryParameters: {
-      'q': query,
-      'format': 'jsonv2',
-      'countrycodes': 'vn',
-      'accept-language': 'vi',
-      'limit': '8',
-    },
-  );
-
-  Future<List<RoutePoint>?> search(String query) async {
+  Future<Object?> _get(String path, Map<String, String> query) async {
+    if (apiKey.isEmpty) return null;
     try {
       final response = await _client
-          .get(buildUri(query), headers: {'User-Agent': MapConfig.userAgent})
+          .get(
+            Uri.parse('$baseUrl/$path')
+                .replace(queryParameters: {...query, 'api_key': apiKey}),
+          )
           .timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) {
-        debugPrint('Nominatim ${response.statusCode}: ${response.body}');
+        debugPrint('Goong $path ${response.statusCode}: ${response.body}');
         return null;
       }
-      return parse(utf8.decode(response.bodyBytes));
+      return jsonDecode(utf8.decode(response.bodyBytes));
     } catch (e) {
-      debugPrint('Nominatim lỗi kết nối: $e');
+      debugPrint('Goong $path lỗi: $e');
       return null;
     }
   }
 
-  static List<RoutePoint> parse(String body) {
-    final data = jsonDecode(body);
-    if (data is! List) return const [];
-    final results = <RoutePoint>[];
-    for (final item in data) {
-      if (item is! Map) continue;
-      final lat = double.tryParse('${item['lat']}');
-      final lon = double.tryParse('${item['lon']}');
-      if (lat == null || lon == null) continue;
-      final display = '${item['display_name'] ?? ''}';
-      final parts = display.split(', ');
-      final name = '${item['name'] ?? ''}'.trim();
-      results.add(
-        RoutePoint(
-          name: name.isNotEmpty ? name : parts.first,
-          detail:
-              (name.isNotEmpty && parts.first == name ? parts.skip(1) : parts)
-                  .join(', '),
-          point: LatLng(lat, lon),
-        ),
-      );
-    }
-    return results;
+  Future<List<PlaceSuggestion>?> autocomplete(
+    String input, {
+    LatLng? near,
+  }) async {
+    final data = await _get('Place/AutoComplete', {
+      'input': input,
+      'limit': '8',
+      if (near != null)
+        'location':
+            '${near.latitude.toStringAsFixed(6)},${near.longitude.toStringAsFixed(6)}',
+    });
+    return data == null ? null : parseSuggestions(data);
+  }
+
+  Future<RoutePoint?> detail(PlaceSuggestion suggestion) async {
+    final data = await _get('Place/Detail', {'place_id': suggestion.placeId});
+    final point = data == null ? null : parseLocation(data);
+    if (point == null) return null;
+    return RoutePoint(
+      name: suggestion.name,
+      detail: suggestion.detail,
+      point: point,
+    );
+  }
+
+  static List<PlaceSuggestion> parseSuggestions(Object? data) {
+    final predictions = data is Map ? data['predictions'] : null;
+    if (predictions is! List) return const [];
+    return [
+      for (final p in predictions)
+        if (p is Map && p['place_id'] is String)
+          PlaceSuggestion(
+            placeId: p['place_id'] as String,
+            name: _formatting(p, 'main_text') ?? '${p['description'] ?? ''}',
+            detail: _formatting(p, 'secondary_text'),
+          ),
+    ];
+  }
+
+  static String? _formatting(Map prediction, String key) {
+    final formatting = prediction['structured_formatting'];
+    final value = formatting is Map ? formatting[key] : null;
+    return value is String && value.isNotEmpty ? value : null;
+  }
+
+  static LatLng? parseLocation(Object? data) {
+    final result = data is Map ? data['result'] : null;
+    final geometry = result is Map ? result['geometry'] : null;
+    final location = geometry is Map ? geometry['location'] : null;
+    if (location is! Map) return null;
+    final lat = location['lat'];
+    final lng = location['lng'];
+    if (lat is! num || lng is! num) return null;
+    return LatLng(lat.toDouble(), lng.toDouble());
   }
 }
 
