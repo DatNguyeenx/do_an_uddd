@@ -8,6 +8,7 @@ import '../provider/post_provider.dart';
 import '../provider/profile_provider.dart';
 import '../services/community_share_service.dart';
 import '../services/session_service.dart';
+import '../widgets/notification_bell.dart';
 import 'create_community_post_page.dart';
 
 class CommunityFeedPage extends StatefulWidget {
@@ -148,6 +149,7 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
         appBar: AppBar(
           title: const Text('Cộng đồng Việt Đi', style: TextStyle(fontWeight: FontWeight.w700)),
           actions: [
+            const NotificationBell(),
             IconButton(
               tooltip: _savedOnly ? 'Xem tất cả bài viết' : 'Bài đã lưu',
               onPressed: () => setState(() => _savedOnly = !_savedOnly),
