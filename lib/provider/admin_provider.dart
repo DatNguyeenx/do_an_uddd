@@ -10,8 +10,6 @@ import 'comment_provider.dart';
 import 'place_provider.dart';
 import 'post_provider.dart';
 
-/// Một dòng trong bảng quản trị. [values] dùng tên cột tiếng Việt làm khoá
-/// ('Tên', 'Tỉnh/thành', 'Trạng thái'...).
 class AdminRecord {
   AdminRecord(this.id, this.values, {this.section = ''});
 
@@ -26,11 +24,49 @@ class AdminRecord {
   String get status => values['Trạng thái'] ?? 'Đang hiển thị';
 }
 
-/// Bộ chuyển đổi giữa giao diện bảng của trang quản trị và dữ liệu thật của
-/// app. Mọi thao tác ghi thẳng vào [PlaceProvider] / [PostProvider], nên
-/// thêm–sửa–xoá–ẩn trong admin hiện ngay ở phía người dùng.
-///
-/// Mục "Tài khoản" đọc từ [AccountProvider].
+class TopPostStat {
+  const TopPostStat({
+    required this.id,
+    required this.title,
+    required this.author,
+    required this.type,
+    required this.likes,
+    required this.comments,
+    required this.score,
+    required this.status,
+  });
+
+  final String id;
+  final String title;
+  final String author;
+  final String type;
+  final int likes;
+  final int comments;
+  final int score;
+  final String status;
+}
+
+class AuthorStat {
+  const AuthorStat({
+    required this.author,
+    required this.postCount,
+    required this.totalLikes,
+    required this.totalComments,
+  });
+
+  final String author;
+  final int postCount;
+  final int totalLikes;
+  final int totalComments;
+}
+
+class ChartPoint {
+  const ChartPoint(this.label, this.value);
+
+  final String label;
+  final double value;
+}
+
 class AdminProvider extends ChangeNotifier {
   AdminProvider({
     required this._places,
@@ -54,11 +90,9 @@ class AdminProvider extends ChangeNotifier {
 
   bool get isSeeding => _seeding;
 
-  /// Dùng Firestore nhưng chưa có địa danh nào: cho phép nạp dữ liệu mẫu.
   bool get canSeed =>
       _store != null && _places.isLoaded && _places.places.isEmpty;
 
-  /// Nạp dữ liệu mẫu lên Firestore (chỉ admin; Security Rules kiểm tra).
   Future<void> seedSampleData() async {
     final store = _store;
     if (store == null || _seeding) return;
@@ -77,7 +111,6 @@ class AdminProvider extends ChangeNotifier {
   static const active = 'Hoạt động';
   static const locked = 'Đã khóa';
 
-
   @override
   void dispose() {
     _places.removeListener(notifyListeners);
@@ -87,9 +120,120 @@ class AdminProvider extends ChangeNotifier {
     super.dispose();
   }
 
-  // ---------------------------------------------------------------------------
-  // Đọc
-  // ---------------------------------------------------------------------------
+  List<Post> _postsByScope(String scope) => switch (scope) {
+        'Cẩm nang' => _posts.allArticles,
+        'Cộng đồng' => _posts.allCommunityPosts,
+        _ => [..._posts.allArticles, ..._posts.allCommunityPosts],
+      };
+
+  int get totalLikes => totalLikesByScope('Tất cả');
+
+  int get totalComments => totalCommentsByScope('Tất cả');
+
+  int totalLikesByScope(String scope) =>
+      _postsByScope(scope).fold(0, (sum, p) => sum + p.likeCount);
+
+  int totalCommentsByScope(String scope) {
+    final comments = _comments;
+    if (comments == null) return 0;
+    return _postsByScope(scope)
+        .fold(0, (sum, p) => sum + comments.getCommentCount(p.id));
+  }
+
+  int commentedPostsCountByScope(String scope) {
+    final comments = _comments;
+    if (comments == null) return 0;
+    return _postsByScope(scope)
+        .where((p) => comments.getCommentCount(p.id) > 0)
+        .length;
+  }
+
+  Map<String, int> get contentSourceStats => {
+        'Cẩm nang': _posts.allArticles.length,
+        'Cộng đồng': _posts.allCommunityPosts.length,
+      };
+
+  Map<String, int> postCategoryStatsByScope(String scope) {
+    final counts = <String, int>{};
+    for (final post in _postsByScope(scope)) {
+      if (post.categories.isEmpty) {
+        counts['Khác'] = (counts['Khác'] ?? 0) + 1;
+      } else {
+        for (final cat in post.categories) {
+          final key = cat.trim();
+          if (key.isNotEmpty) {
+            counts[key] = (counts[key] ?? 0) + 1;
+          }
+        }
+      }
+    }
+    final sorted = counts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return Map.fromEntries(sorted);
+  }
+
+  Map<String, int> get postCategoryStats => postCategoryStatsByScope('Tất cả');
+
+  List<ChartPoint> engagementWaveByScope(String scope) {
+    final recent = _postsByScope(scope).take(8).toList().reversed.toList();
+    if (recent.isEmpty) return const [];
+    return List.generate(recent.length, (i) {
+      final p = recent[i];
+      final cmt = _comments?.getCommentCount(p.id) ?? 0;
+      final score = (p.likeCount + cmt * 2).toDouble();
+      final shortDate = p.date.length >= 5 ? p.date.substring(0, 5) : 'B${i + 1}';
+      return ChartPoint(shortDate, score);
+    });
+  }
+
+  List<TopPostStat> topEngagedPostsByScope(String scope) {
+    final items = _postsByScope(scope).map((p) {
+      final cmt = _comments?.getCommentCount(p.id) ?? 0;
+      return TopPostStat(
+        id: p.id,
+        title: p.title,
+        author: p.author,
+        type: p.isCommunity ? 'Cộng đồng' : 'Cẩm nang',
+        likes: p.likeCount,
+        comments: cmt,
+        score: p.likeCount + cmt * 2,
+        status: p.isCommunity
+            ? (p.status == PostStatus.hidden ? hidden : visible)
+            : p.status.label,
+      );
+    }).toList();
+    items.sort((a, b) => b.score.compareTo(a.score));
+    return items.take(5).toList();
+  }
+
+  List<TopPostStat> get topEngagedPosts => topEngagedPostsByScope('Tất cả');
+
+  List<AuthorStat> topAuthorsByScope(String scope) {
+    final grouped = <String, List<Post>>{};
+    for (final post in _postsByScope(scope)) {
+      final name = post.author.trim().isEmpty ? 'Ẩn danh' : post.author.trim();
+      grouped.putIfAbsent(name, () => []).add(post);
+    }
+    final list = grouped.entries.map((e) {
+      final likes = e.value.fold(0, (sum, p) => sum + p.likeCount);
+      final cmts = e.value.fold(
+        0,
+        (sum, p) => sum + (_comments?.getCommentCount(p.id) ?? 0),
+      );
+      return AuthorStat(
+        author: e.key,
+        postCount: e.value.length,
+        totalLikes: likes,
+        totalComments: cmts,
+      );
+    }).toList();
+
+    int scoreOf(AuthorStat s) =>
+        s.postCount * 10 + s.totalLikes + s.totalComments * 2;
+
+    list.sort((a, b) => scoreOf(b).compareTo(scoreOf(a)));
+    return list.take(5).toList();
+  }
 
   List<AdminRecord> of(String section) => switch (section) {
         'Địa danh' => _places.places.map(_placeRecord).toList(),
@@ -194,10 +338,6 @@ class AdminProvider extends ChangeNotifier {
         section: 'Cộng đồng',
       );
 
-  // ---------------------------------------------------------------------------
-  // Ghi
-  // ---------------------------------------------------------------------------
-
   void save(String section, AdminRecord? old, Map<String, String> values) {
     String v(String key) => values[key]?.trim() ?? old?.values[key] ?? '';
 
@@ -263,7 +403,6 @@ class AdminProvider extends ChangeNotifier {
     }
   }
 
-  /// Tỉnh/thành hoặc loại hình còn địa danh liên kết thì không được xoá.
   bool isLinked(String section, AdminRecord row) => switch (section) {
         'Tỉnh/thành' => _places.placeCountInProvince(row.title) > 0,
         'Loại hình' => _places.placeCountInCategory(row.title) > 0,
@@ -286,7 +425,6 @@ class AdminProvider extends ChangeNotifier {
     }
   }
 
-  /// Bật/tắt trạng thái của một dòng giữa [on] và [off].
   void toggle(
     AdminRecord row, {
     String field = 'Trạng thái',
