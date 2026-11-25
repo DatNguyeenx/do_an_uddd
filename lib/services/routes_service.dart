@@ -2,128 +2,159 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:maplibre_gl/maplibre_gl.dart';
 
-import '../config/maps_config.dart';
+import '../config/map_config.dart';
+
+enum TravelMode {
+  driving('routed-car'),
+  motorcycle('routed-car'),
+  walking('routed-foot');
+
+  const TravelMode(this.profile);
+
+  final String profile;
+}
+
+class RouteOption {
+  const RouteOption({
+    required this.points,
+    required this.distanceMeters,
+    required this.durationSeconds,
+  });
+
+  final List<LatLng> points;
+  final double distanceMeters;
+  final double durationSeconds;
+}
 
 class RouteResult {
-  const RouteResult({this.encodedPolyline, this.error});
+  const RouteResult({this.routes = const [], this.error});
 
-  final String? encodedPolyline;
+  final List<RouteOption> routes;
   final String? error;
 }
 
 class RoutesService {
-  RoutesService({
-    http.Client? client,
-    this.apiKey = MapsConfig.apiKey,
-    this.androidPackage = MapsConfig.androidPackage,
-    this.androidCert = MapsConfig.androidCertSha1,
-  }) : _client = client ?? http.Client();
-
-  static final endpoint = Uri.parse(
-    'https://routes.googleapis.com/directions/v2:computeRoutes',
-  );
+  RoutesService({http.Client? client, this.baseUrl = MapConfig.osrmBaseUrl})
+    : _client = client ?? http.Client();
 
   final http.Client _client;
-  final String apiKey;
-  final String androidPackage;
-  final String androidCert;
+  final String baseUrl;
 
-  Map<String, String> get headers => {
-    'Content-Type': 'application/json',
-    'X-Goog-Api-Key': apiKey,
-    'X-Goog-FieldMask':
-        'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline',
-    'X-Android-Package': androidPackage,
-    'X-Android-Cert': androidCert.replaceAll(':', '').toUpperCase(),
-  };
-
-  Future<RouteResult> computeRoute({
-    required double originLat,
-    required double originLng,
-    required double destinationLat,
-    required double destinationLng,
-    required String travelMode,
-  }) async {
-    final body = jsonEncode({
-      'origin': _waypoint(originLat, originLng),
-      'destination': _waypoint(destinationLat, destinationLng),
-      'travelMode': travelMode,
-      if (travelMode != 'WALK') 'routingPreference': 'TRAFFIC_AWARE',
-    });
-    final response = await _client
-        .post(endpoint, headers: headers, body: body)
-        .timeout(const Duration(seconds: 20));
-    if (response.statusCode != 200) {
-      debugPrint('Routes API ${response.statusCode}: ${response.body}');
-    }
-    return parse(response.statusCode, response.body);
+  Uri buildUri({
+    required LatLng origin,
+    required LatLng destination,
+    required TravelMode mode,
+    bool withGeometry = true,
+  }) {
+    String point(LatLng p) =>
+        '${p.longitude.toStringAsFixed(6)},${p.latitude.toStringAsFixed(6)}';
+    return Uri.parse(
+      '$baseUrl/${mode.profile}/route/v1/driving/'
+      '${point(origin)};${point(destination)}',
+    ).replace(
+      queryParameters: withGeometry
+          ? {
+              'overview': 'full',
+              'geometries': 'geojson',
+              'alternatives': 'true',
+            }
+          : {'overview': 'false'},
+    );
   }
 
-  static Map<String, Object> _waypoint(double lat, double lng) => {
-    'location': {
-      'latLng': {'latitude': lat, 'longitude': lng},
-    },
-  };
+  Future<RouteResult> computeRoutes({
+    required LatLng origin,
+    required LatLng destination,
+    required TravelMode mode,
+    bool withGeometry = true,
+  }) async {
+    try {
+      final response = await _client
+          .get(
+            buildUri(
+              origin: origin,
+              destination: destination,
+              mode: mode,
+              withGeometry: withGeometry,
+            ),
+            headers: {'User-Agent': MapConfig.userAgent},
+          )
+          .timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) {
+        debugPrint('OSRM ${response.statusCode}: ${response.body}');
+      }
+      return parse(response.statusCode, response.body);
+    } catch (e) {
+      debugPrint('OSRM lỗi kết nối: $e');
+      return const RouteResult(
+        error: 'Không kết nối được dịch vụ chỉ đường. Vui lòng thử lại.',
+      );
+    }
+  }
 
   static RouteResult parse(int statusCode, String body) {
     Object? data;
     try {
       data = jsonDecode(body);
     } catch (_) {}
-    if (statusCode == 200) {
-      final routes = data is Map ? data['routes'] : null;
-      final first = routes is List && routes.isNotEmpty ? routes.first : null;
-      final line = first is Map ? first['polyline'] : null;
-      final polyline = line is Map ? line['encodedPolyline'] : null;
-      if (polyline is String && polyline.isNotEmpty) {
-        return RouteResult(encodedPolyline: polyline);
+    final code = data is Map ? data['code'] : null;
+    if (statusCode == 200 && code == 'Ok') {
+      final routes = <RouteOption>[];
+      for (final route in (data as Map)['routes'] as List? ?? const []) {
+        if (route is! Map) continue;
+        final coordinates = route['geometry'] is Map
+            ? route['geometry']['coordinates']
+            : null;
+        routes.add(
+          RouteOption(
+            points: [
+              if (coordinates is List)
+                for (final c in coordinates)
+                  if (c is List && c.length >= 2)
+                    LatLng((c[1] as num).toDouble(), (c[0] as num).toDouble()),
+            ],
+            distanceMeters: (route['distance'] as num? ?? 0).toDouble(),
+            durationSeconds: (route['duration'] as num? ?? 0).toDouble(),
+          ),
+        );
       }
+      if (routes.isNotEmpty) return RouteResult(routes: routes);
+    }
+    if (code == 'NoRoute' || (statusCode == 200 && code == 'Ok')) {
       return const RouteResult(
         error: 'Không tìm thấy đường đi cho phương tiện này.',
       );
     }
-    final error = data is Map ? data['error'] : null;
-    return RouteResult(
-      error: messageFor(statusCode, error is Map ? error : const {}),
-    );
-  }
-
-  static String messageFor(int statusCode, Map error) {
-    final reason = _reason(error);
-    final message = '${error['message'] ?? ''}';
-    switch (reason) {
-      case 'API_KEY_ANDROID_APP_BLOCKED':
-        return 'Khoá Maps chưa cho phép ứng dụng này (package hoặc SHA-1 không khớp) (403).';
-      case 'API_KEY_SERVICE_BLOCKED':
-        return 'Khoá Maps chưa được phép gọi Routes API, cần thêm Routes API vào giới hạn API của khoá (403).';
-      case 'SERVICE_DISABLED':
-        return 'Routes API chưa được bật trong dự án Google Cloud (403).';
-      case 'BILLING_DISABLED':
-        return 'Dự án Google Cloud chưa bật thanh toán nên không dùng được Routes API (403).';
-      case 'API_KEY_INVALID':
-        return 'Khoá Maps không hợp lệ (400).';
-    }
-    if (message.contains('API key not valid')) {
-      return 'Khoá Maps không hợp lệ ($statusCode).';
-    }
-    if (statusCode == 403) {
-      return 'Khoá Maps không có quyền dùng Routes API (403). Kiểm tra Routes API đã bật và nằm trong giới hạn API của khoá.';
+    if (code == 'NoSegment') {
+      return const RouteResult(
+        error: 'Điểm đi hoặc điểm đến nằm quá xa đường giao thông.',
+      );
     }
     if (statusCode == 429) {
-      return 'Đã vượt hạn mức Routes API, vui lòng thử lại sau (429).';
+      return const RouteResult(
+        error: 'Dịch vụ chỉ đường đang quá tải, vui lòng thử lại sau.',
+      );
     }
-    return 'Không tải được đường đi ($statusCode). Kiểm tra cấu hình Routes API.';
+    return RouteResult(
+      error: 'Không tải được đường đi ($statusCode). Vui lòng thử lại.',
+    );
   }
+}
 
-  static String? _reason(Map error) {
-    final details = error['details'];
-    if (details is! List) return null;
-    for (final detail in details) {
-      if (detail is Map && detail['reason'] is String) {
-        return detail['reason'] as String;
-      }
-    }
-    return null;
-  }
+String formatDuration(double seconds) {
+  final minutes = (seconds / 60).round();
+  if (minutes < 1) return '1 phút';
+  if (minutes < 60) return '$minutes phút';
+  final hours = minutes ~/ 60;
+  final rest = minutes % 60;
+  return rest == 0 ? '$hours giờ' : '$hours giờ $rest phút';
+}
+
+String formatDistance(double meters) {
+  if (meters < 1000) return '${meters.round()} m';
+  final km = meters / 1000;
+  final text = km >= 100 ? km.round().toString() : km.toStringAsFixed(1);
+  return '${text.replaceAll('.', ',')} km';
 }

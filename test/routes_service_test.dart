@@ -4,85 +4,115 @@ import 'package:do_an/services/routes_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
 
-String _error(String reason) => jsonEncode({
-  'error': {
-    'code': 403,
-    'status': 'PERMISSION_DENIED',
-    'details': [
-      {'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': reason},
-    ],
-  },
+const _origin = LatLng(10.8061, 106.6262);
+const _destination = LatLng(10.7725, 106.698);
+
+String _ok() => jsonEncode({
+  'code': 'Ok',
+  'routes': [
+    {
+      'distance': 9739,
+      'duration': 1080,
+      'geometry': {
+        'coordinates': [
+          [106.6262, 10.8061],
+          [106.698, 10.7725],
+        ],
+      },
+    },
+    {'distance': 10285.5, 'duration': 1320.4},
+  ],
 });
 
 void main() {
-  test('gửi khoá, package và SHA-1 Android không dấu hai chấm', () async {
+  test('URL OSRM theo từng phương tiện, toạ độ dạng kinh độ,vĩ độ', () {
+    final service = RoutesService(baseUrl: 'https://osrm.test');
+    final car = service.buildUri(
+      origin: _origin,
+      destination: _destination,
+      mode: TravelMode.motorcycle,
+    );
+    expect(
+      car.path,
+      '/routed-car/route/v1/driving/106.626200,10.806100;106.698000,10.772500',
+    );
+    expect(car.queryParameters, {
+      'overview': 'full',
+      'geometries': 'geojson',
+      'alternatives': 'true',
+    });
+    final foot = service.buildUri(
+      origin: _origin,
+      destination: _destination,
+      mode: TravelMode.walking,
+      withGeometry: false,
+    );
+    expect(foot.path, startsWith('/routed-foot/'));
+    expect(foot.queryParameters, {'overview': 'false'});
+  });
+
+  test('đọc tuyến chính, tuyến thay thế và gửi User-Agent', () async {
     late http.Request sent;
     final service = RoutesService(
-      apiKey: 'test-key',
-      androidPackage: 'com.example.viet_di',
-      androidCert: 'aa:bb:cc',
+      baseUrl: 'https://osrm.test',
       client: MockClient((request) async {
         sent = request;
-        return http.Response(
-          jsonEncode({
-            'routes': [
-              {
-                'polyline': {'encodedPolyline': '_p~iF~ps|U'},
-              },
-            ],
-          }),
-          200,
-        );
+        return http.Response(_ok(), 200);
       }),
     );
 
-    final result = await service.computeRoute(
-      originLat: 10.8,
-      originLng: 106.6,
-      destinationLat: 10.7,
-      destinationLng: 106.7,
-      travelMode: 'WALK',
+    final result = await service.computeRoutes(
+      origin: _origin,
+      destination: _destination,
+      mode: TravelMode.driving,
     );
 
-    expect(result.encodedPolyline, '_p~iF~ps|U');
+    expect(sent.headers['User-Agent'], contains('VietDi'));
     expect(result.error, isNull);
-    expect(sent.url, RoutesService.endpoint);
-    expect(sent.headers['X-Goog-Api-Key'], 'test-key');
-    expect(sent.headers['X-Android-Package'], 'com.example.viet_di');
-    expect(sent.headers['X-Android-Cert'], 'AABBCC');
-    final body = jsonDecode(sent.body) as Map;
-    expect(body['travelMode'], 'WALK');
-    expect(body.containsKey('routingPreference'), isFalse);
+    expect(result.routes, hasLength(2));
+    final first = result.routes.first;
+    expect(first.points.first, _origin);
+    expect(first.points.last, _destination);
+    expect(first.distanceMeters, 9739);
+    expect(first.durationSeconds, 1080);
+    expect(result.routes.last.points, isEmpty);
   });
 
-  test('báo lỗi rõ theo reason của Google', () {
+  test('thông báo lỗi tiếng Việt theo mã OSRM và HTTP', () {
     expect(
-      RoutesService.parse(403, _error('API_KEY_ANDROID_APP_BLOCKED')).error,
-      contains('SHA-1'),
-    );
-    expect(
-      RoutesService.parse(403, _error('API_KEY_SERVICE_BLOCKED')).error,
-      contains('giới hạn API'),
-    );
-    expect(
-      RoutesService.parse(403, _error('SERVICE_DISABLED')).error,
-      contains('chưa được bật'),
-    );
-    expect(
-      RoutesService.parse(403, _error('BILLING_DISABLED')).error,
-      contains('thanh toán'),
-    );
-  });
-
-  test('403 không có chi tiết và các mã khác', () {
-    const bare =
-        '{"error":{"code":403,"message":"The caller does not have permission","status":"PERMISSION_DENIED"}}';
-    expect(RoutesService.parse(403, bare).error, contains('không có quyền'));
-    expect(RoutesService.parse(500, 'oops').error, contains('(500)'));
-    expect(
-      RoutesService.parse(200, '{}').error,
+      RoutesService.parse(200, '{"code":"NoRoute","routes":[]}').error,
       'Không tìm thấy đường đi cho phương tiện này.',
     );
+    expect(
+      RoutesService.parse(400, '{"code":"NoSegment"}').error,
+      contains('quá xa đường'),
+    );
+    expect(RoutesService.parse(429, '').error, contains('quá tải'));
+    expect(RoutesService.parse(502, '<html>').error, contains('(502)'));
+  });
+
+  test('mất mạng trả về thông báo, không ném lỗi', () async {
+    final service = RoutesService(
+      client: MockClient((_) async => throw http.ClientException('offline')),
+    );
+    final result = await service.computeRoutes(
+      origin: _origin,
+      destination: _destination,
+      mode: TravelMode.walking,
+    );
+    expect(result.routes, isEmpty);
+    expect(result.error, contains('Không kết nối'));
+  });
+
+  test('định dạng thời gian và quãng đường', () {
+    expect(formatDuration(20), '1 phút');
+    expect(formatDuration(1080), '18 phút');
+    expect(formatDuration(3600), '1 giờ');
+    expect(formatDuration(3900), '1 giờ 5 phút');
+    expect(formatDistance(850.4), '850 m');
+    expect(formatDistance(9739), '9,7 km');
+    expect(formatDistance(152300), '152 km');
   });
 }

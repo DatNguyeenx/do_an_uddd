@@ -37,9 +37,8 @@ dependencies:
   provider: ^6.1.5+1
   share_plus: ^13.3.1
   firebase_core: ^4.15.0
-  google_maps_flutter: ^2.18.2
-  flutter_polyline_points: ^3.1.0
   http: ^1.6.0
+  maplibre_gl: ^0.28.1
   firebase_auth: ^6.7.1
   cloud_firestore: ^6.10.2
   image_picker: ^1.2.4
