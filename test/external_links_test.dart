@@ -25,37 +25,47 @@ Place _place({
 
 void main() {
   group('ExternalLinks', () {
-    test('có toạ độ thì tìm quanh toạ độ', () {
+    test('tìm khách sạn theo tên địa danh và tỉnh/thành', () {
       final uri = ExternalLinks.hotelsNear(_place(lat: 20.25, lng: 105.9));
       expect(uri.scheme, 'https');
       expect(uri.host, 'www.google.com');
       expect(uri.path, '/maps/search/');
       expect(uri.queryParameters['api'], '1');
-      expect(uri.queryParameters['query'], 'khách sạn gần 20.25,105.9');
+      expect(
+        uri.queryParameters['query'],
+        'khách sạn gần Quần thể danh thắng Tràng An, Ninh Bình',
+      );
     });
 
-    test('không có toạ độ thì dùng tên địa danh và tỉnh/thành', () {
+    test('tìm nhà hàng theo tên địa danh', () {
       final uri = ExternalLinks.restaurantsNear(_place());
       expect(
         uri.queryParameters['query'],
-        'quán ăn gần Quần thể danh thắng Tràng An, Ninh Bình',
+        'nhà hàng gần Quần thể danh thắng Tràng An, Ninh Bình',
+      );
+    });
+
+    test('Booking tìm theo tỉnh/thành, thiếu tỉnh thì dùng tên', () {
+      expect(
+        ExternalLinks.bookingSearch(_place()).toString(),
+        'https://www.booking.com/searchresults.html?ss=Ninh+B%C3%ACnh',
+      );
+      expect(
+        ExternalLinks.bookingSearch(_place(name: 'Côn Đảo', location: ''))
+            .queryParameters['ss'],
+        'Côn Đảo',
       );
     });
 
     test('mã hoá đúng chữ có dấu và ký tự đặc biệt', () {
       final place = _place(name: 'Phố cổ & Chợ đêm #1', location: 'Hà Nội');
-      final uri = ExternalLinks.bookingSearch(place);
-      expect(
-        uri.toString(),
-        startsWith('https://www.booking.com/searchresults.html?ss='),
-      );
+      final uri = ExternalLinks.hotelsNear(place);
       expect(uri.query, isNot(contains('&C')));
       expect(uri.query, isNot(contains('#')));
       expect(uri.query, contains('Ph%E1%BB%91'));
-      expect(uri.queryParameters['ss'], 'Phố cổ & Chợ đêm #1, Hà Nội');
       expect(
-        Uri.parse(uri.toString()).queryParameters['ss'],
-        'Phố cổ & Chợ đêm #1, Hà Nội',
+        Uri.parse(uri.toString()).queryParameters['query'],
+        'khách sạn gần Phố cổ & Chợ đêm #1, Hà Nội',
       );
     });
 
@@ -123,12 +133,18 @@ void main() {
       await tester.pump();
 
       expect(opened, hasLength(3));
-      expect(opened[0].queryParameters['query'], startsWith('khách sạn gần '));
-      expect(opened[1].queryParameters['query'], startsWith('quán ăn gần '));
+      expect(
+        opened[0].queryParameters['query'],
+        'khách sạn gần Quần thể danh thắng Tràng An, Ninh Bình',
+      );
+      expect(
+        opened[1].queryParameters['query'],
+        'nhà hàng gần Quần thể danh thắng Tràng An, Ninh Bình',
+      );
       expect(opened[2].host, 'www.booking.com');
       expect(
         opened[2].queryParameters['ss'],
-        'Quần thể danh thắng Tràng An, Ninh Bình',
+        'Ninh Bình',
       );
       expect(find.byType(SnackBar), findsNothing);
     });

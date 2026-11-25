@@ -3,25 +3,28 @@ import '../models/place.dart';
 /// Link tìm dịch vụ quanh địa danh trên Google Maps và Booking.com.
 /// Không cần khoá API; dùng lại được khi có dữ liệu dịch vụ riêng.
 abstract final class ExternalLinks {
-  static Uri googleMapsSearch(String keyword, Place place) {
-    final near = place.hasCoordinates
-        ? '${place.lat},${place.lng}'
-        : placeQuery(place);
-    return Uri.https('www.google.com', '/maps/search/', {
-      'api': '1',
-      'query': '$keyword gần $near',
-    });
-  }
+  /// Tìm theo tên địa danh: app Google Maps bỏ qua toạ độ trong link tìm
+  /// kiếm và tìm quanh vị trí hiện tại của máy.
+  static Uri googleMapsSearch(String keyword, Place place) =>
+      Uri.https('www.google.com', '/maps/search/', {
+        'api': '1',
+        'query': '$keyword gần ${placeQuery(place)}',
+      });
 
   static Uri hotelsNear(Place place) => googleMapsSearch('khách sạn', place);
 
-  static Uri restaurantsNear(Place place) => googleMapsSearch('quán ăn', place);
+  /// "nhà hàng" cho kết quả ổn định hơn "quán ăn" với địa danh là vùng nước.
+  static Uri restaurantsNear(Place place) =>
+      googleMapsSearch('nhà hàng', place);
 
-  static Uri bookingSearch(Place place) => Uri.https(
-    'www.booking.com',
-    '/searchresults.html',
-    {'ss': placeQuery(place)},
-  );
+  /// Booking chỉ nhận ra tên tỉnh/thành; tên địa danh dài bị đổi thành
+  /// "quanh vị trí hiện tại".
+  static Uri bookingSearch(Place place) {
+    final location = place.location.trim();
+    return Uri.https('www.booking.com', '/searchresults.html', {
+      'ss': location.isEmpty ? place.name.trim() : location,
+    });
+  }
 
   /// "Tên địa danh, Tỉnh/thành", bỏ tỉnh nếu tên đã chứa nó.
   static String placeQuery(Place place) {
