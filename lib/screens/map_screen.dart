@@ -317,8 +317,7 @@ class _MapScreenState extends State<MapScreen> {
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(
-                  'Chưa cấu hình khoá Goong. Chạy ứng dụng với '
-                  '--dart-define-from-file=goong_keys.json.',
+                  'Chưa cấu hình khoá Goong (lib/config/map_config.dart).',
                   textAlign: TextAlign.center,
                 ),
               ),

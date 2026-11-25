@@ -10,14 +10,14 @@
 - `lib/services/route_planner.dart`: trạng thái chỉ đường (phương tiện, tuyến đang chọn, đảo điểm, bỏ kết quả cũ).
 - `lib/services/geocoding_service.dart`: gợi ý địa điểm Goong (`Place/AutoComplete`, `Place/Detail`) và lấy vị trí GPS (`geolocator`).
 - `lib/screens/route_point_picker.dart`: trang chọn điểm đi/đến (vị trí của bạn, địa danh trong app, gợi ý Goong).
-- `lib/config/map_config.dart`: đọc hai khoá Goong `GOONG_MAP_KEY` (Map Tiles) và `GOONG_API_KEY` (REST API) từ `--dart-define`.
+- `lib/config/map_config.dart`: hai khoá Goong `GOONG_MAP_KEY` (Map Tiles) và `GOONG_API_KEY` (REST API), có giá trị mặc định, ghi đè được bằng `--dart-define`.
 - `android/app/google-services.json`: cấu hình Android Firebase của thành viên.
 
 ## Chạy
 
 ```sh
 flutter pub get
-flutter run -d <android-device-id> --dart-define-from-file=goong_keys.json
+flutter run -d <android-device-id>
 ```
 
 Trên Windows, cần bật Developer Mode nếu Flutter báo thiếu symlink support.
@@ -36,7 +36,7 @@ Các ô địa chỉ chỉ đọc; chưa có tìm kiếm địa chỉ hoặc l�
 
 ### Khoá Goong
 
-Khoá không đưa vào git. Tạo `goong_keys.json` ở thư mục gốc (đã gitignore) theo mẫu `goong_keys.example.json`, lấy khoá tại [account.goong.io](https://account.goong.io), rồi chạy hoặc build với `--dart-define-from-file=goong_keys.json`.
+Hai khoá nằm sẵn trong `lib/config/map_config.dart` (repo riêng tư của nhóm), nên chỉ cần `flutter run`. Muốn dùng khoá khác thì truyền `--dart-define=GOONG_MAP_KEY=...` và `--dart-define=GOONG_API_KEY=...`. Khoá lấy tại [account.goong.io](https://account.goong.io).
 
 Lịch sử: Google Routes API trả 403 do khoá chỉ cho Maps SDK; sau đó dùng OpenFreeMap + OSRM nhưng thời gian bỏ qua kẹt xe, ngắn khoảng một nửa so với Google Maps. Đã thay toàn bộ bằng Goong.
 
