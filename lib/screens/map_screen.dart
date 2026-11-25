@@ -351,11 +351,7 @@ class _MapScreenState extends State<MapScreen> {
               compassEnabled: true,
               compassViewPosition: CompassViewPosition.topRight,
               compassViewMargins: Point(16 * ratio, (top + 200) * ratio),
-              attributionButtonPosition: AttributionButtonPosition.bottomLeft,
-              attributionButtonMargins: Point(
-                12 * ratio,
-                (height * 0.24 + 20) * ratio,
-              ),
+              attributionEnabled: false,
               tiltGesturesEnabled: true,
             ),
           Positioned(
@@ -376,6 +372,11 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ),
             ),
+          ),
+          Positioned(
+            left: 12,
+            bottom: height * 0.24 + 20,
+            child: const MapAttribution(),
           ),
           Positioned(
             right: 16,
@@ -404,6 +405,45 @@ class _MapScreenState extends State<MapScreen> {
 }
 
 const _routeBlueColor = Color(0xFF1A73E8);
+
+class MapAttribution extends StatelessWidget {
+  const MapAttribution({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white.withValues(alpha: 0.85),
+      borderRadius: BorderRadius.circular(6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(6),
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Nguồn bản đồ'),
+            content: const Text(
+              'Dữ liệu bản đồ © những người đóng góp OpenStreetMap (ODbL).\n'
+              'Bản đồ nền: OpenFreeMap, OpenMapTiles.\n'
+              'Chỉ đường: OSRM, máy chủ FOSSGIS.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Đóng'),
+              ),
+            ],
+          ),
+        ),
+        child: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+          child: Text(
+            '© OpenStreetMap',
+            style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class RouteEndpointsCard extends StatelessWidget {
   const RouteEndpointsCard({super.key, required this.planner});
@@ -513,13 +553,14 @@ class TravelModeBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final mode in TravelMode.values)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
+    return Row(
+      children: [
+        for (final mode in TravelMode.values)
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(
+                right: mode == TravelMode.values.last ? 0 : 8,
+              ),
               child: _ModeChip(
                 icon: _modeIcons[mode]!,
                 label: planner.durations[mode] == null
@@ -530,8 +571,8 @@ class TravelModeBar extends StatelessWidget {
                 onTap: () => planner.setMode(mode),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
@@ -565,15 +606,24 @@ class _ModeChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(icon, size: 20, color: color),
                 const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: TextStyle(color: color, fontWeight: FontWeight.w600),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: color,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
