@@ -297,6 +297,11 @@ class _MapScreenState extends State<MapScreen> {
     final canvas = Canvas(recorder);
     outline.paint(canvas, Offset.zero);
     fill.paint(canvas, Offset.zero);
+    canvas.drawCircle(
+      Offset(fill.width / 2, size * 0.375),
+      size * 0.11,
+      Paint()..color = const Color(0xFFA50E0E),
+    );
     final image = await recorder.endRecording().toImage(
       outline.width.ceil(),
       outline.height.ceil(),
@@ -322,6 +327,7 @@ class _MapScreenState extends State<MapScreen> {
     }
     final top = MediaQuery.paddingOf(context).top;
     final height = MediaQuery.sizeOf(context).height;
+    final ratio = MediaQuery.devicePixelRatioOf(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF2EFE9),
       body: Stack(
@@ -344,9 +350,12 @@ class _MapScreenState extends State<MapScreen> {
               onStyleLoadedCallback: _onStyleLoaded,
               compassEnabled: true,
               compassViewPosition: CompassViewPosition.topRight,
-              compassViewMargins: Point(16, top + 200),
+              compassViewMargins: Point(16 * ratio, (top + 200) * ratio),
               attributionButtonPosition: AttributionButtonPosition.bottomLeft,
-              attributionButtonMargins: Point(12, height * 0.15 + 8),
+              attributionButtonMargins: Point(
+                12 * ratio,
+                (height * 0.24 + 20) * ratio,
+              ),
               tiltGesturesEnabled: true,
             ),
           Positioned(
