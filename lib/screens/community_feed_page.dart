@@ -39,68 +39,12 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
     );
   }
 
-  Future<void> _openComments(String postId) async {
-    final controller = TextEditingController();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          4,
-          16,
-          MediaQuery.viewInsetsOf(sheetContext).bottom + 16,
-        ),
-        child: SizedBox(
-          height: MediaQuery.sizeOf(sheetContext).height * .62,
-          child: Column(
-            children: [
-              const Text('Bình luận', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-              const Divider(),
-              Expanded(
-                child: Consumer<CommentProvider>(
-                  builder: (context, comments, _) {
-                    final entries = comments.getCommentsByPostId(postId);
-                    if (entries.isEmpty) return const Center(child: Text('Chưa có bình luận nào.'));
-                    return ListView.builder(
-                      itemCount: entries.length,
-                      itemBuilder: (context, index) => _commentTile(context, comments, entries[index]),
-                    );
-                  },
-                ),
-              ),
-              Row(children: [
-                Expanded(
-                  child: TextField(
-                    controller: controller,
-                    minLines: 1,
-                    maxLines: 4,
-                    maxLength: 2000,
-                    decoration: const InputDecoration(
-                      hintText: 'Viết bình luận…',
-                      border: OutlineInputBorder(),
-                      counterText: '',
-                    ),
-                  ),
-                ),
-                IconButton.filled(
-                  onPressed: () {
-                    final content = controller.text.trim();
-                    if (content.isEmpty) return;
-                    if (!SessionService.requireLogin(context, action: 'bình luận')) return;
-                    context.read<CommentProvider>().addComment(postId: postId, content: content);
-                    controller.clear();
-                  },
-                  icon: const Icon(Icons.send),
-                ),
-              ]),
-            ],
-          ),
-        ),
-      ),
-    ).whenComplete(controller.dispose);
-  }
+  Future<void> _openComments(String postId) => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (_) => _CommentsSheet(postId: postId, tileBuilder: _commentTile),
+      );
 
   Widget _commentTile(BuildContext context, CommentProvider provider, Comment comment) => ListTile(
         leading: const CircleAvatar(
@@ -288,6 +232,82 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
               ),
             ]);
           },
+        ),
+      );
+}
+
+class _CommentsSheet extends StatefulWidget {
+  const _CommentsSheet({required this.postId, required this.tileBuilder});
+
+  final String postId;
+  final Widget Function(BuildContext, CommentProvider, Comment) tileBuilder;
+
+  @override
+  State<_CommentsSheet> createState() => _CommentsSheetState();
+}
+
+class _CommentsSheetState extends State<_CommentsSheet> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          4,
+          16,
+          MediaQuery.viewInsetsOf(context).bottom + 16,
+        ),
+        child: SizedBox(
+          height: MediaQuery.sizeOf(context).height * .62,
+          child: Column(
+            children: [
+              const Text('Bình luận', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const Divider(),
+              Expanded(
+                child: Consumer<CommentProvider>(
+                  builder: (context, comments, _) {
+                    final entries = comments.getCommentsByPostId(widget.postId);
+                    if (entries.isEmpty) return const Center(child: Text('Chưa có bình luận nào.'));
+                    return ListView.builder(
+                      itemCount: entries.length,
+                      itemBuilder: (context, index) => widget.tileBuilder(context, comments, entries[index]),
+                    );
+                  },
+                ),
+              ),
+              Row(children: [
+                Expanded(
+                  child: TextField(
+                    controller: _controller,
+                    minLines: 1,
+                    maxLines: 4,
+                    maxLength: 2000,
+                    decoration: const InputDecoration(
+                      hintText: 'Viết bình luận…',
+                      border: OutlineInputBorder(),
+                      counterText: '',
+                    ),
+                  ),
+                ),
+                IconButton.filled(
+                  onPressed: () {
+                    final content = _controller.text.trim();
+                    if (content.isEmpty) return;
+                    if (!SessionService.requireLogin(context, action: 'bình luận')) return;
+                    context.read<CommentProvider>().addComment(postId: widget.postId, content: content);
+                    _controller.clear();
+                  },
+                  icon: const Icon(Icons.send),
+                ),
+              ]),
+            ],
+          ),
         ),
       );
 }
