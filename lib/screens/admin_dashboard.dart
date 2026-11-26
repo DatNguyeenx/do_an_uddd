@@ -6,6 +6,7 @@ import '../provider/account_provider.dart';
 import '../provider/admin_provider.dart';
 import '../services/session_service.dart';
 import '../widgets/image_picker_field.dart';
+import 'admin/widgets/migration_card.dart';
 
 const _teal = Color(0xFF0F766E);
 const _ink = Color(0xFF0F172A);
@@ -375,6 +376,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
             _seedCard(data, phone),
             const SizedBox(height: 22),
           ],
+          const MigrationCard(margin: EdgeInsets.only(bottom: 22)),
           // Chiều cao thẻ theo nội dung để không tràn khi điện thoại phóng to cỡ chữ.
           Wrap(
             spacing: phone ? 10 : 14,
