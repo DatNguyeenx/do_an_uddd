@@ -406,10 +406,12 @@ class PlaceProvider extends ChangeNotifier {
     required int stars,
     required String content,
     String? authorId,
+    List<String> photos = const [],
   }) {
     if (stars < 1 || stars > 5) {
       throw ArgumentError.value(stars, 'stars', 'phải từ 1 đến 5');
     }
+    _checkPhotos(photos);
     if (authorId != null &&
         reviewBy(placeId: placeId, authorId: authorId) != null) {
       throw StateError('Mỗi người chỉ được đánh giá một địa danh một lần');
@@ -422,6 +424,7 @@ class PlaceProvider extends ChangeNotifier {
       stars: stars,
       content: content.trim(),
       createdAt: DateTime.now(),
+      photos: List.unmodifiable(photos),
     );
     _reviews.add(review);
     _write((s) => s.set(reviewsPath, review.id, review.toMap()));
@@ -429,21 +432,47 @@ class PlaceProvider extends ChangeNotifier {
     return review;
   }
 
-  /// Sửa số sao và nội dung của một đánh giá (giữ nguyên ngày gửi).
-  void updateReview(String id, {required int stars, required String content}) {
+  /// Sửa số sao, nội dung và ảnh của một đánh giá (giữ nguyên ngày gửi).
+  /// [photos] là `null` thì giữ ảnh cũ.
+  void updateReview(
+    String id, {
+    required int stars,
+    required String content,
+    List<String>? photos,
+  }) {
     if (stars < 1 || stars > 5) {
       throw ArgumentError.value(stars, 'stars', 'phải từ 1 đến 5');
     }
+    if (photos != null) _checkPhotos(photos);
     final index = _reviews.indexWhere((r) => r.id == id);
     if (index == -1) return;
-    _reviews[index] =
-        _reviews[index].copyWith(stars: stars, content: content.trim());
+    _reviews[index] = _reviews[index].copyWith(
+      stars: stars,
+      content: content.trim(),
+      photos: photos == null ? null : List.unmodifiable(photos),
+    );
     _write((s) => s.update(reviewsPath, id, {
           'stars': stars,
           'content': content.trim(),
+          'photos': ?photos,
         }));
     notifyListeners();
   }
+
+  static void _checkPhotos(List<String> photos) {
+    if (photos.length > Review.maxPhotos) {
+      throw ArgumentError.value(
+        photos.length,
+        'photos',
+        'tối đa ${Review.maxPhotos} ảnh',
+      );
+    }
+  }
+
+  /// Ảnh từ các đánh giá đang hiển thị của địa danh, đánh giá mới nhất trước.
+  List<String> visitorPhotosOf(String placeId) => [
+        for (final review in reviewsFor(placeId)) ...review.photos,
+      ];
 
   void setReviewHidden(String id, bool hidden) {
     final index = _reviews.indexWhere((r) => r.id == id);

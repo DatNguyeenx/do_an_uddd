@@ -14,6 +14,7 @@ import '../utils/text_utils.dart';
 import '../widgets/app_network_image.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/rating_stars.dart';
+import '../widgets/review_photos.dart';
 import 'checkin_page.dart';
 import '../services/link_launcher.dart';
 import '../services/session_service.dart';
@@ -795,6 +796,7 @@ class PlaceDetailPage extends StatelessWidget {
     final isFavorite = places.isFavorite(place.id);
     final hasCheckedIn = context.watch<CheckInProvider>().hasVisited(place.id);
     final reviews = places.reviewsFor(place.id);
+    final visitorPhotos = places.visitorPhotosOf(place.id);
     final rating = places.ratingOf(place);
     final reviewCount = places.reviewCountOf(place);
     final me = context.watch<UserLocationProvider>().point;
@@ -935,6 +937,10 @@ class PlaceDetailPage extends StatelessWidget {
                 const SizedBox(height: 28),
                 _NearbyServicesSection(place: place),
                 const SizedBox(height: 28),
+                if (visitorPhotos.isNotEmpty) ...[
+                  _VisitorPhotosSection(photos: visitorPhotos),
+                  const SizedBox(height: 28),
+                ],
                 Row(
                   children: [
                     const Expanded(child: _SectionTitle('Đánh giá')),
@@ -1049,6 +1055,79 @@ class _NearbyServicesSection extends StatelessWidget {
       );
 }
 
+class _VisitorPhotosSection extends StatelessWidget {
+  const _VisitorPhotosSection({required this.photos});
+
+  static const preview = 6;
+
+  final List<String> photos;
+
+  void _openAll(BuildContext context) => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => VisitorPhotosPage(
+            title: 'Ảnh từ du khách',
+            photos: photos,
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = photos.take(preview).toList();
+    final more = photos.length - shown.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(child: _SectionTitle('Ảnh từ du khách')),
+            Flexible(
+              child: TextButton(
+                onPressed: () => _openAll(context),
+                child: Text('Xem tất cả (${photos.length})'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        LayoutBuilder(
+          builder: (_, constraints) => Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var i = 0; i < shown.length; i++)
+                PhotoThumbnail(
+                  url: shown[i],
+                  size: (constraints.maxWidth - 16) / 3,
+                  semanticLabel: 'Ảnh du khách ${i + 1}/${photos.length}',
+                  onTap: i == shown.length - 1 && more > 0
+                      ? () => _openAll(context)
+                      : () => openPhotoViewer(context, photos, i),
+                  overlay: i == shown.length - 1 && more > 0
+                      ? ColoredBox(
+                          color: const Color(0x88000000),
+                          child: Center(
+                            child: Text(
+                              '+$more',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        )
+                      : null,
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.text);
 
@@ -1129,6 +1208,10 @@ class _ReviewTile extends StatelessWidget {
               padding: const EdgeInsets.only(right: 8),
               child: Text(review.content, style: const TextStyle(height: 1.4)),
             ),
+            if (review.photos.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              ReviewPhotoStrip(review.photos, size: 64),
+            ],
           ],
         ),
       ),
@@ -1200,7 +1283,9 @@ class _ReviewFormState extends State<_ReviewForm> {
   final _formKey = GlobalKey<FormState>();
   late final _content = TextEditingController(text: widget.existing?.content);
   late int _stars = widget.existing?.stars ?? 0;
+  late List<String> _photos = widget.existing?.photos ?? const [];
   bool _starsError = false;
+  bool _uploading = false;
 
   @override
   void dispose() {
@@ -1211,11 +1296,16 @@ class _ReviewFormState extends State<_ReviewForm> {
   void _submit() {
     final formOk = _formKey.currentState!.validate();
     setState(() => _starsError = _stars == 0);
-    if (!formOk || _stars == 0) return;
+    if (!formOk || _stars == 0 || _uploading) return;
     final places = context.read<PlaceProvider>();
     final existing = widget.existing;
     if (existing != null) {
-      places.updateReview(existing.id, stars: _stars, content: _content.text);
+      places.updateReview(
+        existing.id,
+        stars: _stars,
+        content: _content.text,
+        photos: _photos,
+      );
     } else {
       final profile = context.read<ProfileProvider>();
       places.addReview(
@@ -1224,13 +1314,14 @@ class _ReviewFormState extends State<_ReviewForm> {
         authorId: profile.userId!,
         stars: _stars,
         content: _content.text,
+        photos: _photos,
       );
     }
     Navigator.pop(context, true);
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           20,
           0,
@@ -1295,13 +1386,23 @@ class _ReviewFormState extends State<_ReviewForm> {
                     ? 'Nhận xét cần ít nhất $minLength ký tự'
                     : null,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
+              ReviewPhotoPicker(
+                initial: _photos,
+                onChanged: (photos) => _photos = photos,
+                onUploadingChanged: (v) => setState(() => _uploading = v),
+              ),
+              const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: _submit,
+                  onPressed: _uploading ? null : _submit,
                   child: Text(
-                    widget.existing == null ? 'Gửi đánh giá' : 'Lưu thay đổi',
+                    _uploading
+                        ? 'Đang tải ảnh lên...'
+                        : widget.existing == null
+                            ? 'Gửi đánh giá'
+                            : 'Lưu thay đổi',
                   ),
                 ),
               ),

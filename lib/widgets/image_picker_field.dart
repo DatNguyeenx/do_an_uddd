@@ -5,6 +5,30 @@ import '../constants/app_colors.dart';
 import '../services/image_upload_service.dart';
 import 'app_network_image.dart';
 
+/// Hỏi lấy ảnh từ thư viện hay chụp mới.
+Future<ImageSource?> showImageSourceSheet(BuildContext context) =>
+    showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Chọn từ thư viện'),
+              onTap: () => Navigator.pop(sheet, ImageSource.gallery),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Chụp ảnh'),
+              onTap: () => Navigator.pop(sheet, ImageSource.camera),
+            ),
+          ],
+        ),
+      ),
+    );
+
 /// Ô ảnh trong form: xem trước, chọn ảnh từ thư viện/máy ảnh rồi tải lên,
 /// xoá ảnh hoặc dán link. Link ảnh nằm trong [controller].
 class ImagePickerField extends StatefulWidget {
@@ -49,27 +73,7 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
   }
 
   Future<void> _choose() async {
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheet) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Chọn từ thư viện'),
-              onTap: () => Navigator.pop(sheet, ImageSource.gallery),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Chụp ảnh'),
-              onTap: () => Navigator.pop(sheet, ImageSource.camera),
-            ),
-          ],
-        ),
-      ),
-    );
+    final source = await showImageSourceSheet(context);
     if (source == null || !mounted) return;
 
     final images = context.read<ImageService>();

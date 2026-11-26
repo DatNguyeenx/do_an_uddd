@@ -240,6 +240,96 @@ void main() {
     });
   });
 
+  group('Ảnh đánh giá', () {
+    test('toMap/fromMap giữ ảnh, dữ liệu cũ không có ảnh vẫn đọc được', () {
+      final review = Review(
+        id: '1_u',
+        placeId: '1',
+        author: 'Lan',
+        authorId: 'u',
+        stars: 4,
+        content: 'Đẹp',
+        createdAt: DateTime(2026, 11, 1),
+        photos: const ['https://a/1.jpg', 'https://a/2.jpg'],
+      );
+      final map = review.toMap();
+      expect(map['photos'], ['https://a/1.jpg', 'https://a/2.jpg']);
+      final back = Review.fromMap({...map, 'id': '1_u'});
+      expect(back.photos, review.photos);
+
+      final legacy = Review.fromMap({
+        'id': 'x',
+        'placeId': '1',
+        'author': 'Cũ',
+        'stars': 5,
+        'content': 'Không có ảnh',
+      });
+      expect(legacy.photos, isEmpty);
+      expect(
+        Review.fromMap({'id': 'y', 'photos': ['https://a/1.jpg', 3, '']}).photos,
+        ['https://a/1.jpg'],
+      );
+    });
+
+    test('thêm, sửa ảnh và gom ảnh từ đánh giá đang hiển thị', () {
+      final provider = PlaceProvider(places: [_place('a')], reviews: []);
+      final lan = provider.addReview(
+        placeId: 'a',
+        author: 'Lan',
+        authorId: 'lan',
+        stars: 5,
+        content: 'Rất đẹp, nên đi',
+        photos: const ['https://a/1.jpg'],
+      );
+      final binh = provider.addReview(
+        placeId: 'a',
+        author: 'Bình',
+        authorId: 'binh',
+        stars: 4,
+        content: 'Đông nhưng vui',
+        photos: const ['https://b/1.jpg', 'https://b/2.jpg'],
+      );
+      expect(provider.visitorPhotosOf('a'), hasLength(3));
+
+      provider.updateReview(lan.id, stars: 4, content: 'Vẫn đẹp lắm');
+      expect(provider.reviewBy(placeId: 'a', authorId: 'lan')!.photos,
+          ['https://a/1.jpg']);
+      provider.updateReview(lan.id,
+          stars: 4, content: 'Vẫn đẹp lắm', photos: const []);
+      expect(provider.reviewBy(placeId: 'a', authorId: 'lan')!.photos, isEmpty);
+
+      provider.setReviewHidden(binh.id, true);
+      expect(provider.visitorPhotosOf('a'), isEmpty);
+      provider.setReviewHidden(binh.id, false);
+      expect(provider.visitorPhotosOf('a'), ['https://b/1.jpg', 'https://b/2.jpg']);
+    });
+
+    test('không cho quá 3 ảnh', () {
+      final provider = PlaceProvider(places: [_place('a')], reviews: []);
+      const four = ['1', '2', '3', '4'];
+      expect(
+        () => provider.addReview(
+          placeId: 'a',
+          author: 'Lan',
+          stars: 5,
+          content: 'Rất đẹp, nên đi',
+          photos: four,
+        ),
+        throwsArgumentError,
+      );
+      final r = provider.addReview(
+        placeId: 'a',
+        author: 'Lan',
+        stars: 5,
+        content: 'Rất đẹp, nên đi',
+      );
+      expect(
+        () => provider.updateReview(r.id, stars: 5, content: 'x', photos: four),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('Tỉnh/thành và loại hình', () {
     test('đổi tên tỉnh cập nhật địa danh liên quan', () {
       final provider = PlaceProvider(places: [_place('a', location: 'Cũ')], reviews: []);
