@@ -26,6 +26,13 @@ abstract class RemoteStore {
     bool merge = false,
   });
 
+  /// Vá nhiều tài liệu đã có: ghi các trường trong `set` (merge) và xoá các
+  /// trường trong `remove`. Tài liệu chưa có thì bị bỏ qua chứ không tạo mới.
+  Future<void> patchMany(
+    String path,
+    Map<String, ({Map<String, dynamic> set, List<String> remove})> patches,
+  );
+
   Future<void> addToArray(String path, String id, String field, Object value);
   Future<void> removeFromArray(
     String path,
@@ -114,6 +121,26 @@ class FirestoreStore implements RemoteStore {
           e.value,
           SetOptions(merge: merge),
         );
+      }
+      await batch.commit();
+    }
+  }
+
+  @override
+  Future<void> patchMany(
+    String path,
+    Map<String, ({Map<String, dynamic> set, List<String> remove})> patches,
+  ) async {
+    final entries = patches.entries.toList();
+    for (var i = 0; i < entries.length; i += 450) {
+      final batch = _db.batch();
+      for (final e in entries.skip(i).take(450)) {
+        // update (không phải set) để lỡ tài liệu bị xoá giữa chừng thì báo
+        // lỗi thay vì tạo ra tài liệu chỉ có vài trường.
+        batch.update(_db.collection(path).doc(e.key), {
+          ...e.value.set,
+          for (final f in e.value.remove) f: FieldValue.delete(),
+        });
       }
       await batch.commit();
     }
