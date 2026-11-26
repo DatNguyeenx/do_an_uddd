@@ -24,6 +24,8 @@ class CheckInEntry {
   Map<String, dynamic> toMap() => {
         'placeId': place.id,
         'placeName': place.name,
+        'provinceId': place.provinceId,
+        'categoryId': place.categoryId,
         'location': place.location,
         'category': place.category,
         'imageUrl': place.imageUrl,
@@ -38,6 +40,8 @@ class CheckInEntry {
         place: Place(
           id: '${m['placeId'] ?? ''}',
           name: '${m['placeName'] ?? ''}',
+          provinceId: m['provinceId'] as String?,
+          categoryId: m['categoryId'] as String?,
           location: '${m['location'] ?? ''}',
           category: '${m['category'] ?? ''}',
           rating: 0,
