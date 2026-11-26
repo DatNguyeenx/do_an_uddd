@@ -10,12 +10,14 @@ import 'provider/firebase_account_provider.dart';
 import 'provider/place_provider.dart';
 import 'provider/post_provider.dart';
 import 'provider/profile_provider.dart';
+import 'provider/user_location_provider.dart';
 import 'screens/admin_dashboard.dart';
 import 'screens/admin_gate.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/map_screen.dart';
 import 'services/app_initializer.dart';
+import 'services/geocoding_service.dart';
 import 'services/image_upload_service.dart';
 import 'services/link_launcher.dart';
 import 'services/remote_store.dart';
@@ -30,7 +32,13 @@ Future<void> main() async {
 /// [store] là Firestore khi Firebase sẵn sàng; `null` thì dùng dữ liệu demo
 /// trong bộ nhớ (web, desktop, test).
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, this.store, this.images, this.links});
+  const MyApp({
+    super.key,
+    this.store,
+    this.images,
+    this.links,
+    this.location,
+  });
 
   final RemoteStore? store;
 
@@ -40,11 +48,18 @@ class MyApp extends StatelessWidget {
   /// Mở link ngoài (Google Maps, Booking); `null` thì dùng url_launcher.
   final LinkLauncher? links;
 
+  /// Lấy vị trí cho "Gần tôi"; `null` thì dùng geolocator.
+  final LocationService? location;
+
   @override
   Widget build(BuildContext context) => MultiProvider(
         providers: [
           Provider<ImageService>(create: (_) => images ?? ImageService()),
           Provider<LinkLauncher>(create: (_) => links ?? LinkLauncher()),
+          ChangeNotifierProvider(
+            create: (_) =>
+                UserLocationProvider(location ?? const LocationService()),
+          ),
           ChangeNotifierProvider<AccountProvider>(
             create: (_) => store == null
                 ? AccountProvider()

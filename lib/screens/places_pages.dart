@@ -8,6 +8,8 @@ import '../models/review.dart';
 import '../provider/checkin_provider.dart';
 import '../provider/place_provider.dart';
 import '../provider/profile_provider.dart';
+import '../provider/user_location_provider.dart';
+import '../utils/distance.dart';
 import '../utils/text_utils.dart';
 import '../widgets/app_network_image.dart';
 import '../widgets/rating_stars.dart';
@@ -27,9 +29,10 @@ void _openPlace(BuildContext context, Place place) => Navigator.push(
 // -----------------------------------------------------------------------------
 
 class PlaceCard extends StatelessWidget {
-  const PlaceCard({super.key, required this.place});
+  const PlaceCard({super.key, required this.place, this.distanceKm});
 
   final Place place;
+  final double? distanceKm;
 
   @override
   Widget build(BuildContext context) {
@@ -92,10 +95,12 @@ class PlaceCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   _LocationRow(place.location),
                   const SizedBox(height: 12),
-                  Row(
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       _Tag(place.category),
-                      const SizedBox(width: 12),
                       Text(
                         '$reviewCount đánh giá',
                         style: const TextStyle(
@@ -103,6 +108,7 @@ class PlaceCard extends StatelessWidget {
                           color: AppColors.textSecondary,
                         ),
                       ),
+                      if (distanceKm != null) _DistanceLabel(distanceKm!),
                     ],
                   ),
                 ],
@@ -113,6 +119,32 @@ class PlaceCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _DistanceLabel extends StatelessWidget {
+  const _DistanceLabel(this.km, {this.prefix = ''});
+
+  final double km;
+  final String prefix;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.near_me, size: 14, color: AppColors.primary),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              '$prefix${formatDistance(km)}',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
+      );
 }
 
 class _FavoriteButton extends StatelessWidget {
@@ -242,6 +274,7 @@ class _ExplorePageState extends State<ExplorePage> {
   String _query = '';
   String? _province;
   String? _category;
+  bool _nearMe = false;
   bool _showSuggestions = false;
 
   @override
@@ -278,14 +311,45 @@ class _ExplorePageState extends State<ExplorePage> {
     setState(() => _province = picked.isEmpty ? null : picked);
   }
 
+  Future<void> _toggleNearMe(bool selected) async {
+    if (!selected) {
+      setState(() => _nearMe = false);
+      return;
+    }
+    final location = context.read<UserLocationProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _nearMe = true);
+    final result = await location.locate();
+    if (!mounted || result.point != null) return;
+    setState(() => _nearMe = false);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(result.error ?? 'Không lấy được vị trí hiện tại.'),
+          action: result.deniedForever
+              ? SnackBarAction(
+                  label: 'Mở Cài đặt',
+                  onPressed: location.openSettings,
+                )
+              : null,
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final places = context.watch<PlaceProvider>();
-    final results = places.search(
+    final location = context.watch<UserLocationProvider>();
+    final me = _nearMe && !location.isLocating ? location.point : null;
+    var results = places.search(
       query: _query,
       province: _province,
       category: _category,
     );
+    if (me != null) {
+      results = sortByDistance(results, me.latitude, me.longitude);
+    }
     final suggestions = _query.trim().isEmpty || !_showSuggestions
         ? const <Place>[]
         : places.search(query: _query).take(5).toList();
@@ -385,11 +449,24 @@ class _ExplorePageState extends State<ExplorePage> {
           ),
           SliverToBoxAdapter(
             child: SizedBox(
-              height: 40,
+              height: MediaQuery.textScalerOf(context).scale(40),
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 scrollDirection: Axis.horizontal,
                 children: [
+                  FilterChip(
+                    avatar: _nearMe && location.isLocating
+                        ? const SizedBox.square(
+                            dimension: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.near_me_outlined, size: 18),
+                    label: const Text('Gần tôi'),
+                    selected: _nearMe,
+                    showCheckmark: false,
+                    onSelected: location.isLocating ? null : _toggleNearMe,
+                  ),
+                  const SizedBox(width: 8),
                   InputChip(
                     avatar: const Icon(Icons.location_city_outlined, size: 18),
                     label: Text(_province ?? 'Tỉnh/thành'),
@@ -480,8 +557,16 @@ class _ExplorePageState extends State<ExplorePage> {
               sliver: SliverList.separated(
                 itemCount: results.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 16),
-                itemBuilder: (context, index) =>
-                    PlaceCard(place: results[index]),
+                itemBuilder: (context, index) => PlaceCard(
+                  place: results[index],
+                  distanceKm: me == null
+                      ? null
+                      : distanceToPlace(
+                          results[index],
+                          me.latitude,
+                          me.longitude,
+                        ),
+                ),
               ),
             ),
         ],
@@ -710,6 +795,9 @@ class PlaceDetailPage extends StatelessWidget {
     final reviews = places.reviewsFor(place.id);
     final rating = places.ratingOf(place);
     final reviewCount = places.reviewCountOf(place);
+    final me = context.watch<UserLocationProvider>().point;
+    final distanceKm =
+        me == null ? null : distanceToPlace(place, me.latitude, me.longitude);
     final userId = context.watch<ProfileProvider>().userId;
     final myReview = userId == null
         ? null
@@ -770,6 +858,10 @@ class PlaceDetailPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 _LocationRow(place.address, fontSize: 15),
+                if (distanceKm != null) ...[
+                  const SizedBox(height: 6),
+                  _DistanceLabel(distanceKm, prefix: 'Cách bạn '),
+                ],
                 const SizedBox(height: 14),
                 Wrap(
                   spacing: 12,
