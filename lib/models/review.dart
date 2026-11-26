@@ -9,7 +9,10 @@ class Review {
     required this.createdAt,
     this.authorId,
     this.isHidden = false,
+    this.photos = const [],
   });
+
+  static const maxPhotos = 3;
 
   final String id;
   final String placeId;
@@ -27,11 +30,15 @@ class Review {
   /// Admin ẩn đánh giá không phù hợp.
   final bool isHidden;
 
+  /// Link ảnh (Cloudinary) du khách đính kèm, tối đa [maxPhotos].
+  final List<String> photos;
+
   Review copyWith({
     String? author,
     int? stars,
     String? content,
     bool? isHidden,
+    List<String>? photos,
   }) =>
       Review(
         id: id,
@@ -42,6 +49,7 @@ class Review {
         content: content ?? this.content,
         createdAt: createdAt,
         isHidden: isHidden ?? this.isHidden,
+        photos: photos ?? this.photos,
       );
 
   Map<String, dynamic> toMap() => {
@@ -52,6 +60,7 @@ class Review {
         'content': content,
         'createdAt': createdAt,
         'isHidden': isHidden,
+        'photos': photos,
       };
 
   static Review fromMap(Map<String, dynamic> m) => Review(
@@ -65,5 +74,10 @@ class Review {
             ? m['createdAt'] as DateTime
             : DateTime.fromMillisecondsSinceEpoch(0),
         isHidden: m['isHidden'] == true,
+        photos: m['photos'] is List
+            ? List.unmodifiable(
+                (m['photos'] as List).whereType<String>().where((u) => u.isNotEmpty),
+              )
+            : const [],
       );
 }

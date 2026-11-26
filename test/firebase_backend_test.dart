@@ -159,6 +159,50 @@ void main() {
       expect(places.reviewsFor('1').any((r) => r.id == '1_uid-lan'), isFalse);
     });
 
+    test('ảnh đánh giá được ghi và đọc lại, đánh giá cũ không có ảnh',
+        () async {
+      await db.collection('reviews').doc('1_cu').set({
+        'placeId': '1',
+        'author': 'Cũ',
+        'authorId': 'cu',
+        'stars': 4,
+        'content': 'Đánh giá trước khi có ảnh',
+        'isHidden': false,
+      });
+      final places = PlaceProvider(store: store);
+      addTearDown(places.dispose);
+      await settle();
+      expect(places.reviewBy(placeId: '1', authorId: 'cu')!.photos, isEmpty);
+
+      places.addReview(
+        placeId: '1',
+        author: 'Lan',
+        authorId: 'uid-lan',
+        stars: 5,
+        content: 'Rất đẹp và sạch sẽ',
+        photos: const ['https://a/1.jpg', 'https://a/2.jpg'],
+      );
+      await settle();
+      var saved = await db.collection('reviews').doc('1_uid-lan').get();
+      expect(saved.data()!['photos'], ['https://a/1.jpg', 'https://a/2.jpg']);
+      expect(places.visitorPhotosOf('1'), hasLength(2));
+
+      places.updateReview('1_uid-lan',
+          stars: 5, content: 'Rất đẹp và sạch sẽ', photos: const ['https://a/2.jpg']);
+      await settle();
+      saved = await db.collection('reviews').doc('1_uid-lan').get();
+      expect(saved.data()!['photos'], ['https://a/2.jpg']);
+
+      places.updateReview('1_uid-lan', stars: 4, content: 'Chỉ đổi sao');
+      await settle();
+      saved = await db.collection('reviews').doc('1_uid-lan').get();
+      expect(saved.data()!['photos'], ['https://a/2.jpg']);
+
+      places.setReviewHidden('1_uid-lan', true);
+      await settle();
+      expect(places.visitorPhotosOf('1'), isEmpty);
+    });
+
     test('yêu thích lưu ở users/{uid}.favorites', () async {
       await SeedService.seed(store);
       await db.collection('users').doc('u1').set({'name': 'Lan'});
