@@ -4,6 +4,7 @@ import '../constants/app_colors.dart';
 import 'package:provider/provider.dart';
 import '../provider/checkin_provider.dart';
 import '../provider/place_provider.dart';
+import '../provider/post_provider.dart';
 import '../provider/profile_provider.dart';
 import '../services/session_service.dart';
 import 'edit_profile_page.dart';
@@ -26,12 +27,14 @@ class ProfileScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Cá nhân',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: textPrimary,
+                  const Expanded(
+                    child: Text(
+                      'Cá nhân',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: textPrimary,
+                      ),
                     ),
                   ),
                   Container(
@@ -247,52 +250,66 @@ Widget profileItem({
   );
 }
 
-/// Số liệu hoạt động của người dùng trong phiên: yêu thích, check-in, đánh giá.
+/// Số liệu hoạt động của người dùng: địa danh yêu thích, check-in, đánh giá,
+/// bài viết đã thích và đã lưu.
 class _ActivityStats extends StatelessWidget {
   const _ActivityStats();
 
   @override
   Widget build(BuildContext context) {
     final places = context.watch<PlaceProvider>();
+    final posts = context.watch<PostProvider>();
     final userId = context.watch<ProfileProvider>().userId;
     final checkIns = context.watch<CheckInProvider>().entries.length;
     final reviews = places.reviews.where((r) => r.authorId == userId).length;
     final stats = [
-      (Icons.favorite_border, '${places.favoritePlaces.length}', 'Yêu thích'),
-      (Icons.add_location_alt_outlined, '$checkIns', 'Check-in'),
-      (Icons.rate_review_outlined, '$reviews', 'Đánh giá'),
+      (Icons.place_outlined, places.favoritePlaces.length, 'Địa danh yêu thích'),
+      (Icons.add_location_alt_outlined, checkIns, 'Check-in'),
+      (Icons.rate_review_outlined, reviews, 'Đánh giá'),
+      (Icons.favorite_border, posts.likedCount, 'Bài đã thích'),
+      (Icons.bookmark_border, posts.bookmarkedCount, 'Bài đã lưu'),
     ];
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      child: Row(
-        children: [
-          for (final (icon, value, label) in stats)
-            Expanded(
-              child: Column(
-                children: [
-                  Icon(icon, color: primaryColor, size: 22),
-                  const SizedBox(height: 6),
-                  Text(
-                    value,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: textPrimary,
-                    ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth / 3;
+          return Wrap(
+            alignment: WrapAlignment.center,
+            runSpacing: 16,
+            children: [
+              for (final (icon, value, label) in stats)
+                SizedBox(
+                  width: width,
+                  child: Column(
+                    children: [
+                      Icon(icon, color: primaryColor, size: 22),
+                      const SizedBox(height: 6),
+                      Text(
+                        '$value',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: textPrimary,
+                        ),
+                      ),
+                      Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 12, color: textSecondary),
+                      ),
+                    ],
                   ),
-                  Text(
-                    label,
-                    style: const TextStyle(fontSize: 12, color: textSecondary),
-                  ),
-                ],
-              ),
-            ),
-        ],
+                ),
+            ],
+          );
+        },
       ),
     );
   }

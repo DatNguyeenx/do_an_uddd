@@ -159,6 +159,15 @@ class PostProvider extends ChangeNotifier {
   List<Post> get allCommunityPosts =>
       _posts.where((p) => p.isCommunity).toList(growable: false);
 
+  Iterable<Post> get _visible => _posts.where((p) =>
+      p.isCommunity ? p.status != PostStatus.hidden : p.isPublished);
+
+  /// Số bài (cẩm nang + cộng đồng đang hiện) người dùng hiện tại đã thích.
+  int get likedCount => _visible.where((p) => p.isLiked).length;
+
+  /// Số bài người dùng hiện tại đã lưu.
+  int get bookmarkedCount => _visible.where((p) => p.isBookMarked).length;
+
   Post? byId(String id) {
     for (final post in _posts) {
       if (post.id == id) return post;

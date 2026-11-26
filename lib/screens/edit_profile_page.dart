@@ -244,8 +244,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Widget build(BuildContext context) {
     final postProvider = Provider.of<PostProvider>(context);
 
-    final savedCount = postProvider.posts.where((p) => p.isBookMarked).length;
-    final likedCount = postProvider.posts.where((p) => p.isLiked).length;
+    final savedCount = postProvider.bookmarkedCount;
+    final likedCount = postProvider.likedCount;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),

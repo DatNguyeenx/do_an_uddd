@@ -10,6 +10,7 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
+  arrayRemove,
   arrayUnion,
   deleteDoc,
   doc,
@@ -165,6 +166,23 @@ describe('bài viết', () => {
     }));
     await assertFails(updateDoc(doc(db('binh'), 'posts', '1'), { likeCount: increment(100) }));
     await assertFails(updateDoc(doc(db('binh'), 'posts', '1'), { status: 'hidden' }));
+  });
+  it('thích và lưu bài cộng đồng của người khác, lưu bài cẩm nang', async () => {
+    await assertSucceeds(updateDoc(doc(db('binh'), 'posts', 'c1'), {
+      likedBy: arrayUnion('binh'), likeCount: increment(1),
+    }));
+    await assertSucceeds(updateDoc(doc(db('binh'), 'posts', 'c1'), {
+      bookmarkedBy: arrayUnion('binh'),
+    }));
+    await assertSucceeds(updateDoc(doc(db('binh'), 'posts', '1'), {
+      bookmarkedBy: arrayUnion('binh'),
+    }));
+    await assertSucceeds(updateDoc(doc(db('binh'), 'posts', '1'), {
+      bookmarkedBy: arrayRemove('binh'),
+    }));
+    await assertFails(updateDoc(doc(db('binh'), 'posts', '1'), {
+      bookmarkedBy: arrayUnion('lan'),
+    }));
   });
   it('admin ẩn bài cộng đồng', async () => {
     await assertSucceeds(updateDoc(doc(db('admin'), 'posts', 'c1'), { status: 'hidden' }));

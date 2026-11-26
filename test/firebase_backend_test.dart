@@ -257,6 +257,43 @@ void main() {
       expect(posts.byId('1')!.isLiked, isFalse, reason: 'người khác chưa thích');
     });
 
+    test('đếm bài đã thích, đã lưu và giữ nguyên khi mở lại app', () async {
+      await SeedService.seed(store);
+      final posts = PostProvider(store: store);
+      addTearDown(posts.dispose);
+      await settle();
+      posts.bindUser('u1');
+      final community = posts.addCommunityPost(
+        author: 'Bình',
+        authorId: 'u2',
+        title: 'Hỏi đường',
+        content: 'Đi Sa Pa thế nào?',
+        category: 'Hỏi đáp',
+      );
+      await settle();
+
+      for (final id in ['1', community.id]) {
+        posts.toggleLike(id);
+        posts.toggleBookmark(id);
+      }
+      expect((posts.likedCount, posts.bookmarkedCount), (2, 2));
+      await settle();
+      expect((posts.likedCount, posts.bookmarkedCount), (2, 2),
+          reason: 'dữ liệu Firestore gửi về không ghi đè');
+      expect(posts.lastError, isNull);
+
+      final reopened = PostProvider(store: store);
+      addTearDown(reopened.dispose);
+      await settle();
+      expect(reopened.likedCount, 0, reason: 'chưa gắn người dùng');
+      reopened.bindUser('u1');
+      expect((reopened.likedCount, reopened.bookmarkedCount), (2, 2));
+
+      reopened.setStatus(community.id, PostStatus.hidden);
+      expect((reopened.likedCount, reopened.bookmarkedCount), (1, 1),
+          reason: 'bài bị ẩn không tính');
+    });
+
     test('bài cộng đồng và bình luận được lưu, xoá kèm bình luận', () async {
       final posts = PostProvider(store: store);
       final comments = CommentProvider(store: store);
