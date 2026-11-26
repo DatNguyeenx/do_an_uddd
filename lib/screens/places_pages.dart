@@ -12,6 +12,7 @@ import '../provider/user_location_provider.dart';
 import '../utils/distance.dart';
 import '../utils/text_utils.dart';
 import '../widgets/app_network_image.dart';
+import '../widgets/notification_bell.dart';
 import '../widgets/rating_stars.dart';
 import 'checkin_page.dart';
 import '../services/link_launcher.dart';
@@ -393,6 +394,7 @@ class _ExplorePageState extends State<ExplorePage> {
                         color: AppColors.primary,
                       ),
                     ),
+                    const NotificationBell(color: AppColors.primary),
                   ],
                 ),
                 const SizedBox(height: 16),

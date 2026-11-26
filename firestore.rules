@@ -67,6 +67,23 @@ service cloud.firestore {
         allow read: if signedIn() && request.auth.uid == uid;
         allow write: if request.auth.uid == uid && isActive();
       }
+
+      // Thông báo: chủ tài khoản đọc, đánh dấu đã đọc, xoá; thành viên khác
+      // tạo thông báo đứng tên mình, chỉ admin tạo loại content_hidden.
+      match /notifications/{notificationId} {
+        allow read, delete: if signedIn() && request.auth.uid == uid;
+
+        allow update: if signedIn() && request.auth.uid == uid
+          && changedOnly(['read'])
+          && request.resource.data.read is bool;
+
+        allow create: if isActive()
+          && request.auth.uid != uid
+          && request.resource.data.actorId == request.auth.uid
+          && request.resource.data.read == false
+          && (request.resource.data.type in ['comment_reply', 'post_like', 'comment_like']
+            || (request.resource.data.type == 'content_hidden' && isAdmin()));
+      }
     }
 
     // ----- Danh mục và địa danh (admin quản lý) ----------------------------

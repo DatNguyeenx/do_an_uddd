@@ -3,15 +3,17 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../data/sample_comments.dart';
+import '../models/app_notification.dart';
 import '../models/comment.dart';
 import '../services/remote_store.dart';
+import 'notification_provider.dart';
 
 /// Bình luận và trả lời của bài viết.
 ///
 /// Có [RemoteStore] thì đọc/ghi collection `comments` (lưu phẳng, trả lời
 /// liên kết bằng `parentId`, lượt thích theo người ở mảng `likedBy`).
 class CommentProvider extends ChangeNotifier {
-  CommentProvider({this._store})
+  CommentProvider({this._store, this._notifications})
       // Sao chép sâu dữ liệu mẫu để like/reply không sửa bản dùng chung.
       : _comments = _store == null ? sampleComments.map(_clone).toList() : [] {
     _sub = _store?.watchCollection(commentsPath).listen(_onSnapshot,
@@ -21,6 +23,7 @@ class CommentProvider extends ChangeNotifier {
   static const commentsPath = 'comments';
 
   final RemoteStore? _store;
+  final NotificationProvider? _notifications;
   final List<Comment> _comments;
   final Map<String, Set<String>> _likedBy = {};
   StreamSubscription<List<Map<String, dynamic>>>? _sub;
@@ -176,7 +179,17 @@ class CommentProvider extends ChangeNotifier {
     if (parentId == null) {
       _comments.insert(0, newComment);
     } else {
-      _findCommentById(_comments, parentId)?.replies.add(newComment);
+      final parent = _findCommentById(_comments, parentId);
+      parent?.replies.add(newComment);
+      _notifications?.notify(
+        recipientId: parent?.authorId,
+        type: NotificationType.commentReply,
+        targetType: NotificationTarget.comment,
+        targetId: newComment.id,
+        sourceId: newComment.id,
+        postId: postId,
+        message: content,
+      );
     }
     _write((s) => s.set(commentsPath, newComment.id, {
           ...newComment.toMap(),
@@ -191,6 +204,17 @@ class CommentProvider extends ChangeNotifier {
     if (target == null) return;
     target.isLiked = !target.isLiked;
     target.likeCount += target.isLiked ? 1 : -1;
+    if (target.isLiked) {
+      _notifications?.notify(
+        recipientId: target.authorId,
+        type: NotificationType.commentLike,
+        targetType: NotificationTarget.comment,
+        targetId: target.id,
+        sourceId: target.id,
+        postId: target.postId,
+        message: target.content,
+      );
+    }
     final uid = _currentAuthorId;
     if (uid != null) {
       final liked = target.isLiked;

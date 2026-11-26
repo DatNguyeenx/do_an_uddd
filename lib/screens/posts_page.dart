@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/post.dart';
 import '../provider/post_provider.dart';
 import '../services/session_service.dart';
+import '../widgets/notification_bell.dart';
 import 'posts_detail_page.dart';
 
 class PostsPage extends StatefulWidget {
@@ -159,13 +160,7 @@ class _PostsPageState extends State<PostsPage> {
               ),
             ),
             actions: [
-              IconButton(
-                icon: const Icon(
-                  Icons.notifications_none_rounded,
-                  color: Color(0xFF334155),
-                ),
-                onPressed: () {},
-              ),
+              const NotificationBell(color: Color(0xFF334155)),
               const SizedBox(width: 8),
             ],
           ),

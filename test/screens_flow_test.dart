@@ -53,6 +53,27 @@ void main() {
     expect(find.text('Kinh nghiệm đi Sa Pa mùa lúa chín'), findsNothing);
   });
 
+  testWidgets('Cộng đồng: gửi bình luận rồi đóng khung không lỗi', (tester) async {
+    await _login(tester);
+    await tester.tap(find.text('Cộng đồng').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('bình luận').first);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Viết bình luận…'),
+      'Mình cũng muốn đi',
+    );
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pump();
+    expect(find.text('Mình cũng muốn đi'), findsOneWidget);
+
+    await tester.tapAt(const Offset(200, 40));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Viết bình luận…'), findsNothing);
+  });
+
   testWidgets('Check-in một địa danh và xem lịch sử', (tester) async {
     await _login(tester);
     await tester.tap(find.byTooltip('Check-in và lịch sử'));

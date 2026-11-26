@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../provider/account_provider.dart';
 import '../provider/checkin_provider.dart';
 import '../provider/comment_provider.dart';
+import '../provider/notification_provider.dart';
 import '../provider/place_provider.dart';
 import '../provider/post_provider.dart';
 import '../provider/profile_provider.dart';
@@ -77,6 +78,9 @@ class SessionService {
     context.read<PlaceProvider>().bindUser(profile.userId);
     context.read<PostProvider>().bindUser(profile.userId);
     context.read<CheckInProvider>().bindUser(profile.userId);
+    context
+        .read<NotificationProvider>()
+        .bindUser(profile.userId, name: profile.name);
   }
 
   /// Đăng xuất: dữ liệu phiên được xoá khỏi máy (bản Firebase vẫn giữ trên
@@ -87,6 +91,7 @@ class SessionService {
     context.read<PlaceProvider>().clearSession();
     context.read<PostProvider>().clearSession();
     context.read<CheckInProvider>().clear();
+    context.read<NotificationProvider>().clear();
     await accounts.signOut();
     if (!context.mounted) return;
     _bindSession(context);

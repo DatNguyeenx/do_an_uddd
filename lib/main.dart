@@ -7,6 +7,7 @@ import 'provider/admin_provider.dart';
 import 'provider/checkin_provider.dart';
 import 'provider/comment_provider.dart';
 import 'provider/firebase_account_provider.dart';
+import 'provider/notification_provider.dart';
 import 'provider/place_provider.dart';
 import 'provider/post_provider.dart';
 import 'provider/profile_provider.dart';
@@ -69,9 +70,27 @@ class MyApp extends StatelessWidget {
                   ),
           ),
           ChangeNotifierProvider(create: (_) => ProfileProvider()),
-          ChangeNotifierProvider(create: (_) => PlaceProvider(store: store)),
-          ChangeNotifierProvider(create: (_) => PostProvider(store: store)),
-          ChangeNotifierProvider(create: (_) => CommentProvider(store: store)),
+          ChangeNotifierProvider(
+            create: (_) => NotificationProvider(store: store),
+          ),
+          ChangeNotifierProvider(
+            create: (context) => PlaceProvider(
+              store: store,
+              notifications: context.read<NotificationProvider>(),
+            ),
+          ),
+          ChangeNotifierProvider(
+            create: (context) => PostProvider(
+              store: store,
+              notifications: context.read<NotificationProvider>(),
+            ),
+          ),
+          ChangeNotifierProvider(
+            create: (context) => CommentProvider(
+              store: store,
+              notifications: context.read<NotificationProvider>(),
+            ),
+          ),
           ChangeNotifierProvider(create: (_) => CheckInProvider(store: store)),
           // Admin đọc/ghi thẳng vào các provider ở trên nên phải khai báo sau.
           ChangeNotifierProvider(

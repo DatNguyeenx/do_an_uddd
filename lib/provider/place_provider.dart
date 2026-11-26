@@ -5,8 +5,10 @@ import 'package:flutter/foundation.dart';
 import '../data/places_data.dart';
 import '../data/sample_reviews.dart';
 import '../data/taxonomy_data.dart';
+import '../models/app_notification.dart';
 import '../services/remote_store.dart';
 import '../utils/text_utils.dart';
+import 'notification_provider.dart';
 
 /// Nguồn dữ liệu chung cho địa danh, tỉnh/thành, loại hình, đánh giá và danh
 /// sách yêu thích. Cả màn hình người dùng lẫn trang quản trị
@@ -16,7 +18,12 @@ import '../utils/text_utils.dart';
 /// Có [RemoteStore] (Firestore) thì dữ liệu được tải theo thời gian thực và
 /// mọi thay đổi được ghi xuống; không có thì dùng dữ liệu mẫu trong bộ nhớ.
 class PlaceProvider extends ChangeNotifier {
-  PlaceProvider({List<Place>? places, List<Review>? reviews, this._store})
+  PlaceProvider({
+    List<Place>? places,
+    List<Review>? reviews,
+    this._store,
+    this._notifications,
+  })
       : _places = _store == null ? List.of(places ?? samplePlaces) : [],
         _reviews = _store == null ? List.of(reviews ?? sampleReviews) : [] {
     if (_store == null && places == null) {
@@ -53,6 +60,7 @@ class PlaceProvider extends ChangeNotifier {
   static const usersPath = 'users';
 
   final RemoteStore? _store;
+  final NotificationProvider? _notifications;
   final List<Place> _places;
   final List<Review> _reviews;
   List<Province> _provinces = [];
@@ -440,7 +448,18 @@ class PlaceProvider extends ChangeNotifier {
   void setReviewHidden(String id, bool hidden) {
     final index = _reviews.indexWhere((r) => r.id == id);
     if (index == -1) return;
-    _reviews[index] = _reviews[index].copyWith(isHidden: hidden);
+    final before = _reviews[index];
+    _reviews[index] = before.copyWith(isHidden: hidden);
+    if (hidden && !before.isHidden) {
+      _notifications?.notify(
+        recipientId: before.authorId,
+        type: NotificationType.contentHidden,
+        targetType: NotificationTarget.place,
+        targetId: before.placeId,
+        sourceId: before.id,
+        message: before.content,
+      );
+    }
     _write((s) => s.update(reviewsPath, id, {'isHidden': hidden}));
     notifyListeners();
   }

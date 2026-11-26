@@ -185,3 +185,49 @@ describe('check-in', () => {
     await assertFails(setDoc(doc(db('binh'), 'users/lan/checkins', 'y'), { placeId: '1' }));
   });
 });
+
+describe('thông báo', () => {
+  const like = (actorId, extra = {}) => ({
+    type: 'post_like', actorId, actorName: 'Bình', targetType: 'post', targetId: 'c1',
+    message: 'Bài của Lan', read: false, createdAt: new Date(), ...extra,
+  });
+  const path = 'users/lan/notifications';
+
+  it('thành viên tạo thông báo đứng tên mình cho người khác', async () => {
+    await assertSucceeds(setDoc(doc(db('binh'), path, 'n1'), like('binh')));
+    await assertFails(setDoc(doc(db('binh'), path, 'n2'), like('lan')));
+    await assertFails(setDoc(doc(db('lan'), path, 'n3'), like('lan')));
+    await assertFails(setDoc(doc(db('binh'), path, 'n4'), like('binh', { read: true })));
+    await assertFails(setDoc(doc(db('binh'), path, 'n5'), like('binh', { type: 'spam' })));
+    await assertFails(setDoc(doc(db(), path, 'n6'), like('binh')));
+  });
+
+  it('không ghi đè thông báo đã có', async () => {
+    await assertSucceeds(setDoc(doc(db('binh'), path, 'n1'), like('binh')));
+    await assertFails(setDoc(doc(db('binh'), path, 'n1'), like('binh')));
+  });
+
+  it('chỉ admin tạo content_hidden', async () => {
+    const hidden = (actorId) => like(actorId, { type: 'content_hidden' });
+    await assertFails(setDoc(doc(db('binh'), path, 'h1'), hidden('binh')));
+    await assertSucceeds(setDoc(doc(db('admin'), path, 'h2'), hidden('admin')));
+  });
+
+  it('tài khoản bị khoá không tạo được thông báo', async () => {
+    await assertFails(setDoc(doc(db('khoa'), path, 'k1'), like('khoa')));
+    await assertFails(setDoc(doc(db('khoa'), path, 'k2'), like('khoa', { type: 'content_hidden' })));
+  });
+
+  it('chủ tài khoản đọc, chỉ đổi read, xoá; người khác không đọc được', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), path, 'n1'), like('binh')));
+    await assertSucceeds(getDoc(doc(db('lan'), path, 'n1')));
+    await assertFails(getDoc(doc(db('binh'), path, 'n1')));
+    await assertFails(getDoc(doc(db('admin'), path, 'n1')));
+    await assertSucceeds(updateDoc(doc(db('lan'), path, 'n1'), { read: true }));
+    await assertFails(updateDoc(doc(db('lan'), path, 'n1'), { message: 'sửa' }));
+    await assertFails(updateDoc(doc(db('binh'), path, 'n1'), { read: false }));
+    await assertFails(deleteDoc(doc(db('binh'), path, 'n1')));
+    await assertSucceeds(deleteDoc(doc(db('lan'), path, 'n1')));
+  });
+});
