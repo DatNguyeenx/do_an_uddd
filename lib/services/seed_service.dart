@@ -12,6 +12,9 @@ import 'remote_store.dart';
 /// Nạp hoặc cập nhật dữ liệu mẫu (34 tỉnh/thành, loại hình, địa danh, đánh
 /// giá, bài viết, bình luận) lên Firestore. Ghi kiểu merge theo id cố định
 /// nên chạy lại không tạo bản sao và không xoá dữ liệu người dùng tạo.
+///
+/// Mục mẫu đã có trên Firestore thì giữ phần người dùng/admin đã thay đổi:
+/// lượt thích, lượt lưu, trạng thái bài, ẩn/hiện địa danh và đánh giá.
 class SeedService {
   static final _base = DateTime(2026, 9, 1);
 
@@ -51,6 +54,17 @@ class SeedService {
             .length;
   }
 
+  static Future<Set<String>> _ids(RemoteStore store, String path) async =>
+      (await store.watchCollection(path).first)
+          .map((d) => '${d['id']}')
+          .toSet();
+
+  static Map<String, dynamic> _stamped(
+    Map<String, dynamic> data,
+    DateTime at,
+  ) =>
+      {...data, 'createdAt': at, 'updatedAt': at};
+
   static Future<void> seed(RemoteStore store) async {
     final existingPlaces = await store
         .watchCollection(PlaceProvider.placesPath)
@@ -59,19 +73,25 @@ class SeedService {
 
     await store.setMany(PlaceProvider.provincesPath, {
       for (final (i, p) in sampleProvinces.indexed)
-        p.id: {...p.toMap(), 'createdAt': _oldestFirst(i)},
+        p.id: _stamped(p.toMap(), _oldestFirst(i)),
     }, merge: true);
 
     await store.setMany(PlaceProvider.categoriesPath, {
       for (final (i, c) in sampleCategories.indexed)
-        c.id: {...c.toMap(), 'createdAt': _oldestFirst(i)},
+        c.id: _stamped(c.toMap(), _oldestFirst(i)),
     }, merge: true);
 
-    // Địa danh đã có thì giữ trạng thái ẩn/hiện admin đã chọn.
     await store.setMany(PlaceProvider.placesPath, {
       for (final (i, place) in samplePlaces.indexed)
-        place.id: {...place.toMap(), 'createdAt': _newestFirst(i)}
-          ..removeWhere(
+        place.id: _stamped(
+          place
+              .withTaxonomyIds(
+                provinceIdByName(sampleProvinces, place.location),
+                categoryIdByName(sampleCategories, place.category),
+              )
+              .toMap(),
+          _newestFirst(i),
+        )..removeWhere(
             (k, _) => k == 'isHidden' && existingIds.contains(place.id),
           ),
     }, merge: true);
@@ -105,25 +125,53 @@ class SeedService {
       }
     }
 
+    final existingReviews = await _ids(store, PlaceProvider.reviewsPath);
     await store.setMany(PlaceProvider.reviewsPath, {
-      for (final review in sampleReviews) review.id: review.toMap(),
+      for (final review in sampleReviews)
+        review.id: review.toMap()
+          ..removeWhere(
+            (k, _) => k == 'isHidden' && existingReviews.contains(review.id),
+          ),
     }, merge: true);
 
+    // Bản cũ ghi likeCount mẫu (124...) mà giữ likedBy thật, nên số lượt
+    // thích lệch với mảng. Giờ bài đã có thì không đụng tới lượt thích/lưu
+    // và trạng thái; bài mới thì bắt đầu từ 0.
+    final existingPosts = await _ids(store, PostProvider.postsPath);
     await store.setMany(PostProvider.postsPath, {
-      for (final (i, post) in samplePosts.indexed)
-        post.id: {...post.toMap(), 'createdAt': _newestFirst(i)},
+      for (final post in samplePosts)
+        post.id: existingPosts.contains(post.id)
+            ? (post.toMap()..remove('status'))
+            : {
+                ...post.toMap(),
+                'likeCount': 0,
+                'likedBy': <String>[],
+                'bookmarkedBy': <String>[],
+              },
     }, merge: true);
 
+    final existingComments = await _ids(store, CommentProvider.commentsPath);
     final comments = <String, Map<String, dynamic>>{};
     void addTree(Comment c, DateTime at) {
-      comments[c.id] = {...c.toMap(), 'createdAt': at};
+      comments[c.id] = {
+        ...c.toMap(),
+        'createdAt': at,
+        'updatedAt': at,
+        if (!existingComments.contains(c.id)) ...{
+          'likeCount': 0,
+          'likedBy': <String>[],
+        },
+      };
       for (final (j, reply) in c.replies.indexed) {
         addTree(reply, at.add(Duration(seconds: j + 1)));
       }
     }
 
+    // Lùi từng phút trong cùng ngày để bình luận cùng ngày vẫn giữ thứ tự
+    // của danh sách mẫu khi sắp theo createdAt.
     for (final (i, c) in sampleComments.indexed) {
-      addTree(c, _newestFirst(i));
+      final day = c.createdAt ?? _base;
+      addTree(c, day.add(const Duration(hours: 12) - Duration(minutes: i)));
     }
     await store.setMany(CommentProvider.commentsPath, comments, merge: true);
   }

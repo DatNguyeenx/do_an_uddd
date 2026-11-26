@@ -2,7 +2,8 @@ import '../models/post.dart';
 
 export '../models/post.dart';
 
-/// 20 bài viết cẩm nang mẫu. Bài `4` ở trạng thái bản nháp nên không hiện
+/// 20 bài viết cẩm nang mẫu, mới nhất trước (seed giữ thứ tự này theo
+/// `createdAt`). Bài `4` ở trạng thái bản nháp nên không hiện
 /// với người dùng.
 final List<Post> samplePosts = [
   Post(
@@ -21,7 +22,7 @@ final List<Post> samplePosts = [
     id: '2',
     title: 'Top 5 quán cà phê view đẹp không thể bỏ qua tại Đà Lạt',
     author: 'Phương Thảo',
-    createdAt: DateTime(2026, 9, 8),
+    createdAt: DateTime(2026, 9, 9),
     summary:
         'Tổng hợp danh sách những quán cà phê ngắm hoàng hôn và săn mây cực đỉnh.',
     content:
@@ -33,7 +34,7 @@ final List<Post> samplePosts = [
     id: '3',
     title: 'Khám phá ẩm thực Phố cổ Hội An về đêm',
     author: 'Minh Nhật',
-    createdAt: DateTime(2026, 9, 5),
+    createdAt: DateTime(2026, 9, 8),
     summary:
         'Thưởng thức Cao Lầu, Mì Quảng, Cơm gà và nước Mót trong không gian đèn lồng rực rỡ.',
     content:
@@ -45,7 +46,7 @@ final List<Post> samplePosts = [
     id: '4',
     title: 'Bí quyết thưởng thức trọn vẹn hương vị Phở Bò Hà Nội truyền thống',
     author: 'Thu Hà',
-    createdAt: DateTime(2026, 9, 8),
+    createdAt: DateTime(2026, 9, 7),
     summary:
         'Khám phá sự tinh tế trong cách nấu nước dùng thanh ngọt và nét văn hóa thưởng thức phở của người Tràng An.',
     content:
@@ -58,7 +59,7 @@ final List<Post> samplePosts = [
     id: '5',
     title: 'Chinh phục đỉnh Mẫu Sơn: Điểm săn mây và băng tuyết lý tưởng',
     author: 'Bảo Khánh',
-    createdAt: DateTime(2026, 9, 9),
+    createdAt: DateTime(2026, 9, 6),
     summary:
         'Hành trình khám phá vùng núi cao Lạng Sơn với không khí trong lành và kiến trúc Pháp cổ.',
     content:
@@ -70,7 +71,7 @@ final List<Post> samplePosts = [
     id: '6',
     title: 'Hướng dẫn chuẩn bị hành lý du lịch bụi ngắn ngày tối ưu nhất',
     author: 'Tuấn Anh',
-    createdAt: DateTime(2026, 9, 7),
+    createdAt: DateTime(2026, 9, 5),
     summary:
         'Mẹo xếp đồ thông minh giúp bạn vi vu 3 ngày 2 đêm chỉ với một chiếc balo duy nhất.',
     content:
