@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import '../data/posts_data.dart';
 import '../models/app_notification.dart';
 import '../services/remote_store.dart';
-import '../utils/text_utils.dart';
 import 'notification_provider.dart';
 
 /// Bài viết cẩm nang (admin quản lý) và bài cộng đồng (người dùng đăng).
@@ -65,7 +64,7 @@ class PostProvider extends ChangeNotifier {
     if (_store == null) return;
     for (final post in _posts) {
       post.isLiked = _uid != null && (_likedBy[post.id]?.contains(_uid) ?? false);
-      post.isBookMarked =
+      post.isBookmarked =
           _uid != null && (_bookmarkedBy[post.id]?.contains(_uid) ?? false);
     }
   }
@@ -97,42 +96,39 @@ class PostProvider extends ChangeNotifier {
   }
 
   static List<Post> _demoCommunityPosts() {
-    final date = formatDate(DateTime.now());
+    final now = DateTime.now();
     return [
       Post(
         id: 'community-demo-1',
         title: 'Mọi người thường đi Hội An vào thời điểm nào?',
         author: 'Minh Anh',
-        date: date,
+        createdAt: now,
         summary: 'Mình đang lên lịch đi Hội An và muốn hỏi kinh nghiệm chọn thời gian.',
         content:
             'Mình đang lên lịch đi Hội An lần đầu. Mọi người thường đi tháng nào để trời dễ chịu và phố cổ không quá đông?',
         categories: ['Hỏi đáp'],
-        likeCount: 3,
         isCommunity: true,
       ),
       Post(
         id: 'community-demo-2',
         title: 'Một buổi sáng yên bình ở Đà Lạt',
         author: 'Thu Hà',
-        date: date,
+        createdAt: now,
         summary: 'Chia sẻ một góc nhỏ trong chuyến đi gần đây.',
         content:
             'Buổi sáng ở Đà Lạt, đi bộ quanh hồ rồi ghé một quán cà phê nhỏ. Không cần lịch trình dày đặc, chậm lại một chút cũng đủ thấy chuyến đi đáng nhớ.',
         categories: ['Kinh nghiệm'],
-        likeCount: 8,
         isCommunity: true,
       ),
       Post(
         id: 'community-demo-3',
         title: 'Gợi ý món ngon khi ghé Huế',
         author: 'Quốc Bảo',
-        date: date,
+        createdAt: now,
         summary: 'Một vài món mình đã thử trong chuyến đi.',
         content:
             'Ngoài bún bò, mình rất thích cơm hến và bánh bèo ở Huế. Quán nhỏ trong hẻm cũng có nhiều món ngon, mọi người nhớ hỏi giá trước khi gọi nhé.',
         categories: ['Ẩm thực'],
-        likeCount: 5,
         isCommunity: true,
       ),
     ];
@@ -166,7 +162,7 @@ class PostProvider extends ChangeNotifier {
   int get likedCount => _visible.where((p) => p.isLiked).length;
 
   /// Số bài người dùng hiện tại đã lưu.
-  int get bookmarkedCount => _visible.where((p) => p.isBookMarked).length;
+  int get bookmarkedCount => _visible.where((p) => p.isBookmarked).length;
 
   Post? byId(String id) {
     for (final post in _posts) {
@@ -210,10 +206,10 @@ class PostProvider extends ChangeNotifier {
   void toggleBookmark(String postId) {
     final post = byId(postId);
     if (post == null) return;
-    post.isBookMarked = !post.isBookMarked;
+    post.isBookmarked = !post.isBookmarked;
     final uid = _uid;
     if (uid != null) {
-      final saved = post.isBookMarked;
+      final saved = post.isBookmarked;
       final savers = _bookmarkedBy[postId] ??= {};
       saved ? savers.add(uid) : savers.remove(uid);
       _write((s) => s.toggleInArray(
@@ -229,14 +225,10 @@ class PostProvider extends ChangeNotifier {
 
   Map<String, dynamic> _newDoc(Post post) => {
         ...post.toMap(),
-        'createdAt': DateTime.now(),
+        'likeCount': 0,
         'likedBy': <String>[],
         'bookmarkedBy': <String>[],
       };
-
-  // ---------------------------------------------------------------------------
-  // Cộng đồng
-  // ---------------------------------------------------------------------------
 
   Post addCommunityPost({
     required String author,
@@ -251,11 +243,9 @@ class PostProvider extends ChangeNotifier {
       title: title.trim(),
       author: author,
       authorId: authorId,
-      date: formatDate(DateTime.now()),
       summary: text.length > 160 ? '${text.substring(0, 160)}…' : text,
       content: text,
       categories: [category],
-      likeCount: 0,
       isCommunity: true,
     );
     _posts.insert(0, post);
@@ -285,16 +275,11 @@ class PostProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------------------------------------------------------------------------
-  // Quản trị bài cẩm nang
-  // ---------------------------------------------------------------------------
-
   /// Thêm mới nếu [id] null, ngược lại cập nhật (giữ lượt thích/lưu).
   Post saveArticle({
     String? id,
     required String title,
     required String author,
-    required String date,
     required String summary,
     required String content,
     required List<String> categories,
@@ -307,13 +292,11 @@ class PostProvider extends ChangeNotifier {
         id: id ?? 'article-${DateTime.now().microsecondsSinceEpoch}-${_idSeed++}',
         title: title,
         author: author,
-        date: date,
         summary: summary,
         content: content,
         categories: categories,
         imageUrl: imageUrl,
         status: status,
-        likeCount: 0,
       );
       _posts.insert(0, post);
       _write((s) => s.set(postsPath, post.id, _newDoc(post)));
@@ -323,12 +306,12 @@ class PostProvider extends ChangeNotifier {
     final updated = _posts[index].copyWith(
       title: title,
       author: author,
-      date: date,
       summary: summary,
       content: content,
       categories: categories,
       imageUrl: imageUrl,
       status: status,
+      updatedAt: DateTime.now(),
     );
     _posts[index] = updated;
     _write((s) => s.set(
@@ -336,7 +319,7 @@ class PostProvider extends ChangeNotifier {
           updated.id,
           {
             for (final e in updated.toMap().entries)
-              if (e.key != 'likeCount' && e.key != 'createdAt') e.key: e.value,
+              if (e.key != 'createdAt') e.key: e.value,
           },
           merge: true,
         ));
@@ -383,7 +366,7 @@ class PostProvider extends ChangeNotifier {
         post.isLiked = false;
         post.likeCount -= 1;
       }
-      post.isBookMarked = false;
+      post.isBookmarked = false;
     }
     notifyListeners();
   }

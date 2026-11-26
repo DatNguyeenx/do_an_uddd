@@ -9,7 +9,7 @@ final List<Post> samplePosts = [
     id: '1',
     title: 'Kinh nghiệm du lịch Vịnh Hạ Long tự túc từ A-Z',
     author: 'Hoàng Nam',
-    date: '10/09/2026',
+    createdAt: DateTime(2026, 9, 10),
     summary:
         'Chia sẻ chi tiết lịch trình 2 ngày 1 đêm khám phá Vịnh Hạ Long tối ưu chi phí.',
     content:
@@ -21,7 +21,7 @@ final List<Post> samplePosts = [
     id: '2',
     title: 'Top 5 quán cà phê view đẹp không thể bỏ qua tại Đà Lạt',
     author: 'Phương Thảo',
-    date: '08/09/2026',
+    createdAt: DateTime(2026, 9, 8),
     summary:
         'Tổng hợp danh sách những quán cà phê ngắm hoàng hôn và săn mây cực đỉnh.',
     content:
@@ -33,7 +33,7 @@ final List<Post> samplePosts = [
     id: '3',
     title: 'Khám phá ẩm thực Phố cổ Hội An về đêm',
     author: 'Minh Nhật',
-    date: '05/09/2026',
+    createdAt: DateTime(2026, 9, 5),
     summary:
         'Thưởng thức Cao Lầu, Mì Quảng, Cơm gà và nước Mót trong không gian đèn lồng rực rỡ.',
     content:
@@ -45,7 +45,7 @@ final List<Post> samplePosts = [
     id: '4',
     title: 'Bí quyết thưởng thức trọn vẹn hương vị Phở Bò Hà Nội truyền thống',
     author: 'Thu Hà',
-    date: '08/09/2026',
+    createdAt: DateTime(2026, 9, 8),
     summary:
         'Khám phá sự tinh tế trong cách nấu nước dùng thanh ngọt và nét văn hóa thưởng thức phở của người Tràng An.',
     content:
@@ -58,7 +58,7 @@ final List<Post> samplePosts = [
     id: '5',
     title: 'Chinh phục đỉnh Mẫu Sơn: Điểm săn mây và băng tuyết lý tưởng',
     author: 'Bảo Khánh',
-    date: '09/09/2026',
+    createdAt: DateTime(2026, 9, 9),
     summary:
         'Hành trình khám phá vùng núi cao Lạng Sơn với không khí trong lành và kiến trúc Pháp cổ.',
     content:
@@ -70,7 +70,7 @@ final List<Post> samplePosts = [
     id: '6',
     title: 'Hướng dẫn chuẩn bị hành lý du lịch bụi ngắn ngày tối ưu nhất',
     author: 'Tuấn Anh',
-    date: '07/09/2026',
+    createdAt: DateTime(2026, 9, 7),
     summary:
         'Mẹo xếp đồ thông minh giúp bạn vi vu 3 ngày 2 đêm chỉ với một chiếc balo duy nhất.',
     content:
@@ -82,7 +82,7 @@ final List<Post> samplePosts = [
     id: '7',
     title: 'Lạc bước ở Chợ đêm Phú Quốc: Thiên đường hải sản tươi sống',
     author: 'Thanh Hằng',
-    date: '04/09/2026',
+    createdAt: DateTime(2026, 9, 4),
     summary:
         'Trải nghiệm không gian sầm uất và cẩm nang ăn uống không lo bị chặt chém tại đảo Ngọc.',
     content:
@@ -95,7 +95,7 @@ final List<Post> samplePosts = [
     title:
         'Lịch trình trọn gói khám phá Ninh Bình: Tràng An - Hang Múa 2 ngày 1 đêm',
     author: 'Đức Huy',
-    date: '03/09/2026',
+    createdAt: DateTime(2026, 9, 3),
     summary:
         'Chi tiết tuyến đường tham quan danh thắng di sản thiên nhiên thế giới Bái Đính - Tràng An.',
     content:
@@ -107,7 +107,7 @@ final List<Post> samplePosts = [
     id: '9',
     title: 'Trải nghiệm cắm trại đón bình minh tại Biển Kê Gà Bình Thuận',
     author: 'Ngọc Bích',
-    date: '02/09/2026',
+    createdAt: DateTime(2026, 9, 2),
     summary: 'Đón những tia nắng đầu tiên bên ngọn hải đăng cổ nhất Việt Nam.',
     content:
         'Mũi Kê Gà thu hút các tín đồ xô dịch nhờ vẻ đẹp hoang sơ với những bãi đá nhảy có hình thù kỳ lạ xếp chồng lên nhau ra tận mép sóng. Bạn có thể dựng lều cắm trại ngay trên bãi cát mịn, đốt lửa trại nướng hải sản cùng bạn bè dưới bầu trời sao đêm rực rỡ. Rạng sáng là khoảnh khắc tuyệt vời nhất khi mặt trời đỏ rực ngoi lên từ lòng đại dương, chiếu sáng ngọn hải đăng Kê Gà sừng sững gieo nên một bức tranh thiên nhiên tuyệt đẹp.',
@@ -118,7 +118,7 @@ final List<Post> samplePosts = [
     id: '10',
     title: 'Bí quyết lùng quét các món ăn vặt Sài Gòn chuẩn vị chợ cũ',
     author: 'Gia Bảo',
-    date: '01/09/2026',
+    createdAt: DateTime(2026, 9, 1),
     summary:
         'Điểm danh những hẻm ăn vặt lâu đời trứ danh tại Quận 1, Quận 3 và Quận 5.',
     content:
@@ -130,7 +130,7 @@ final List<Post> samplePosts = [
     id: '11',
     title: 'Hành trình trèo đèo vượt dốc chinh phục đỉnh Tà Xùa',
     author: 'Quang Vinh',
-    date: '31/08/2026',
+    createdAt: DateTime(2026, 8, 31),
     summary:
         'Kinh nghiệm trekking sống lưng khủng long và bí quyết săn đại dương mây Sơn La.',
     content:
@@ -142,7 +142,7 @@ final List<Post> samplePosts = [
     id: '12',
     title: 'Cẩm nang thưởng thức Bún Mắm Miền Tây chuẩn vị Cần Thơ',
     author: 'Cẩm Tú',
-    date: '30/08/2026',
+    createdAt: DateTime(2026, 8, 30),
     summary:
         'Sự kết hợp hoàn hảo giữa mắm linh, mắm sặc và nét phong phú của rau đồng cỏ dại.',
     content:
@@ -154,7 +154,7 @@ final List<Post> samplePosts = [
     id: '13',
     title: 'Khám phá vẻ đẹp yên bình của Làng cổ Đường Lâm',
     author: 'Thái Sơn',
-    date: '28/08/2026',
+    createdAt: DateTime(2026, 8, 28),
     summary:
         'Tìm về không gian xưa cũ với cổng làng, cây đa, bến nước và những ngôi nhà đá ong hàng trăm năm tuổi.',
     content:
@@ -166,7 +166,7 @@ final List<Post> samplePosts = [
     id: '14',
     title: 'Mẹo săn vé máy bay giá rẻ và đặt phòng khách sạn tối ưu chi phí',
     author: 'Khánh Linh',
-    date: '26/08/2026',
+    createdAt: DateTime(2026, 8, 26),
     summary:
         'Những thủ thuật không thể bỏ qua giúp bạn tiết kiệm đến 40% chi phí cho mỗi chuyến đi.',
     content:
@@ -178,7 +178,7 @@ final List<Post> samplePosts = [
     id: '15',
     title: 'Thưởng thức Cơm Tấm Sài Gòn: Nét văn hóa bình dân mà tinh tế',
     author: 'Quốc Bảo',
-    date: '25/08/2026',
+    createdAt: DateTime(2026, 8, 25),
     summary:
         'Sự kết hợp hoàn hảo giữa sườn nướng mỡ hành, chả trứng, bì giòn và nước mắm kẹo ngọt.',
     content:
@@ -190,7 +190,7 @@ final List<Post> samplePosts = [
     id: '16',
     title: 'Ghé thăm Đảo Lý Sơn: Vương quốc tỏi và thiên đường biển xanh',
     author: 'Ánh Dương',
-    date: '23/08/2026',
+    createdAt: DateTime(2026, 8, 23),
     summary:
         'Trải nghiệm lặn biển ngắm san hô tại Đảo Bé và check-in Cổng Tò Vò ngắm hoàng hôn.',
     content:
@@ -202,7 +202,7 @@ final List<Post> samplePosts = [
     id: '17',
     title: 'Bánh Mì Việt Nam: Hành trình nâng tầm món ăn đường phố thế giới',
     author: 'Hoàng Yến',
-    date: '20/08/2026',
+    createdAt: DateTime(2026, 8, 20),
     summary:
         'Khám phá sự đa dạng của nhân bánh mì từ Bắc vào Nam và lý do món ăn này gây sốt toàn cầu.',
     content:
@@ -214,7 +214,7 @@ final List<Post> samplePosts = [
     id: '18',
     title: 'Kinh nghiệm phượt Hà Giang mùa hoa tam giác mạch',
     author: 'Đăng Khoa',
-    date: '18/08/2026',
+    createdAt: DateTime(2026, 8, 18),
     summary:
         'Tuyến đường chi tiết chinh phục Mã Pí Lèng, sông Nho Quế và các đồi hoa hồng rực.',
     content:
@@ -226,7 +226,7 @@ final List<Post> samplePosts = [
     id: '19',
     title: 'Một ngày làm nông dân tại Làng rau Trà Quế Quảng Nam',
     author: 'Minh Trí',
-    date: '15/08/2026',
+    createdAt: DateTime(2026, 8, 15),
     summary:
         'Trải nghiệm tự tay tưới rau, thu hoạch và thưởng thức các món ăn dân dã ngay tại vườn.',
     content:
@@ -239,7 +239,7 @@ final List<Post> samplePosts = [
     title:
         'Cẩm nang đi xe khách giường nằm an toàn và thoải mái cho người đi xa',
     author: 'Bảo Ngọc',
-    date: '12/08/2026',
+    createdAt: DateTime(2026, 8, 12),
     summary:
         'Những lưu ý quan trọng về vị trí chỗ ngồi, bảo quản tài sản và phòng chống say xe.',
     content:

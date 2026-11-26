@@ -33,10 +33,10 @@ class PostDetailPage extends StatelessWidget {
         actions: [
           IconButton(
             icon: Icon(
-              post.isBookMarked
+              post.isBookmarked
                   ? Icons.bookmark_rounded
                   : Icons.bookmark_border_rounded,
-              color: post.isBookMarked
+              color: post.isBookmarked
                   ? const Color(0xFF0F766E)
                   : const Color(0xFF0F172A),
             ),
@@ -140,7 +140,7 @@ class PostDetailPage extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Cập nhật ngày ${post.date}',
+                      'Cập nhật ngày ${post.updatedLabel}',
                       style: const TextStyle(
                         fontSize: 12,
                         color: Color(0xFF94A3B8),

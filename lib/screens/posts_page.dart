@@ -428,7 +428,7 @@ class _PostsPageState extends State<PostsPage> {
                                                       WrapCrossAlignment.center,
                                                   children: [
                                                     Text(
-                                                      post.date,
+                                                      post.updatedLabel,
                                                       style: const TextStyle(
                                                         fontSize: 11,
                                                         color:
@@ -466,11 +466,11 @@ class _PostsPageState extends State<PostsPage> {
                                           ),
                                           IconButton(
                                             icon: Icon(
-                                              post.isBookMarked
+                                              post.isBookmarked
                                                   ? Icons.bookmark_rounded
                                                   : Icons
                                                       .bookmark_border_rounded,
-                                              color: post.isBookMarked
+                                              color: post.isBookmarked
                                                   ? const Color(0xFF0F766E)
                                                   : const Color(0xFF94A3B8),
                                               size: 20,

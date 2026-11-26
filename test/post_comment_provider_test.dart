@@ -28,7 +28,7 @@ void main() {
       posts.toggleBookmark(id);
       posts.clearSession();
       expect(posts.byId(id)!.isLiked, isFalse);
-      expect(posts.byId(id)!.isBookMarked, isFalse);
+      expect(posts.byId(id)!.isBookmarked, isFalse);
       expect(posts.byId(id)!.likeCount, likes);
     });
   });

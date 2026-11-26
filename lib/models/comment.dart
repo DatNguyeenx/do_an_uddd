@@ -1,41 +1,55 @@
+import '../services/remote_store.dart';
+import '../utils/text_utils.dart';
+
+/// Bình luận của bài viết. Firestore lưu phẳng, trả lời trỏ về bình luận cha
+/// bằng [parentId]; [replies] chỉ dựng trong bộ nhớ.
 class Comment {
-  final String id;
-  final String postId;
-  final String author;
-
-  /// `null` với dữ liệu mẫu; uid người viết với bình luận mới.
-  final String? authorId;
-  final String content;
-  final String date;
-  final DateTime? createdAt;
-
-  bool isLiked;
-  int likeCount;
-
-  final String?
-      parentId; // Nếu null -> Comment cấp 1. Nếu có ID -> Là Reply cho comment đó
-  List<Comment> replies; // Danh sách các câu trả lời trực tiếp cho comment này
-
   Comment({
     required this.id,
     required this.postId,
     required this.author,
     required this.content,
-    required this.date,
     this.authorId,
     this.createdAt,
+    DateTime? updatedAt,
     this.isLiked = false,
     this.likeCount = 0,
     this.parentId,
     List<Comment>? replies,
-  }) : replies = replies ?? [];
+  }) : updatedAt = updatedAt ?? createdAt,
+       replies = replies ?? [];
+
+  final String id;
+  final String postId;
+  final String author;
+
+  /// `null` với dữ liệu mẫu.
+  final String? authorId;
+  final String content;
+
+  /// `null` với bình luận cũ không còn suy ra được ngày.
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+
+  bool isLiked;
+
+  /// Bản Firestore luôn bằng số phần tử `likedBy`.
+  int likeCount;
+
+  final String? parentId;
+  List<Comment> replies;
+
+  /// "Vừa xong", "2 giờ trước"...; rỗng nếu không có ngày.
+  String timeLabel({DateTime? now}) {
+    final at = createdAt;
+    return at == null ? '' : relativeTime(at, now: now);
+  }
 
   Comment copyWith({
     String? id,
     String? postId,
     String? author,
     String? content,
-    String? date,
     bool? isLiked,
     int? likeCount,
     String? parentId,
@@ -47,8 +61,8 @@ class Comment {
       author: author ?? this.author,
       authorId: authorId,
       createdAt: createdAt,
+      updatedAt: updatedAt,
       content: content ?? this.content,
-      date: date ?? this.date,
       isLiked: isLiked ?? this.isLiked,
       likeCount: likeCount ?? this.likeCount,
       parentId: parentId ?? this.parentId,
@@ -56,27 +70,29 @@ class Comment {
     );
   }
 
-  /// Bình luận lưu phẳng trên Firestore; trả lời liên kết bằng [parentId].
+  /// Không gồm `likedBy`, `likeCount` (CommentProvider ghi riêng).
   Map<String, dynamic> toMap() => {
-        'postId': postId,
-        'parentId': parentId,
-        'author': author,
-        'authorId': authorId,
-        'content': content,
-        'date': date,
-        'likeCount': likeCount,
-        'createdAt': createdAt,
-      };
+    'postId': postId,
+    'parentId': parentId,
+    'author': author,
+    'authorId': authorId,
+    'content': content,
+    'createdAt': createdAt,
+    'updatedAt': updatedAt,
+  };
 
   static Comment fromMap(Map<String, dynamic> m) => Comment(
-        id: '${m['id']}',
-        postId: '${m['postId'] ?? ''}',
-        parentId: m['parentId'] as String?,
-        author: '${m['author'] ?? ''}',
-        authorId: m['authorId'] as String?,
-        content: '${m['content'] ?? ''}',
-        date: '${m['date'] ?? ''}',
-        createdAt: m['createdAt'] is DateTime ? m['createdAt'] as DateTime : null,
-        likeCount: (m['likeCount'] as num?)?.toInt() ?? 0,
-      );
+    id: '${m['id']}',
+    postId: '${m['postId'] ?? ''}',
+    parentId: m['parentId'] as String?,
+    author: '${m['author'] ?? ''}',
+    authorId: m['authorId'] as String?,
+    content: '${m['content'] ?? ''}',
+    createdAt:
+        readDate(m['createdAt']) ?? parseVietnameseDate(m['date'] as String?),
+    updatedAt: readDate(m['updatedAt']),
+    likeCount: m['likedBy'] is List
+        ? readStringList(m['likedBy']).toSet().length
+        : (m['likeCount'] as num?)?.toInt() ?? 0,
+  );
 }

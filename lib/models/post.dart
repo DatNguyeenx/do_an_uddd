@@ -1,4 +1,7 @@
-/// Trạng thái hiển thị của bài viết cẩm nang.
+import '../services/remote_store.dart';
+import '../utils/text_utils.dart';
+
+/// Trạng thái bài viết. Firestore lưu [name]; [label] chỉ để hiển thị.
 enum PostStatus {
   published('Đã xuất bản'),
   draft('Bản nháp'),
@@ -7,10 +10,16 @@ enum PostStatus {
   const PostStatus(this.label);
   final String label;
 
-  static PostStatus fromLabel(String? label) => PostStatus.values.firstWhere(
-        (s) => s.label == label,
-        orElse: () => PostStatus.published,
-      );
+  /// Nhận cả mã (`published`) lẫn nhãn tiếng Việt của dữ liệu cũ. Giá trị lạ
+  /// coi là đã xuất bản để bài không tự biến mất.
+  static PostStatus parse(Object? value) {
+    for (final s in values) {
+      if (s.name == value || s.label == value) return s;
+    }
+    return published;
+  }
+
+  static PostStatus fromLabel(String? label) => parse(label);
 }
 
 /// Bài viết cẩm nang (do admin quản lý) hoặc bài cộng đồng ([isCommunity]).
@@ -19,53 +28,59 @@ class Post {
     required this.id,
     required this.title,
     required this.author,
-    required this.date,
     required this.summary,
     required this.content,
     required this.categories,
     this.imageUrl,
     this.authorId,
-    this.createdAt,
+    DateTime? createdAt,
+    DateTime? updatedAt,
     this.status = PostStatus.published,
     this.isLiked = false,
-    this.likeCount = 124,
-    this.isBookMarked = false,
+    this.likeCount = 0,
+    this.isBookmarked = false,
     this.isCommunity = false,
-  });
+  }) : createdAt = createdAt ?? DateTime.now(),
+       updatedAt = updatedAt ?? createdAt ?? DateTime.now();
 
   final String id;
   final String title;
   final String author;
 
-  /// `null` với dữ liệu mẫu; bằng `ProfileProvider.userId` với bài do người
-  /// dùng hiện tại đăng.
+  /// `null` với bài mẫu.
   final String? authorId;
-  final String date;
   final String summary;
   final String content;
   final List<String> categories;
   final String? imageUrl;
-
-  /// Dùng để sắp xếp (mới nhất trước) khi đọc từ Firestore.
-  final DateTime? createdAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
   final PostStatus status;
   final bool isCommunity;
 
   bool isLiked;
+
+  /// Bản Firestore luôn bằng số phần tử `likedBy`.
   int likeCount;
-  bool isBookMarked;
+  bool isBookmarked;
 
   bool get isPublished => status == PostStatus.published;
+
+  /// Ngày đăng, dạng `dd/MM/yyyy`.
+  String get createdLabel => formatDate(createdAt);
+
+  /// Ngày sửa gần nhất, dạng `dd/MM/yyyy`.
+  String get updatedLabel => formatDate(updatedAt);
 
   Post copyWith({
     String? title,
     String? author,
-    String? date,
     String? summary,
     String? content,
     List<String>? categories,
     String? imageUrl,
     PostStatus? status,
+    DateTime? updatedAt,
   }) {
     return Post(
       id: id,
@@ -73,7 +88,7 @@ class Post {
       author: author ?? this.author,
       authorId: authorId,
       createdAt: createdAt,
-      date: date ?? this.date,
+      updatedAt: updatedAt ?? this.updatedAt,
       summary: summary ?? this.summary,
       content: content ?? this.content,
       categories: categories ?? this.categories,
@@ -81,46 +96,50 @@ class Post {
       status: status ?? this.status,
       isLiked: isLiked,
       likeCount: likeCount,
-      isBookMarked: isBookMarked,
+      isBookmarked: isBookmarked,
       isCommunity: isCommunity,
     );
   }
 
-  /// Không gồm lượt thích/lưu theo người dùng (lưu ở `likedBy`,
-  /// `bookmarkedBy`, do PostProvider quản lý).
+  /// Không gồm `likedBy`, `bookmarkedBy`, `likeCount`: PostProvider ghi các
+  /// trường này riêng để không đè lượt thích thật.
   Map<String, dynamic> toMap() => {
-        'title': title,
-        'author': author,
-        'authorId': authorId,
-        'date': date,
-        'summary': summary,
-        'content': content,
-        'categories': categories,
-        'imageUrl': imageUrl,
-        'status': status.name,
-        'isCommunity': isCommunity,
-        'likeCount': likeCount,
-        'createdAt': createdAt,
-      };
+    'title': title,
+    'author': author,
+    'authorId': authorId,
+    'summary': summary,
+    'content': content,
+    'categories': categories,
+    'imageUrl': imageUrl,
+    'status': status.name,
+    'isCommunity': isCommunity,
+    'createdAt': createdAt,
+    'updatedAt': updatedAt,
+  };
 
-  static Post fromMap(Map<String, dynamic> m) => Post(
-        id: '${m['id']}',
-        title: '${m['title'] ?? ''}',
-        author: '${m['author'] ?? ''}',
-        authorId: m['authorId'] as String?,
-        date: '${m['date'] ?? ''}',
-        summary: '${m['summary'] ?? ''}',
-        content: '${m['content'] ?? ''}',
-        categories: m['categories'] is List
-            ? (m['categories'] as List).map((e) => '$e').toList()
-            : const [],
-        imageUrl: m['imageUrl'] as String?,
-        createdAt: m['createdAt'] is DateTime ? m['createdAt'] as DateTime : null,
-        status: PostStatus.values.firstWhere(
-          (s) => s.name == m['status'],
-          orElse: () => PostStatus.published,
-        ),
-        isCommunity: m['isCommunity'] == true,
-        likeCount: (m['likeCount'] as num?)?.toInt() ?? 0,
-      );
+  /// Dữ liệu cũ: không có `createdAt` thì lấy từ `date` (`dd/MM/yyyy`),
+  /// `likeCount` tính lại từ `likedBy` nếu có mảng này.
+  static Post fromMap(Map<String, dynamic> m) {
+    final createdAt =
+        readDate(m['createdAt']) ??
+        parseVietnameseDate(m['date'] as String?) ??
+        DateTime.fromMillisecondsSinceEpoch(0);
+    return Post(
+      id: '${m['id']}',
+      title: '${m['title'] ?? ''}',
+      author: '${m['author'] ?? ''}',
+      authorId: m['authorId'] as String?,
+      summary: '${m['summary'] ?? ''}',
+      content: '${m['content'] ?? ''}',
+      categories: readStringList(m['categories']),
+      imageUrl: m['imageUrl'] as String?,
+      createdAt: createdAt,
+      updatedAt: readDate(m['updatedAt']) ?? createdAt,
+      status: PostStatus.parse(m['status']),
+      isCommunity: m['isCommunity'] == true,
+      likeCount: m['likedBy'] is List
+          ? readStringList(m['likedBy']).toSet().length
+          : (m['likeCount'] as num?)?.toInt() ?? 0,
+    );
+  }
 }

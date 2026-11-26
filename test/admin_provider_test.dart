@@ -87,7 +87,7 @@ void main() {
     });
     final post = posts.articles.firstWhere((p) => p.title == 'Bài mới');
     expect(post.categories, ['Ẩm thực', 'Kinh nghiệm']);
-    expect(post.date, isNotEmpty);
+    expect(post.updatedLabel, isNotEmpty);
   });
 
   test('xoá bài viết xoá luôn bình luận', () {
