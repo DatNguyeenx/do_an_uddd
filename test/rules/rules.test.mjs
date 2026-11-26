@@ -127,6 +127,17 @@ describe('đánh giá', () => {
     await assertSucceeds(updateDoc(doc(db('admin'), 'reviews', '1_lan'), { isHidden: true }));
     await assertSucceeds(deleteDoc(doc(db('admin'), 'reviews', '1_lan')));
   });
+  it('ảnh: tối đa 3 ảnh khi tạo và khi sửa, tác giả thêm bớt được', async () => {
+    const ref = (uid) => doc(db(uid), 'reviews', '1_lan');
+    await assertFails(setDoc(ref('lan'), { ...review('lan'), photos: ['a', 'b', 'c', 'd'] }));
+    await assertFails(setDoc(ref('lan'), { ...review('lan'), photos: 'a' }));
+    await assertSucceeds(setDoc(ref('lan'), { ...review('lan'), photos: ['a', 'b'] }));
+    await assertSucceeds(updateDoc(ref('lan'), { photos: ['a', 'b', 'c'] }));
+    await assertSucceeds(updateDoc(ref('lan'), { photos: [] }));
+    await assertFails(updateDoc(ref('lan'), { photos: ['a', 'b', 'c', 'd'] }));
+    await assertFails(updateDoc(ref('binh'), { photos: ['x'] }));
+    await assertSucceeds(setDoc(doc(db('binh'), 'reviews', '1_binh'), review('binh')));
+  });
   it('tài khoản bị khoá không đánh giá được', async () => {
     await assertFails(setDoc(doc(db('khoa'), 'reviews', '1_khoa'), review('khoa')));
   });

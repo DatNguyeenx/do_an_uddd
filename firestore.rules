@@ -106,6 +106,12 @@ service cloud.firestore {
     match /reviews/{reviewId} {
       allow read: if true;
 
+      function validPhotos() {
+        return !('photos' in request.resource.data)
+          || (request.resource.data.photos is list
+            && request.resource.data.photos.size() <= 3);
+      }
+
       allow create: if isAdmin()
         || (isActive()
           && request.resource.data.authorId == request.auth.uid
@@ -113,14 +119,16 @@ service cloud.firestore {
           && request.resource.data.stars is int
           && request.resource.data.stars >= 1
           && request.resource.data.stars <= 5
-          && request.resource.data.isHidden == false);
+          && request.resource.data.isHidden == false
+          && validPhotos());
 
       allow update: if isAdmin()
         || (isActive()
           && resource.data.authorId == request.auth.uid
-          && changedOnly(['stars', 'content', 'author'])
+          && changedOnly(['stars', 'content', 'author', 'photos'])
           && request.resource.data.stars >= 1
-          && request.resource.data.stars <= 5);
+          && request.resource.data.stars <= 5
+          && validPhotos());
 
       allow delete: if isAdmin()
         || (isActive() && resource.data.authorId == request.auth.uid);
