@@ -160,6 +160,29 @@ class Place {
     );
   }
 
+  /// Gắn lại id tỉnh/loại hình, kể cả đặt về `null` (copyWith không làm
+  /// được việc này).
+  Place withTaxonomyIds(String? provinceId, String? categoryId) => Place(
+    id: id,
+    name: name,
+    provinceId: provinceId,
+    categoryId: categoryId,
+    location: location,
+    category: category,
+    rating: rating,
+    reviewCount: reviewCount,
+    description: description,
+    imageUrl: imageUrl,
+    address: address,
+    lat: lat,
+    lng: lng,
+    isHidden: isHidden,
+    sourceUrl: sourceUrl,
+    imageCredits: imageCredits,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  );
+
   /// Không gồm `createdAt`, `updatedAt` (PlaceProvider ghi theo từng thao tác).
   Map<String, dynamic> toMap() => {
     'name': name,
