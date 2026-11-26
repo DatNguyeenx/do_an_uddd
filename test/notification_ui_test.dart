@@ -52,6 +52,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('Thông báo'), findsNothing);
+    await tester.tap(find.text('Khám phá').last);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Thông báo'), findsNothing);
+  });
+
+  testWidgets('Tab Khám phá có chuông khi đã đăng nhập', (tester) async {
+    _phoneSize(tester);
+    await _login(tester);
+    expect(find.byTooltip('Thông báo'), findsOneWidget);
   });
 
   testWidgets('Chuông hiện số chưa đọc, bấm thông báo mở đúng bài viết',
