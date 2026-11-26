@@ -224,6 +224,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PhotoViewerPage), findsOneWidget);
     expect(find.text('2/6'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('2/6')).style?.color, Colors.white);
     await tester.fling(find.byType(PageView), const Offset(-400, 0), 1500);
     await tester.pumpAndSettle();
     expect(find.text('3/6'), findsOneWidget);

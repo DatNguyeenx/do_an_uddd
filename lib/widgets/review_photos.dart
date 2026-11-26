@@ -298,7 +298,10 @@ class _PhotoViewerPageState extends State<PhotoViewerPage> {
         appBar: AppBar(
           backgroundColor: Colors.black,
           foregroundColor: Colors.white,
-          title: Text('${_index + 1}/${widget.photos.length}'),
+          title: Text(
+            '${_index + 1}/${widget.photos.length}',
+            style: const TextStyle(color: Colors.white, fontSize: 18),
+          ),
         ),
         body: PageView.builder(
           controller: _controller,
