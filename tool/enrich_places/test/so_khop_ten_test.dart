@@ -48,15 +48,23 @@ void main() {
       expect(trungTen('Đà Lạt', 'Da Lat'), isTrue);
     });
 
-    test('tên có tiền tố khớp khá cao nhưng dưới 1', () {
+    test('chỉ khớp phần lõi thì dưới ngưỡng 0,85 (cần người xem)', () {
       final d = diemTen('Biển Nha Trang', 'Nha Trang');
-      expect(d, greaterThanOrEqualTo(0.85));
-      expect(d, lessThan(1));
+      expect(d, greaterThanOrEqualTo(0.75));
+      expect(d, lessThan(0.85));
+      expect(diemTen('Vịnh Hạ Long', 'Vịnh Hạ Long'),
+          greaterThan(diemTen('Vịnh Hạ Long', 'Hạ Long')));
+    });
+
+    test('cùng chữ khác dấu bị trừ điểm, không tính là trùng hẳn', () {
+      expect(diemTen('Đông Hồ', 'đồng hồ'), lessThan(diemTen('Đông Hồ', 'Đông Hồ')));
+      expect(trungTen('Đông Hồ', 'đồng hồ'), isFalse);
+      expect(trungTen('Đông Hồ', 'Dong Ho'), isTrue);
     });
 
     test('tên ghép nhiều vế khớp được từng vế', () {
-      expect(diemTen('Tam Cốc - Bích Động', 'Tam Cốc'), greaterThan(0.8));
-      expect(diemTen('Côn Sơn - Kiếp Bạc', 'Kiếp Bạc'), greaterThan(0.8));
+      expect(diemTen('Tam Cốc - Bích Động', 'Tam Cốc'), closeTo(0.8, 0.01));
+      expect(diemTen('Côn Sơn - Kiếp Bạc', 'Kiếp Bạc'), closeTo(0.8, 0.01));
     });
 
     test('tên khác hẳn thì điểm thấp', () {
@@ -65,7 +73,7 @@ void main() {
     });
 
     test('sai chính tả nhỏ vẫn khớp', () {
-      expect(diemTen('Thác Datanla', 'Thác Đatanla'), 1);
+      expect(diemTen('Thác Datanla', 'Thác Đatanla'), greaterThan(0.95));
       expect(diemTen('Bà Nà Hills', 'Ba Na Hill'), greaterThan(0.85));
     });
 
