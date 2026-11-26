@@ -84,18 +84,38 @@ Future<void> main(List<String> args) async {
   final batDau = DateTime.now();
   for (final (i, d) in ds.indexed) {
     stdout.write('[${i + 1}/${ds.length}] ${d.id} ${d.ten} … ');
-    try {
-      final k = await lg.xuLy(d);
+    Map<String, dynamic>? k;
+    Object? loi;
+    // Bị giới hạn lâu thì nghỉ rồi làm lại địa danh này (phần đã có trong
+    // cache không gọi lại), tối đa 3 lần.
+    for (var lan = 0; lan < 3 && k == null; lan++) {
+      try {
+        k = await lg.xuLy(d);
+      } on LoiMangTamThoi catch (e) {
+        loi = e;
+        if (lan < 2) {
+          stderr.writeln('  … $e, nghỉ 120s rồi làm lại địa danh này');
+          await Future<void>.delayed(const Duration(seconds: 120));
+        }
+      } catch (e, st) {
+        loi = e;
+        stderr.writeln('$e\n$st');
+        break;
+      }
+    }
+    if (k != null) {
       ketQua.add(k);
       final wd = k['wikidata'] as Map?;
       stdout.writeln('${k['doTinCay']} ${wd?['qid'] ?? ''}');
-    } catch (e, st) {
-      stdout.writeln('LỖI');
-      stderr.writeln('$e\n$st');
+    } else {
+      final e = loi;
+      final laMang = e is LoiMangTamThoi;
+      stdout.writeln(laMang ? 'LỖI MẠNG' : 'LỖI');
       ketQua.add({
         'id': d.id,
         'name': d.ten,
-        'doTinCay': 'khong_tim_thay',
+        // Không ghi "khong_tim_thay": chưa tra được thì không kết luận.
+        'doTinCay': laMang ? 'loi_mang' : 'loi_cong_cu',
         'diem': 0,
         'wikidata': null,
         'ungVien': [],
@@ -110,7 +130,7 @@ Future<void> main(List<String> args) async {
           'description': {'cu': d.moTa, 'deXuat': null, 'thamKhao': null},
         },
         'canhBao': [
-          {'ma': 'LOI_CONG_CU', 'noiDung': '$e'},
+          {'ma': laMang ? 'LOI_MANG' : 'LOI_CONG_CU', 'noiDung': '$e'},
         ],
       });
     }

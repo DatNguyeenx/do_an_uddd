@@ -48,6 +48,8 @@ class CanhBao {
 /// Mô tả ngắn từng mã cảnh báo (dùng trong báo cáo Markdown).
 const Map<String, String> moTaCanhBao = {
   'KHONG_TIM_THAY': 'Không tìm thấy thực thể Wikidata phù hợp',
+  'LOI_MANG': 'Wikimedia giới hạn tốc độ, chưa tra xong (chạy lại)',
+  'LOI_CONG_CU': 'Công cụ gặp lỗi khi xử lý địa danh này',
   'NHIEU_KET_QUA': 'Có nhiều ứng viên điểm sát nhau',
   'TEN_KHONG_KHOP_HAN': 'Tên trên Wikidata khác tên trong app',
   'KHOP_NOI_BAO_QUANH': 'Khớp vào thành phố/huyện bao quanh, không phải chính địa danh',

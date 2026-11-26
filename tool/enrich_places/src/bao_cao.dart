@@ -11,6 +11,8 @@ const _nhanDoTinCay = {
   'trung_binh': 'Trung bình',
   'thap': 'Thấp',
   'khong_tim_thay': 'Không tìm thấy',
+  'loi_mang': 'Lỗi mạng (chạy lại)',
+  'loi_cong_cu': 'Lỗi công cụ',
 };
 
 /// Mã cảnh báo chỉ mang tính thông tin, không cần người xem.

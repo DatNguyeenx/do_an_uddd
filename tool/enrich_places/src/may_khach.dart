@@ -7,6 +7,15 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+/// Lỗi tạm thời (429, 5xx, mất mạng) còn nguyên sau khi đã thử lại hết lượt.
+class LoiMangTamThoi implements Exception {
+  LoiMangTamThoi(this.uri, this.ma);
+  final Uri uri;
+  final int ma;
+  @override
+  String toString() => 'Lỗi mạng tạm thời $ma từ ${uri.host}';
+}
+
 /// User-Agent chung chung, không chứa thông tin cá nhân.
 const userAgent = 'VietDiDataTool/0.1 (offline data review script; dart-http)';
 
@@ -121,10 +130,13 @@ class MayKhach {
         await Future<void>.delayed(Duration(seconds: 3 * (lan + 1)));
       }
     }
-    // Chỉ cache phản hồi xác định (2xx/4xx), không cache lỗi tạm thời.
-    if (kq!.ma < 500 && kq.ma != 429) {
-      f.writeAsStringSync(jsonEncode(kq.toMap()));
+    // Hết lượt thử mà vẫn bị giới hạn/lỗi máy chủ: báo lỗi thay vì trả về
+    // phản hồi rỗng, để không bị hiểu nhầm thành "không tìm thấy".
+    if (kq!.ma >= 500 || kq.ma == 429) {
+      throw LoiMangTamThoi(uri, kq.ma);
     }
+    // Chỉ cache phản hồi xác định (2xx/4xx).
+    f.writeAsStringSync(jsonEncode(kq.toMap()));
     return kq;
   }
 
