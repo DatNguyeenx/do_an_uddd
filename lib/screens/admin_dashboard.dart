@@ -428,6 +428,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
     decoration: _cardDecoration(),
     child: Flex(
       direction: phone ? Axis.vertical : Axis.horizontal,
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: phone
           ? CrossAxisAlignment.stretch
           : CrossAxisAlignment.center,
@@ -437,6 +438,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
           const SizedBox(width: 14),
         ],
         Flexible(
+          flex: phone ? 0 : 1,
           fit: phone ? FlexFit.loose : FlexFit.tight,
           child: Text(
             data.isFirstSeed
