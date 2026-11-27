@@ -9,6 +9,7 @@ import '../provider/place_provider.dart';
 import '../provider/post_provider.dart';
 import '../provider/profile_provider.dart';
 import '../services/image_upload_service.dart';
+import '../services/write_errors.dart';
 
 class PhoneNumberFormatter extends TextInputFormatter {
   @override
@@ -68,13 +69,23 @@ class _EditProfilePageState extends State<EditProfilePage> {
       final newName = _nameController.text.trim();
 
       setState(() => _saving = true);
-      final saved = await context.read<AccountProvider>().updateInfo(
-            userId,
-            name: newName,
-            email: _emailController.text,
-            phone: _phoneController.text,
-            avatarUrl: _avatarUrl ?? '',
-          );
+      final bool saved;
+      try {
+        saved = await context.read<AccountProvider>().updateInfo(
+              userId,
+              name: newName,
+              email: _emailController.text,
+              phone: _phoneController.text,
+              avatarUrl: _avatarUrl ?? '',
+            );
+      } catch (e) {
+        if (!mounted) return;
+        setState(() => _saving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(WriteErrors.message(e))),
+        );
+        return;
+      }
       if (!mounted) return;
       setState(() => _saving = false);
       if (!saved) {
@@ -473,7 +484,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 controller: _usernameController,
                 icon: Icons.alternate_email,
                 inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9_]')),
+                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9_.]')),
                   LengthLimitingTextInputFormatter(20),
                 ],
                 validator: (value) {
@@ -483,7 +494,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
                   final cleanUsername = value.trim().replaceAll('@', '');
 
-                  if (!RegExp(r'^[a-zA-Z0-9_]+$').hasMatch(cleanUsername)) {
+                  if (!RegExp(r'^[a-zA-Z0-9_.]+$').hasMatch(cleanUsername)) {
                     return 'Không được chứa khoảng trắng hoặc ký tự đặc biệt';
                   }
 
@@ -511,12 +522,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     ? null
                     : 'Email đăng nhập không thể đổi trong ứng dụng',
                 validator: (value) {
+                  // Email đăng nhập không sửa được thì không cần kiểm tra.
+                  if (!context.read<AccountProvider>().canChangeEmail) {
+                    return null;
+                  }
                   if (value == null || value.trim().isEmpty) {
                     return 'Vui lòng nhập email';
                   }
-                  final emailRegExp = RegExp(
-                    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                  );
+                  final emailRegExp = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
                   if (!emailRegExp.hasMatch(value.trim())) {
                     return 'Định dạng email không hợp lệ';
                   }
