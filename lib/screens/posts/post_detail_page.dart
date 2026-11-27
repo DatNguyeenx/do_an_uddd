@@ -1,52 +1,64 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../constants/app_colors.dart';
+import '../../models/post.dart';
 import '../../provider/comment_provider.dart';
 import '../../provider/post_provider.dart';
 import '../../services/community_share_service.dart';
 import '../../services/session_service.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/app_network_image.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/post_tile.dart';
+import '../../widgets/user_avatar.dart';
 import 'comments_sheet.dart';
 
+/// Đọc trọn một bài cẩm nang hoặc bài cộng đồng, kèm thích, lưu, bình luận.
 class PostDetailPage extends StatelessWidget {
+  const PostDetailPage({super.key, required this.postId});
+
   final String postId;
 
-  const PostDetailPage({super.key, required this.postId});
+  void _requireLogin(BuildContext context, String action, VoidCallback run) {
+    if (SessionService.requireLogin(context, action: action)) run();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final postProvider = Provider.of<PostProvider>(context);
-
-    final post = postProvider.byId(postId);
+    final posts = context.watch<PostProvider>();
+    final post = posts.byId(postId);
     if (post == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Center(child: Text('Bài viết không còn tồn tại.')),
+        body: const Padding(
+          padding: EdgeInsets.all(AppSpace.lg),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: EmptyState(
+              icon: Icons.article_outlined,
+              title: 'Bài viết không còn tồn tại.',
+              message: 'Bài có thể đã bị tác giả xoá hoặc bị ẩn.',
+            ),
+          ),
+        ),
       );
     }
 
+    final palette = context.palette;
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        foregroundColor: AppColors.textPrimary,
         actions: [
           IconButton(
-            icon: Icon(
-              post.isBookmarked
-                  ? Icons.bookmark_rounded
-                  : Icons.bookmark_border_rounded,
-              color: post.isBookmarked
-                  ? AppColors.primary
-                  : AppColors.textPrimary,
+            tooltip: post.isBookmarked ? 'Bỏ lưu' : 'Lưu bài',
+            isSelected: post.isBookmarked,
+            color: post.isBookmarked ? palette.primary : null,
+            icon: const Icon(Icons.bookmark_border_rounded),
+            selectedIcon: const Icon(Icons.bookmark_rounded),
+            onPressed: () => _requireLogin(
+              context,
+              'lưu bài viết',
+              () => posts.toggleBookmark(post.id),
             ),
-            onPressed: () {
-              if (SessionService.requireLogin(context, action: 'lưu bài viết')) {
-                postProvider.toggleBookmark(post.id);
-              }
-            },
           ),
           IconButton(
             tooltip: 'Chia sẻ',
@@ -54,202 +66,208 @@ class PostDetailPage extends StatelessWidget {
             onPressed: () => CommunityShareService.sharePost(
               context: context,
               title: post.title,
-              content: post.summary,
+              content: post.isCommunity ? post.content : post.summary,
             ),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (post.imageUrl != null) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: AppNetworkImage(
-                  post.imageUrl,
-                  height: 200,
-                  width: double.infinity,
-                  icon: Icons.article_outlined,
-                ),
-              ),
-              const SizedBox(height: 18),
-            ],
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: (post.categories.isNotEmpty
-                      ? post.categories
-                      : ['EXPERIENCE'])
-                  .map((category) {
-                return Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.accent,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    category.toUpperCase(),
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              post.title,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-                height: 1.3,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: AppColors.primary,
-                  child: Text(
-                    post.author.isNotEmpty ? post.author[0] : 'A',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      post.author,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    Text(
-                      'Cập nhật ngày ${post.updatedLabel}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            const Divider(height: 1, color: AppColors.border),
-            const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.circular(12),
-                border: const Border(
-                  left: BorderSide(color: AppColors.primary, width: 4),
-                ),
-              ),
-              child: Text(
-                post.summary,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontStyle: FontStyle.italic,
-                  color: AppColors.textSecondary,
-                  height: 1.5,
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              post.content,
-              style: const TextStyle(
-                fontSize: 15,
-                height: 1.8,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.lg,
+          AppSpace.sm,
+          AppSpace.lg,
+          AppSpace.xl,
+        ),
+        children: [_PostBody(post: post)],
+      ),
+      bottomNavigationBar: _PostActionBar(
+        post: post,
+        onLike: () => _requireLogin(
+          context,
+          'thích bài viết',
+          () => posts.toggleLike(post.id),
         ),
       ),
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -4),
+    );
+  }
+}
+
+class _PostBody extends StatelessWidget {
+  const _PostBody({required this.post});
+
+  final Post post;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final text = context.text;
+    final image = post.imageUrl;
+    final showSummary = !post.isCommunity && post.summary.trim().isNotEmpty;
+    final meta = post.isCommunity
+        ? 'Đăng ngày ${post.createdLabel}'
+        : 'Cập nhật ngày ${post.updatedLabel} · '
+              '${PostTile.readingMinutes(post.content)} phút đọc';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (image != null && image.isNotEmpty) ...[
+          AspectRatio(
+            aspectRatio: 16 / 9,
+            child: AppNetworkImage(
+              image,
+              icon: Icons.article_outlined,
+              borderRadius: AppRadius.lgAll,
+            ),
+          ),
+          const Gap(AppSpace.lg),
+        ],
+        if (post.categories.isNotEmpty) ...[
+          Wrap(
+            spacing: AppSpace.xs + 2,
+            runSpacing: AppSpace.xs,
+            children: [
+              for (final category in post.categories) _CategoryTag(category),
+            ],
+          ),
+          const Gap(AppSpace.md),
+        ],
+        Text(post.title, style: text.headlineSmall),
+        const Gap(AppSpace.lg),
+        Row(
+          children: [
+            UserAvatar(name: post.author),
+            const Gap(AppSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(post.author, style: text.titleSmall),
+                  Text(
+                    meta,
+                    style: text.labelSmall!.copyWith(color: palette.textMuted),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
+        const Gap(AppSpace.lg),
+        const Divider(),
+        const Gap(AppSpace.lg),
+        if (showSummary) ...[
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: palette.surfaceMuted,
+              borderRadius: AppRadius.mdAll,
+              border: Border(
+                left: BorderSide(color: palette.primary, width: AppSpace.xs),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpace.lg),
+              child: Text(
+                post.summary,
+                style: text.bodyLarge!.copyWith(
+                  fontStyle: FontStyle.italic,
+                  color: palette.textSecondary,
+                ),
+              ),
+            ),
+          ),
+          const Gap(AppSpace.lg),
+        ],
+        Text(post.content, style: text.bodyLarge!.copyWith(height: 1.7)),
+      ],
+    );
+  }
+}
+
+class _CategoryTag extends StatelessWidget {
+  const _CategoryTag(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.primaryContainer,
+        borderRadius: AppRadius.smAll,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.sm,
+          vertical: 2,
+        ),
+        child: Text(
+          label,
+          style: context.text.labelSmall!.copyWith(
+            color: palette.onPrimaryContainer,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PostActionBar extends StatelessWidget {
+  const _PostActionBar({required this.post, required this.onLike});
+
+  final Post post;
+  final VoidCallback onLike;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final comments = context.watch<CommentProvider>().getCommentCount(post.id);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.surface,
+        border: Border(top: BorderSide(color: palette.border)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.sm,
+            vertical: AppSpace.sm,
+          ),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: AppSpace.xs,
+            children: [
+              Tooltip(
+                message: post.isLiked ? 'Bỏ thích' : 'Thích',
+                child: TextButton.icon(
+                  onPressed: onLike,
+                  style: TextButton.styleFrom(
+                    foregroundColor: post.isLiked
+                        ? palette.danger
+                        : palette.textSecondary,
+                  ),
                   icon: Icon(
-                    post.isLiked ? Icons.favorite : Icons.favorite_border,
-                    color: AppColors.danger,
+                    post.isLiked
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
                   ),
-                  onPressed: () {
-                    if (SessionService.requireLogin(context, action: 'thích bài viết')) {
-                      postProvider.toggleLike(post.id);
-                    }
-                  },
-                ),
-                Text(
-                  '${post.likeCount} Yêu thích',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-            ElevatedButton.icon(
-              onPressed: () {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) => CommentsBottomSheet(postId: post.id),
-                );
-              },
-              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
-              label: Consumer<CommentProvider>(
-                builder: (context, commentProvider, child) {
-                  final count = commentProvider.getCommentCount(post.id);
-                  return Text('Bình luận ${count > 0 ? '($count)' : ''}');
-                },
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  label: Text('${post.likeCount} lượt thích'),
                 ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpace.sm),
+                child: FilledButton.icon(
+                  onPressed: () => showCommentsSheet(context, post.id),
+                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+                  label: Text(
+                    comments > 0 ? 'Bình luận ($comments)' : 'Bình luận',
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
