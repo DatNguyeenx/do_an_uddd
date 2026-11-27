@@ -92,10 +92,15 @@ class _StarBar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(
             children: [
-              Text(
-                '$stars',
-                style: context.text.labelSmall!.copyWith(
-                  color: palette.textMuted,
+              // Cố định bề rộng số để 5 thanh bắt đầu thẳng hàng ("1" hẹp hơn "5").
+              SizedBox(
+                width: MediaQuery.textScalerOf(context).scale(AppSpace.sm),
+                child: Text(
+                  '$stars',
+                  textAlign: TextAlign.center,
+                  style: context.text.labelSmall!.copyWith(
+                    color: palette.textMuted,
+                  ),
                 ),
               ),
               const Gap(AppSpace.sm),
