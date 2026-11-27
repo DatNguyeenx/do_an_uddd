@@ -40,7 +40,7 @@ Post _post({String? imageUrl, bool liked = false}) => Post(
   imageUrl: imageUrl,
   isLiked: liked,
   likeCount: liked ? 3 : 2,
-  createdAt: DateTime(2026, 9, 1),
+  createdAt: DateTime(2026, 9),
 );
 
 Future<void> _pump(
@@ -418,7 +418,7 @@ void main() {
           ),
           Row(
             children: [
-              FeaturedPlaceCard(place: _place, onTap: () {}, width: 250),
+              FeaturedPlaceCard(place: _place, onTap: () {}),
             ],
           ),
           PostTile(post: _post(), onTap: () {}),

@@ -5,9 +5,9 @@ import 'package:do_an/screens/notifications_page.dart';
 import 'package:do_an/screens/posts_detail_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 import 'support/app_navigation.dart';
-import 'package:provider/provider.dart';
 
 void _phoneSize(WidgetTester tester) {
   tester.view.physicalSize = const Size(1080, 2400);
@@ -155,6 +155,6 @@ void main() {
         '5 phút trước');
     expect(timeAgo(now.subtract(const Duration(hours: 3)), now: now),
         '3 giờ trước');
-    expect(timeAgo(DateTime(2026, 11, 1), now: now), '01/11/2026');
+    expect(timeAgo(DateTime(2026, 11), now: now), '01/11/2026');
   });
 }

@@ -5,8 +5,8 @@ import '../constants/app_colors.dart';
 import '../models/place.dart';
 import '../provider/checkin_provider.dart';
 import '../provider/place_provider.dart';
-import '../utils/text_utils.dart';
 import '../services/session_service.dart';
+import '../utils/text_utils.dart';
 import '../widgets/app_network_image.dart';
 
 class CheckInPage extends StatefulWidget {

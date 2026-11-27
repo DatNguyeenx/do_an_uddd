@@ -6,9 +6,9 @@ import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../models/review.dart';
 import '../services/image_upload_service.dart';
+import '../theme/app_palette.dart';
 import 'app_network_image.dart';
 import 'image_picker_field.dart';
-import '../theme/app_palette.dart';
 
 /// Chọn tối đa [Review.maxPhotos] ảnh cho đánh giá; mỗi ảnh được tải lên
 /// ngay khi chọn, [onChanged] nhận danh sách link đã tải xong.

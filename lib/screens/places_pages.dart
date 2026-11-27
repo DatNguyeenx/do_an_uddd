@@ -9,18 +9,18 @@ import '../provider/checkin_provider.dart';
 import '../provider/place_provider.dart';
 import '../provider/profile_provider.dart';
 import '../provider/user_location_provider.dart';
+import '../services/link_launcher.dart';
+import '../services/session_service.dart';
+import '../theme/app_palette.dart';
 import '../utils/distance.dart';
+import '../utils/external_links.dart';
 import '../utils/text_utils.dart';
 import '../widgets/app_network_image.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/rating_stars.dart';
 import '../widgets/review_photos.dart';
 import 'checkin_page.dart';
-import '../services/link_launcher.dart';
-import '../services/session_service.dart';
-import '../utils/external_links.dart';
 import 'map_screen.dart';
-import '../theme/app_palette.dart';
 
 void _openPlace(BuildContext context, Place place) => Navigator.push(
       context,
@@ -1193,7 +1193,7 @@ class _ReviewTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                RatingStars(rating: review.stars.toDouble(), size: 16),
+                RatingStars(rating: review.stars.toDouble()),
                 if (isMine)
                   IconButton(
                     tooltip: 'Xóa đánh giá của bạn',

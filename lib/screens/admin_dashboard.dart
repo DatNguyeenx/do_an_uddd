@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../constants/app_colors.dart';
 import '../data/places_data.dart';
 import '../provider/account_provider.dart';
 import '../provider/admin_provider.dart';
@@ -9,7 +10,6 @@ import '../services/session_service.dart';
 import '../widgets/image_picker_field.dart';
 import 'admin/statistics_tab.dart';
 import 'admin/widgets/migration_card.dart';
-import '../constants/app_colors.dart';
 
 const _teal = AppColors.primary;
 const _ink = AppColors.textPrimary;
@@ -406,7 +406,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
           Wrap(
             spacing: 16,
             runSpacing: 16,
-            crossAxisAlignment: WrapCrossAlignment.start,
             children: [
               SizedBox(
                 width: w > 900 ? (w - 16) * .57 : w,
@@ -1433,9 +1432,9 @@ class _ManagerPageState extends State<_ManagerPage> {
       case 'Tài khoản':
         data.toggle(r, on: 'Hoạt động', off: 'Đã khóa');
       case 'Bài viết':
-        data.toggle(r, on: 'Đã xuất bản', off: 'Đã ẩn');
+        data.toggle(r, on: 'Đã xuất bản');
       default:
-        data.toggle(r, on: 'Đang hiển thị', off: 'Đã ẩn');
+        data.toggle(r);
     }
   }
 

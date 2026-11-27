@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../constants/app_colors.dart';
-import 'package:provider/provider.dart';
 import '../provider/checkin_provider.dart';
 import '../provider/place_provider.dart';
 import '../provider/post_provider.dart';
@@ -69,7 +69,7 @@ class ProfileScreen extends StatelessWidget {
                       onForegroundImageError:
                           profile.avatarUrl == null ? null : (_, _) {},
                       backgroundColor: AppColors.accent,
-                      child: Icon(
+                      child: const Icon(
                         Icons.person,
                         size: 58,
                         color: AppColors.primary,
@@ -103,7 +103,7 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: 18),
               Text(
                 profile.name,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -112,7 +112,7 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 profile.email,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,
                 ),

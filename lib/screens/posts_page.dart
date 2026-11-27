@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../constants/app_colors.dart';
 import '../models/post.dart';
 import '../provider/post_provider.dart';
 import '../services/session_service.dart';
 import '../widgets/notification_bell.dart';
 import 'posts_detail_page.dart';
-import '../constants/app_colors.dart';
 
 class PostsPage extends StatefulWidget {
   const PostsPage({super.key});
@@ -126,7 +126,7 @@ class _PostsPageState extends State<PostsPage> {
       final matchesCategory = _selectedCategories.isEmpty ||
           _selectedCategories.contains('Tất cả') ||
           post.categories.any(
-            (cat) => _selectedCategories.contains(cat),
+            _selectedCategories.contains,
           );
 
       final query = _searchQuery.trim().toLowerCase();
@@ -142,15 +142,14 @@ class _PostsPageState extends State<PostsPage> {
       body: CustomScrollView(
         slivers: [
           // AppBar
-          SliverAppBar(
+          const SliverAppBar(
             floating: true,
             pinned: true,
-            snap: false,
             elevation: 0,
             scrolledUnderElevation: 1.0,
             backgroundColor: Colors.white,
             titleSpacing: 20,
-            title: const Text(
+            title: Text(
               'Khám Phá Bài Viết',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -161,8 +160,8 @@ class _PostsPageState extends State<PostsPage> {
               ),
             ),
             actions: [
-              const NotificationBell(color: AppColors.textSecondary),
-              const SizedBox(width: 8),
+              NotificationBell(color: AppColors.textSecondary),
+              SizedBox(width: 8),
             ],
           ),
 
@@ -193,7 +192,7 @@ class _PostsPageState extends State<PostsPage> {
                                 size: 18,
                                 color: AppColors.textMuted,
                               ),
-                              onPressed: () => _searchController.clear(),
+                              onPressed: _searchController.clear,
                             )
                           : null,
                       filled: true,
@@ -326,7 +325,7 @@ class _PostsPageState extends State<PostsPage> {
 
           // Danh sách bài viết hoặc trạng thái trống.
           filteredPosts.isEmpty
-              ? SliverFillRemaining(
+              ? const SliverFillRemaining(
                       hasScrollBody: false,
                       child: Center(
                         child: Column(
@@ -337,8 +336,8 @@ class _PostsPageState extends State<PostsPage> {
                               size: 64,
                               color: AppColors.border,
                             ),
-                            const SizedBox(height: 12),
-                            const Text(
+                            SizedBox(height: 12),
+                            Text(
                               'Không tìm thấy bài viết nào',
                               style: TextStyle(
                                 fontSize: 15,

@@ -16,7 +16,7 @@ import 'remote_store.dart';
 /// Mục mẫu đã có trên Firestore thì giữ phần người dùng/admin đã thay đổi:
 /// lượt thích, lượt lưu, trạng thái bài, ẩn/hiện địa danh và đánh giá.
 class SeedService {
-  static final _base = DateTime(2026, 9, 1);
+  static final _base = DateTime(2026, 9);
 
   /// Thời điểm giả để giữ đúng thứ tự dữ liệu mẫu khi sắp xếp theo
   /// `createdAt` (mục đầu danh sách là mới nhất).

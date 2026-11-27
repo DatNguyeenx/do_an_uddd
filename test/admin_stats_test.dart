@@ -83,7 +83,7 @@ void main() {
       postId: 'c2',
       author: 'D',
       content: '',
-      createdAt: DateTime(2026, 10, 1),
+      createdAt: DateTime(2026, 10),
     ),
   ];
 

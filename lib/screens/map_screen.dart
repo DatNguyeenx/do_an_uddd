@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
+import '../config/map_config.dart';
 import '../constants/app_colors.dart';
 import '../services/geocoding_service.dart';
-import '../config/map_config.dart';
 import '../services/route_planner.dart';
 import '../services/routes_service.dart';
 import 'route_point_picker.dart';
@@ -338,11 +338,9 @@ class _MapScreenState extends State<MapScreen> {
               onStyleLoadedCallback: _onStyleLoaded,
               onMapLongClick: (_, point) =>
                   _planner.setDestination(point, 'Điểm đã ghim'),
-              compassEnabled: true,
               compassViewPosition: CompassViewPosition.topRight,
               compassViewMargins: Point(16 * ratio, (top + 200) * ratio),
               attributionEnabled: false,
-              tiltGesturesEnabled: true,
             ),
           Positioned(
             top: 0,

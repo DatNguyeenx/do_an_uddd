@@ -69,7 +69,7 @@ void main() {
     expect(posts.articles.any((p) => p.id == '4'), isFalse, reason: 'bản nháp mẫu');
 
     final first = row('Bài viết', posts.articles.first.title);
-    admin.toggle(first, on: 'Đã xuất bản', off: 'Đã ẩn');
+    admin.toggle(first, on: 'Đã xuất bản');
     expect(posts.byId(first.id)!.status, PostStatus.hidden);
     expect(posts.articles.any((p) => p.id == first.id), isFalse);
   });

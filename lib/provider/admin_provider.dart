@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart';
 import '../models/place.dart';
 import '../models/post.dart';
 import '../services/remote_store.dart';
-import '../services/write_errors.dart';
 import '../services/seed_service.dart';
+import '../services/write_errors.dart';
 import '../utils/text_utils.dart';
 import 'account_provider.dart';
 import 'comment_provider.dart';
@@ -223,7 +223,7 @@ class AdminProvider extends ChangeNotifier {
         final lat = double.tryParse(v('Vĩ độ'));
         final lng = double.tryParse(v('Kinh độ'));
         final base = existing ??
-            Place(
+            const Place(
               id: '',
               name: '',
               location: '',

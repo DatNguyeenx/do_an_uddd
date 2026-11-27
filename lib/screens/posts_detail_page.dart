@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../widgets/comments_bottom_sheet.dart';
+
+import '../constants/app_colors.dart';
 import '../provider/comment_provider.dart';
 import '../provider/post_provider.dart';
 import '../services/community_share_service.dart';
 import '../services/session_service.dart';
 import '../widgets/app_network_image.dart';
-import '../constants/app_colors.dart';
+import '../widgets/comments_bottom_sheet.dart';
 
 class PostDetailPage extends StatelessWidget {
   final String postId;

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('theme sáng dùng đúng màu token và font Be Vietnam Pro', () {
     final theme = AppTheme.light();
-    final p = AppPalette.light;
+    const p = AppPalette.light;
     expect(theme.colorScheme.primary, const Color(0xFF0F766E));
     expect(theme.colorScheme.primaryContainer, const Color(0xFFD3EEE9));
     expect(theme.scaffoldBackgroundColor, const Color(0xFFF5F7F6));
@@ -18,7 +18,7 @@ void main() {
   });
 
   test('AppColors khớp với AppPalette.light', () {
-    final p = AppPalette.light;
+    const p = AppPalette.light;
     expect(AppColors.primary, p.primary);
     expect(AppColors.background, p.background);
     expect(AppColors.surface, p.surface);

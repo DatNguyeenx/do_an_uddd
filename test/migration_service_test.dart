@@ -17,7 +17,7 @@ Future<FakeFirebaseFirestore> legacyDb() async {
   await db.collection('provinces').doc('da-nang').set({'name': 'Đà Nẵng'});
   await db.collection('categories').doc('van-hoa').set({
     'name': 'Văn hóa',
-    'createdAt': Timestamp.fromDate(DateTime(2026, 1, 1)),
+    'createdAt': Timestamp.fromDate(DateTime(2026)),
   });
   await db.collection('destinations').doc('hoi-an').set({
     'name': 'Hội An',
@@ -99,7 +99,7 @@ void main() {
       expect(docs['posts']['p1']['likeCount'], 124);
       expect(docs['posts']['p1']['date'], '05/09/2026');
       expect(docs['categories']['van-hoa']['createdAt'],
-          DateTime(2026, 1, 1).toIso8601String());
+          DateTime(2026).toIso8601String());
       expect(docs['posts']['p1'].containsKey('id'), isFalse);
     });
 

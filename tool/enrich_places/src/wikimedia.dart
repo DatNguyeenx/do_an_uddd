@@ -51,7 +51,7 @@ class ThucThe {
     final uuTien = con.where((c) => c['rank'] == 'preferred').toList();
     if (uuTien.isNotEmpty) return uuTien.first;
     final conHieuLuc = con
-        .where((c) => ((c['qualifiers'] as Map?)?['P582']) == null)
+        .where((c) => (c['qualifiers'] as Map?)?['P582'] == null)
         .toList();
     return conHieuLuc.isNotEmpty ? conHieuLuc.first : con.first;
   }
@@ -91,7 +91,7 @@ class ThucThe {
         for (final c in _cacKhangDinh('P131'))
           if (c['rank'] != 'deprecated')
             if (giaTri(c) case {'id': final String id})
-              (id, ((c['qualifiers'] as Map?)?['P582']) == null),
+              (id, (c['qualifiers'] as Map?)?['P582'] == null),
       ];
 }
 
@@ -272,7 +272,7 @@ class Wikimedia {
     for (final c in [?tot, ...ds.where((c) => c != tot)]) {
       if (c['rank'] == 'deprecated') continue;
       if (ThucThe.giaTri(c) case {'id': final String q}) {
-        kq.add((q, ((c['qualifiers'] as Map?)?['P582']) == null));
+        kq.add((q, (c['qualifiers'] as Map?)?['P582'] == null));
       }
     }
     return kq;
@@ -294,7 +294,7 @@ class Wikimedia {
     final pages = ((r.json['query'] as Map?)?['pages'] as List?) ?? const [];
     if (pages.isEmpty) return null;
     final page = pages.first as Map<String, dynamic>;
-    final info = ((page['imageinfo'] as List?) ?? const []);
+    final info = (page['imageinfo'] as List?) ?? const [];
     if (info.isEmpty) return null;
     final ii = info.first as Map<String, dynamic>;
     final meta = (ii['extmetadata'] as Map?)?.cast<String, dynamic>() ?? {};

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-
-import '../constants/app_colors.dart';
 import 'package:provider/provider.dart';
 
+import '../constants/app_colors.dart';
 import '../provider/account_provider.dart';
 import '../services/session_service.dart';
 import 'register_screen.dart';

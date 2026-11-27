@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../constants/app_colors.dart';
+import '../models/comment.dart';
 import '../provider/comment_provider.dart';
 import '../services/session_service.dart';
-import '../models/comment.dart';
-import '../constants/app_colors.dart';
 
 class CommentsBottomSheet extends StatefulWidget {
   final String postId;
