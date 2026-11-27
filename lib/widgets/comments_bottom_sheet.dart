@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../provider/comment_provider.dart';
 import '../services/session_service.dart';
 import '../models/comment.dart';
+import '../constants/app_colors.dart';
 
 class CommentsBottomSheet extends StatefulWidget {
   final String postId;
@@ -63,7 +64,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
             width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFFCBD5E1),
+              color: AppColors.border,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -77,18 +78,18 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 IconButton(
                   icon:
-                      const Icon(Icons.close_rounded, color: Color(0xFF64748B)),
+                      const Icon(Icons.close_rounded, color: AppColors.textSecondary),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          const Divider(height: 1, color: AppColors.surfaceMuted),
 
           // Danh Sách Bình Luận
           Expanded(
@@ -96,7 +97,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                 ? const Center(
                     child: Text(
                       'Chưa có bình luận nào. Hãy là người đầu tiên!',
-                      style: TextStyle(color: Color(0xFF94A3B8)),
+                      style: TextStyle(color: AppColors.textMuted),
                     ),
                   )
                 : ListView.builder(
@@ -113,7 +114,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
           if (_replyingTo != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              color: const Color(0xFFF1F5F9),
+              color: AppColors.surfaceMuted,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -122,13 +123,13 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0F766E),
+                      color: AppColors.primary,
                     ),
                   ),
                   InkWell(
                     onTap: () => setState(() => _replyingTo = null),
                     child: const Icon(Icons.close,
-                        size: 16, color: Color(0xFF64748B)),
+                        size: 16, color: AppColors.textSecondary),
                   ),
                 ],
               ),
@@ -144,7 +145,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
             ),
             decoration: const BoxDecoration(
               color: Colors.white,
-              border: Border(top: BorderSide(color: Color(0xFFF1F5F9))),
+              border: Border(top: BorderSide(color: AppColors.surfaceMuted)),
             ),
             child: Row(
               children: [
@@ -157,18 +158,18 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                           ? 'Viết bình luận...'
                           : 'Trả lời ${_replyingTo!.author}...',
                       hintStyle: const TextStyle(
-                          fontSize: 13, color: Color(0xFF94A3B8)),
+                          fontSize: 13, color: AppColors.textMuted),
                       filled: true,
-                      fillColor: const Color(0xFFF8FAFC),
+                      fillColor: AppColors.background,
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 10),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(20),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(20),
-                        borderSide: const BorderSide(color: Color(0xFF0F766E)),
+                        borderSide: const BorderSide(color: AppColors.primary),
                       ),
                     ),
                   ),
@@ -176,7 +177,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                 const SizedBox(width: 8),
                 IconButton(
                   icon:
-                      const Icon(Icons.send_rounded, color: Color(0xFF0F766E)),
+                      const Icon(Icons.send_rounded, color: AppColors.primary),
                   onPressed: () => _submitComment(commentProvider),
                 ),
               ],
@@ -200,12 +201,12 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
             children: [
               CircleAvatar(
                 radius: isReply ? 12 : 16,
-                backgroundColor: const Color(0xFFCCFBF1),
+                backgroundColor: AppColors.accent,
                 child: Text(
                   comment.author.isNotEmpty ? comment.author[0] : 'A',
                   style: TextStyle(
                     fontSize: isReply ? 10 : 12,
-                    color: const Color(0xFF0F766E),
+                    color: AppColors.primary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -218,7 +219,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
+                        color: AppColors.background,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Column(
@@ -229,14 +230,14 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
-                              color: Color(0xFF0F172A),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             comment.content,
                             style: const TextStyle(
-                                fontSize: 13, color: Color(0xFF334155)),
+                                fontSize: 13, color: AppColors.textSecondary),
                           ),
                         ],
                       ),
@@ -248,7 +249,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                           Text(
                             comment.timeLabel(),
                             style: const TextStyle(
-                                fontSize: 11, color: Color(0xFF94A3B8)),
+                                fontSize: 11, color: AppColors.textMuted),
                           ),
                           const SizedBox(width: 16),
                           GestureDetector(
@@ -263,7 +264,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ),
@@ -290,8 +291,8 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                             : Icons.favorite_border_rounded,
                         size: 15,
                         color: comment.isLiked
-                            ? Colors.redAccent
-                            : const Color(0xFF94A3B8),
+                            ? AppColors.danger
+                            : AppColors.textMuted,
                       ),
                       if (comment.likeCount > 0) ...[
                         const SizedBox(width: 2),
@@ -300,8 +301,8 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                           style: TextStyle(
                             fontSize: 11,
                             color: comment.isLiked
-                                ? Colors.redAccent
-                                : const Color(0xFF94A3B8),
+                                ? AppColors.danger
+                                : AppColors.textMuted,
                           ),
                         ),
                       ],

@@ -272,7 +272,7 @@ InputDecoration inputDecoration({
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
       borderSide: const BorderSide(
-        color: Color(0xFFE2E8F0),
+        color: AppColors.border,
       ),
     ),
     focusedBorder: OutlineInputBorder(

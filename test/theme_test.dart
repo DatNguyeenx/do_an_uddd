@@ -33,6 +33,9 @@ void main() {
     expect(AppColors.success, p.success);
     expect(AppColors.warning, p.warning);
     expect(AppColors.danger, p.danger);
+    expect(AppColors.successContainer, p.successContainer);
+    expect(AppColors.warningContainer, p.warningContainer);
+    expect(AppColors.dangerContainer, p.dangerContainer);
   });
 
   test('bảng màu tối khai báo sẵn và nội suy được', () {

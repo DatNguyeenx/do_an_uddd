@@ -6,6 +6,7 @@ import '../provider/post_provider.dart';
 import '../services/session_service.dart';
 import '../widgets/notification_bell.dart';
 import 'posts_detail_page.dart';
+import '../constants/app_colors.dart';
 
 class PostsPage extends StatefulWidget {
   const PostsPage({super.key});
@@ -137,7 +138,7 @@ class _PostsPageState extends State<PostsPage> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.background,
       body: CustomScrollView(
         slivers: [
           // AppBar
@@ -156,11 +157,11 @@ class _PostsPageState extends State<PostsPage> {
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 20,
-                color: Color(0xFF0F172A),
+                color: AppColors.textPrimary,
               ),
             ),
             actions: [
-              const NotificationBell(color: Color(0xFF334155)),
+              const NotificationBell(color: AppColors.textSecondary),
               const SizedBox(width: 8),
             ],
           ),
@@ -178,19 +179,19 @@ class _PostsPageState extends State<PostsPage> {
                     decoration: InputDecoration(
                       hintText: 'Tìm kiếm bài viết, chủ đề...',
                       hintStyle: const TextStyle(
-                        color: Color(0xFF94A3B8),
+                        color: AppColors.textMuted,
                         fontSize: 14,
                       ),
                       prefixIcon: const Icon(
                         Icons.search_rounded,
-                        color: Color(0xFF0F766E),
+                        color: AppColors.primary,
                       ),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
                               icon: const Icon(
                                 Icons.clear_rounded,
                                 size: 18,
-                                color: Color(0xFF94A3B8),
+                                color: AppColors.textMuted,
                               ),
                               onPressed: () => _searchController.clear(),
                             )
@@ -202,12 +203,12 @@ class _PostsPageState extends State<PostsPage> {
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                         borderSide:
-                            const BorderSide(color: Color(0xFFE2E8F0)),
+                            const BorderSide(color: AppColors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                         borderSide: const BorderSide(
-                          color: Color(0xFF0F766E),
+                          color: AppColors.primary,
                           width: 1.5,
                         ),
                       ),
@@ -249,12 +250,12 @@ class _PostsPageState extends State<PostsPage> {
                             }
                           });
                         },
-                        selectedColor: const Color(0xFF0F766E),
+                        selectedColor: AppColors.primary,
                         backgroundColor: Colors.white,
                         labelStyle: TextStyle(
                           color: isSelected
                               ? Colors.white
-                              : const Color(0xFF475569),
+                              : AppColors.textSecondary,
                           fontWeight: isSelected
                               ? FontWeight.bold
                               : FontWeight.w500,
@@ -264,8 +265,8 @@ class _PostsPageState extends State<PostsPage> {
                           borderRadius: BorderRadius.circular(20),
                           side: BorderSide(
                             color: isSelected
-                                ? const Color(0xFF0F766E)
-                                : const Color(0xFFE2E8F0),
+                                ? AppColors.primary
+                                : AppColors.border,
                           ),
                         ),
                         showCheckmark: false,
@@ -286,7 +287,7 @@ class _PostsPageState extends State<PostsPage> {
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -313,7 +314,7 @@ class _PostsPageState extends State<PostsPage> {
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -334,14 +335,14 @@ class _PostsPageState extends State<PostsPage> {
                             Icon(
                               Icons.article_outlined,
                               size: 64,
-                              color: Colors.grey.shade300,
+                              color: AppColors.border,
                             ),
                             const SizedBox(height: 12),
                             const Text(
                               'Không tìm thấy bài viết nào',
                               style: TextStyle(
                                 fontSize: 15,
-                                color: Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -361,11 +362,11 @@ class _PostsPageState extends State<PostsPage> {
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: const Color(0xFFF1F5F9),
+                                color: AppColors.surfaceMuted,
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF0F172A)
+                                  color: AppColors.textPrimary
                                       .withValues(alpha: 0.04),
                                   blurRadius: 16,
                                   offset: const Offset(0, 6),
@@ -398,13 +399,13 @@ class _PostsPageState extends State<PostsPage> {
                                           CircleAvatar(
                                             radius: 18,
                                             backgroundColor:
-                                                const Color(0xFFCCFBF1),
+                                                AppColors.accent,
                                             child: Text(
                                               post.author.isNotEmpty
                                                   ? post.author[0]
                                                   : 'A',
                                               style: const TextStyle(
-                                                color: Color(0xFF0F766E),
+                                                color: AppColors.primary,
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             ),
@@ -420,7 +421,7 @@ class _PostsPageState extends State<PostsPage> {
                                                   style: const TextStyle(
                                                     fontWeight: FontWeight.bold,
                                                     fontSize: 13,
-                                                    color: Color(0xFF0F172A),
+                                                    color: AppColors.textPrimary,
                                                   ),
                                                 ),
                                                 Wrap(
@@ -432,7 +433,7 @@ class _PostsPageState extends State<PostsPage> {
                                                       style: const TextStyle(
                                                         fontSize: 11,
                                                         color:
-                                                            Color(0xFF94A3B8),
+                                                            AppColors.textMuted,
                                                       ),
                                                     ),
                                                     const SizedBox(width: 6),
@@ -441,14 +442,14 @@ class _PostsPageState extends State<PostsPage> {
                                                       style: TextStyle(
                                                         fontSize: 10,
                                                         color:
-                                                            Color(0xFF94A3B8),
+                                                            AppColors.textMuted,
                                                       ),
                                                     ),
                                                     const SizedBox(width: 6),
                                                     const Icon(
                                                       Icons.access_time_rounded,
                                                       size: 11,
-                                                      color: Color(0xFF94A3B8),
+                                                      color: AppColors.textMuted,
                                                     ),
                                                     const SizedBox(width: 2),
                                                     const Text(
@@ -456,7 +457,7 @@ class _PostsPageState extends State<PostsPage> {
                                                       style: TextStyle(
                                                         fontSize: 11,
                                                         color:
-                                                            Color(0xFF94A3B8),
+                                                            AppColors.textMuted,
                                                       ),
                                                     ),
                                                   ],
@@ -471,8 +472,8 @@ class _PostsPageState extends State<PostsPage> {
                                                   : Icons
                                                       .bookmark_border_rounded,
                                               color: post.isBookmarked
-                                                  ? const Color(0xFF0F766E)
-                                                  : const Color(0xFF94A3B8),
+                                                  ? AppColors.primary
+                                                  : AppColors.textMuted,
                                               size: 20,
                                             ),
                                             onPressed: () {
@@ -492,7 +493,7 @@ class _PostsPageState extends State<PostsPage> {
                                         style: const TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.bold,
-                                          color: Color(0xFF0F172A),
+                                          color: AppColors.textPrimary,
                                           height: 1.35,
                                         ),
                                       ),
@@ -503,7 +504,7 @@ class _PostsPageState extends State<PostsPage> {
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontSize: 13,
-                                          color: Color(0xFF64748B),
+                                          color: AppColors.textSecondary,
                                           height: 1.4,
                                         ),
                                       ),
@@ -529,7 +530,7 @@ class _PostsPageState extends State<PostsPage> {
                                                   ),
                                                   decoration: BoxDecoration(
                                                     color:
-                                                        const Color(0xFFCCFBF1),
+                                                        AppColors.accent,
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             6),
@@ -538,7 +539,7 @@ class _PostsPageState extends State<PostsPage> {
                                                     '#$cat',
                                                     style: const TextStyle(
                                                       fontSize: 11,
-                                                      color: Color(0xFF0F766E),
+                                                      color: AppColors.primary,
                                                       fontWeight:
                                                           FontWeight.w600,
                                                     ),
@@ -574,7 +575,7 @@ class _PostsPageState extends State<PostsPage> {
                                                                 .favorite_border_rounded,
                                                         size: 16,
                                                         color: post.isLiked
-                                                            ? Colors.redAccent
+                                                            ? AppColors.danger
                                                             : const Color(
                                                                 0xFF64748B),
                                                       ),
@@ -584,7 +585,7 @@ class _PostsPageState extends State<PostsPage> {
                                                         style: const TextStyle(
                                                           fontSize: 12,
                                                           color:
-                                                              Color(0xFF64748B),
+                                                              AppColors.textSecondary,
                                                           fontWeight:
                                                               FontWeight.w500,
                                                         ),

@@ -9,13 +9,14 @@ import '../services/session_service.dart';
 import '../widgets/image_picker_field.dart';
 import 'admin/statistics_tab.dart';
 import 'admin/widgets/migration_card.dart';
+import '../constants/app_colors.dart';
 
-const _teal = Color(0xFF0F766E);
-const _ink = Color(0xFF0F172A);
-const _muted = Color(0xFF64748B);
-const _line = Color(0xFFE2E8F0);
-const _tealSoft = Color(0xFFE6F7F4);
-const _tealLight = Color(0xFFCCFBF1);
+const _teal = AppColors.primary;
+const _ink = AppColors.textPrimary;
+const _muted = AppColors.textSecondary;
+const _line = AppColors.border;
+const _tealSoft = AppColors.accent;
+const _tealLight = AppColors.accent;
 
 /// Dưới ngưỡng này (điện thoại) dùng bố cục một cột: danh sách thẻ thay cho
 /// bảng, form toàn màn hình.
@@ -69,7 +70,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
     final narrow = MediaQuery.sizeOf(context).width < 760;
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.background,
       drawer: narrow
           ? Drawer(width: 260, child: SafeArea(child: _sidebar(true)))
           : null,
@@ -173,7 +174,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: AppColors.background,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -254,7 +255,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: active ? _teal : const Color(0xFF334155),
+                        color: active ? _teal : AppColors.textSecondary,
                         fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                         fontSize: 13,
                       ),
@@ -595,7 +596,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                     Text(
                       '${p.values['Đánh giá'] ?? '0.0'} ★',
                       style: const TextStyle(
-                        color: Color(0xFFB7791F),
+                        color: AppColors.warning,
                         fontWeight: FontWeight.w700,
                         fontSize: 12,
                       ),
@@ -1265,7 +1266,7 @@ class _ManagerPageState extends State<_ManagerPage> {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
-          headingRowColor: WidgetStateProperty.all(const Color(0xFFF8FAFC)),
+          headingRowColor: WidgetStateProperty.all(AppColors.background),
           columnSpacing: width < 650 ? 20 : 32,
           horizontalMargin: 18,
           columns: [
@@ -1297,7 +1298,7 @@ class _ManagerPageState extends State<_ManagerPage> {
         Text(
           '$value ★',
           style: const TextStyle(
-            color: Color(0xFFB7791F),
+            color: AppColors.warning,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -1371,7 +1372,7 @@ class _ManagerPageState extends State<_ManagerPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
-        color: good ? const Color(0xFFDCFCE7) : const Color(0xFFFFF7ED),
+        color: good ? AppColors.successContainer : AppColors.warningContainer,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -1379,7 +1380,7 @@ class _ManagerPageState extends State<_ManagerPage> {
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w700,
-          color: good ? const Color(0xFF15803D) : const Color(0xFFC2410C),
+          color: good ? AppColors.success : AppColors.warning,
         ),
       ),
     );
@@ -1651,7 +1652,7 @@ class _RecordCard extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Color(0xFF334155),
+                            color: AppColors.textSecondary,
                             fontSize: 12,
                           ),
                         ),

@@ -8,13 +8,14 @@ import '../../provider/comment_provider.dart';
 import '../../provider/place_provider.dart';
 import '../../provider/post_provider.dart';
 import '../../services/admin_stats.dart';
+import '../../constants/app_colors.dart';
 
-const _teal = Color(0xFF0F766E);
-const _ink = Color(0xFF0F172A);
-const _muted = Color(0xFF64748B);
-const _line = Color(0xFFE2E8F0);
-const _tealSoft = Color(0xFFE6F7F4);
-const _amber = Color(0xFFF59E0B);
+const _teal = AppColors.primary;
+const _ink = AppColors.textPrimary;
+const _muted = AppColors.textSecondary;
+const _line = AppColors.border;
+const _tealSoft = AppColors.accent;
+const _amber = AppColors.star;
 
 const _palette = [
   _teal,

@@ -20,6 +20,7 @@ import '../services/link_launcher.dart';
 import '../services/session_service.dart';
 import '../utils/external_links.dart';
 import 'map_screen.dart';
+import '../theme/app_palette.dart';
 
 void _openPlace(BuildContext context, Place place) => Navigator.push(
       context,
@@ -166,7 +167,7 @@ class _FavoriteButton extends StatelessWidget {
           onPressed: onPressed,
           icon: Icon(
             isFavorite ? Icons.favorite : Icons.favorite_border,
-            color: isFavorite ? Colors.red : AppColors.textPrimary,
+            color: isFavorite ? AppColors.danger : AppColors.textPrimary,
             size: 20,
           ),
         ),
@@ -1106,7 +1107,7 @@ class _VisitorPhotosSection extends StatelessWidget {
                       : () => openPhotoViewer(context, photos, i),
                   overlay: i == shown.length - 1 && more > 0
                       ? ColoredBox(
-                          color: const Color(0x88000000),
+                          color: AppPalette.imageOverlay,
                           child: Center(
                             child: Text(
                               '+$more',

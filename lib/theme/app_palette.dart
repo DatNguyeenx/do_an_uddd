@@ -55,6 +55,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Chữ trên [onImageSurface]; nền nút luôn trắng nên chữ luôn tối.
   static const Color onImageSurfaceText = Color(0xFF13201E);
 
+  /// Nền nút nhỏ đặt trên ảnh thu nhỏ (nút xoá ảnh, số ảnh còn lại).
+  static const Color imageOverlay = Color(0x99000000);
+
   /// Lớp mờ dưới ảnh để chữ trắng đọc được trên mọi ảnh.
   static const LinearGradient imageScrim = LinearGradient(
     begin: Alignment.topCenter,
