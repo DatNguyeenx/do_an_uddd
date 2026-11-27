@@ -76,7 +76,7 @@ void main() {
 
   testWidgets('Check-in một địa danh và xem lịch sử', (tester) async {
     await _login(tester);
-    await tester.tap(find.byTooltip('Check-in và lịch sử'));
+    await tester.tap(find.text('Check-in'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Xem và check-in').first);
@@ -92,7 +92,7 @@ void main() {
     tester,
   ) async {
     await _login(tester);
-    await tester.tap(find.byTooltip('Check-in và lịch sử'));
+    await tester.tap(find.text('Check-in'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Xem và check-in').first);
@@ -112,6 +112,13 @@ void main() {
 
     // Đóng sheet bằng cách chạm ra ngoài khi đang gõ.
     await tester.tap(find.text('Địa điểm'));
+    await tester.pumpAndSettle();
+    // Thẻ đầu đã check-in nên đổi nhãn; cuộn tới thẻ kế tiếp.
+    await tester.scrollUntilVisible(
+      find.text('Xem và check-in'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xem và check-in').first);
     await tester.pumpAndSettle();
