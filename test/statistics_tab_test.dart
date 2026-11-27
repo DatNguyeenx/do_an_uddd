@@ -1,6 +1,5 @@
 import 'package:do_an/data/posts_data.dart';
 import 'package:do_an/main.dart';
-import 'package:do_an/models/post.dart';
 import 'package:do_an/provider/comment_provider.dart';
 import 'package:do_an/provider/place_provider.dart';
 import 'package:do_an/provider/post_provider.dart';
