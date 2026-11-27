@@ -1,0 +1,69 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #0F766E
+skinparam BackgroundColor white
+skinparam ClassBackgroundColor #F5F7F6
+skinparam ClassBorderColor #0F766E
+skinparam RectangleBackgroundColor #F5F7F6
+skinparam RectangleBorderColor #0F766E
+skinparam NodeBackgroundColor #F5F7F6
+skinparam NodeBorderColor #0F766E
+skinparam UsecaseBackgroundColor #D3EEE9
+skinparam UsecaseBorderColor #0F766E
+skinparam ActorBorderColor #0F766E
+skinparam ParticipantBackgroundColor #D3EEE9
+skinparam ParticipantBorderColor #0F766E
+skinparam SequenceLifeLineBorderColor #82918D
+skinparam NoteBackgroundColor #FFF7E0
+skinparam NoteBorderColor #E59A0B
+skinparam ComponentBackgroundColor #D3EEE9
+skinparam ComponentBorderColor #0F766E
+skinparam DatabaseBackgroundColor #D3EEE9
+skinparam DatabaseBorderColor #0F766E
+skinparam CloudBackgroundColor #F5F7F6
+skinparam CloudBorderColor #0F766E
+skinparam StateBackgroundColor #D3EEE9
+skinparam StateBorderColor #0F766E
+skinparam ActivityBackgroundColor #D3EEE9
+skinparam ActivityBorderColor #0F766E
+
+title Sơ đồ triển khai của Việt Đi
+node "Điện thoại Android" as PH {
+  component "Ứng dụng Việt Đi\n(Flutter, Provider)" as APP
+  database "Bộ đệm Firestore\n(ngoại tuyến)" as CACHE
+}
+cloud "Firebase" as FB {
+  component "Authentication\n(email/mật khẩu)" as AUTH
+  database "Cloud Firestore" as FS
+  component "Security Rules" as RULES
+}
+cloud "Cloudinary" as CL {
+  component "Lưu ảnh + CDN" as IMG
+}
+cloud "Goong" as GO {
+  component "Bản đồ nền (tiles)" as TILES
+  component "Gợi ý địa điểm,\ntính tuyến" as API
+}
+node "Máy lập trình" as DEV {
+  component "Flutter SDK,\nflutter test" as SDK
+  component "Firebase Emulator\n+ test Rules (Node.js)" as EMU
+}
+cloud "GitHub" as GH {
+  component "Kho mã, Pull Request" as REPO
+}
+APP -- CACHE
+APP --> AUTH : HTTPS
+APP --> FS : gRPC / stream
+FS -- RULES : kiểm tra mỗi lần ghi
+APP --> IMG : HTTPS multipart
+APP --> TILES : HTTPS
+APP --> API : HTTPS REST
+SDK --> REPO : git push / PR
+EMU ..> RULES : kiểm thử bản sao cục bộ
+SDK ..> APP : flutter run / build APK
+
+@enduml

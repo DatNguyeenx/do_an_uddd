@@ -1,0 +1,54 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #0F766E
+skinparam BackgroundColor white
+skinparam ClassBackgroundColor #F5F7F6
+skinparam ClassBorderColor #0F766E
+skinparam RectangleBackgroundColor #F5F7F6
+skinparam RectangleBorderColor #0F766E
+skinparam NodeBackgroundColor #F5F7F6
+skinparam NodeBorderColor #0F766E
+skinparam UsecaseBackgroundColor #D3EEE9
+skinparam UsecaseBorderColor #0F766E
+skinparam ActorBorderColor #0F766E
+skinparam ParticipantBackgroundColor #D3EEE9
+skinparam ParticipantBorderColor #0F766E
+skinparam SequenceLifeLineBorderColor #82918D
+skinparam NoteBackgroundColor #FFF7E0
+skinparam NoteBorderColor #E59A0B
+skinparam ComponentBackgroundColor #D3EEE9
+skinparam ComponentBorderColor #0F766E
+skinparam DatabaseBackgroundColor #D3EEE9
+skinparam DatabaseBorderColor #0F766E
+skinparam CloudBackgroundColor #F5F7F6
+skinparam CloudBorderColor #0F766E
+skinparam StateBackgroundColor #D3EEE9
+skinparam StateBorderColor #0F766E
+skinparam ActivityBackgroundColor #D3EEE9
+skinparam ActivityBorderColor #0F766E
+
+title Chu trình ghi – stream – vẽ lại
+start
+:Người dùng thao tác\n(ví dụ bấm thích bài);
+:Widget gọi hàm của Provider\n(context.read<PostProvider>().toggleLike);
+:Provider sửa dữ liệu trong bộ nhớ\nvà gọi notifyListeners();
+:Widget vẽ lại ngay (cập nhật lạc quan);
+:Provider._write → RemoteStore.toggleInArray;
+:Firestore chạy Security Rules;
+if (Rules cho phép?) then (có)
+  :Ghi vào Firestore;
+  :snapshots() phát bản mới tới mọi máy;
+  :Provider._onSnapshot dựng lại model\nvà gọi notifyListeners();
+  :Widget vẽ lại theo dữ liệu máy chủ;
+else (không)
+  :permission-denied;
+  :WriteErrors.report → SnackBar;
+  :Snapshot kế tiếp trả dữ liệu đúng,\nbản trên máy bị ghi đè;
+endif
+stop
+
+@enduml

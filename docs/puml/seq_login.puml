@@ -1,0 +1,72 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #0F766E
+skinparam BackgroundColor white
+skinparam ClassBackgroundColor #F5F7F6
+skinparam ClassBorderColor #0F766E
+skinparam RectangleBackgroundColor #F5F7F6
+skinparam RectangleBorderColor #0F766E
+skinparam NodeBackgroundColor #F5F7F6
+skinparam NodeBorderColor #0F766E
+skinparam UsecaseBackgroundColor #D3EEE9
+skinparam UsecaseBorderColor #0F766E
+skinparam ActorBorderColor #0F766E
+skinparam ParticipantBackgroundColor #D3EEE9
+skinparam ParticipantBorderColor #0F766E
+skinparam SequenceLifeLineBorderColor #82918D
+skinparam NoteBackgroundColor #FFF7E0
+skinparam NoteBorderColor #E59A0B
+skinparam ComponentBackgroundColor #D3EEE9
+skinparam ComponentBorderColor #0F766E
+skinparam DatabaseBackgroundColor #D3EEE9
+skinparam DatabaseBorderColor #0F766E
+skinparam CloudBackgroundColor #F5F7F6
+skinparam CloudBorderColor #0F766E
+skinparam StateBackgroundColor #D3EEE9
+skinparam StateBorderColor #0F766E
+skinparam ActivityBackgroundColor #D3EEE9
+skinparam ActivityBorderColor #0F766E
+
+title Đăng ký và đăng nhập
+actor "Người dùng" as U
+participant "RegisterPage /\nLoginPage" as PG
+participant SessionService as SS
+participant FirebaseAccountProvider as AP
+participant FirebaseAuth as FA
+participant "RemoteStore\n(Firestore)" as ST
+participant "Provider\n(Place, Post, CheckIn,\nNotification)" as PV
+
+== Đăng ký ==
+U -> PG : nhập tên, email, mật khẩu
+PG -> SS : register(...)
+SS -> AP : register(...)
+AP -> FA : createUserWithEmailAndPassword
+FA --> AP : User (uid)
+AP -> ST : set('users', uid, hồ sơ role=user, status=active)
+note right: Rules: chỉ tạo role user, status active
+AP --> SS : RegisterResult.success
+== Đăng nhập ==
+U -> PG : nhập email, mật khẩu
+PG -> SS : signIn(email, password)
+SS -> AP : signIn(...)
+AP -> FA : signInWithEmailAndPassword
+FA --> AP : User (uid)
+AP -> ST : getDoc('users', uid)
+ST --> AP : hồ sơ
+alt tài khoản bị khoá
+  AP -> FA : signOut()
+  AP --> PG : SignInResult.locked
+else hợp lệ
+  AP --> SS : SignInResult.success
+  SS -> PV : _bindSession: bindUser(uid)
+  alt role = admin
+    SS --> PG : chuyển tới /admin
+  else thành viên
+    SS --> PG : chuyển tới /home
+  end
+end
+
+@enduml

@@ -1,0 +1,53 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #0F766E
+skinparam BackgroundColor white
+skinparam ClassBackgroundColor #F5F7F6
+skinparam ClassBorderColor #0F766E
+skinparam RectangleBackgroundColor #F5F7F6
+skinparam RectangleBorderColor #0F766E
+skinparam NodeBackgroundColor #F5F7F6
+skinparam NodeBorderColor #0F766E
+skinparam UsecaseBackgroundColor #D3EEE9
+skinparam UsecaseBorderColor #0F766E
+skinparam ActorBorderColor #0F766E
+skinparam ParticipantBackgroundColor #D3EEE9
+skinparam ParticipantBorderColor #0F766E
+skinparam SequenceLifeLineBorderColor #82918D
+skinparam NoteBackgroundColor #FFF7E0
+skinparam NoteBorderColor #E59A0B
+skinparam ComponentBackgroundColor #D3EEE9
+skinparam ComponentBorderColor #0F766E
+skinparam DatabaseBackgroundColor #D3EEE9
+skinparam DatabaseBorderColor #0F766E
+skinparam CloudBackgroundColor #F5F7F6
+skinparam CloudBorderColor #0F766E
+skinparam StateBackgroundColor #D3EEE9
+skinparam StateBorderColor #0F766E
+skinparam ActivityBackgroundColor #D3EEE9
+skinparam ActivityBorderColor #0F766E
+
+title Tìm kiếm và lọc địa danh
+actor "Người dùng" as U
+participant ExplorePage as EP
+participant PlaceProvider as PP
+participant UserLocationProvider as UL
+
+U -> EP : gõ từ khoá
+EP -> PP : search(query).take(5)
+PP --> EP : gợi ý (khớp không dấu tên/tỉnh)
+U -> EP : chọn tỉnh/thành, loại hình
+EP -> PP : search(query, province, category)
+PP --> EP : danh sách địa danh đang hiển thị
+opt Gần tôi
+  U -> EP : bấm Gần tôi
+  EP -> UL : locate()
+  UL --> EP : vị trí hiện tại
+  EP -> EP : sortByDistance(results, lat, lng)
+end
+EP --> U : danh sách (kèm khoảng cách nếu có vị trí)
+
+@enduml

@@ -1,0 +1,119 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #0F766E
+skinparam BackgroundColor white
+skinparam ClassBackgroundColor #F5F7F6
+skinparam ClassBorderColor #0F766E
+skinparam RectangleBackgroundColor #F5F7F6
+skinparam RectangleBorderColor #0F766E
+skinparam NodeBackgroundColor #F5F7F6
+skinparam NodeBorderColor #0F766E
+skinparam UsecaseBackgroundColor #D3EEE9
+skinparam UsecaseBorderColor #0F766E
+skinparam ActorBorderColor #0F766E
+skinparam ParticipantBackgroundColor #D3EEE9
+skinparam ParticipantBorderColor #0F766E
+skinparam SequenceLifeLineBorderColor #82918D
+skinparam NoteBackgroundColor #FFF7E0
+skinparam NoteBorderColor #E59A0B
+skinparam ComponentBackgroundColor #D3EEE9
+skinparam ComponentBorderColor #0F766E
+skinparam DatabaseBackgroundColor #D3EEE9
+skinparam DatabaseBorderColor #0F766E
+skinparam CloudBackgroundColor #F5F7F6
+skinparam CloudBorderColor #0F766E
+skinparam StateBackgroundColor #D3EEE9
+skinparam StateBorderColor #0F766E
+skinparam ActivityBackgroundColor #D3EEE9
+skinparam ActivityBorderColor #0F766E
+
+title ERD các collection Firestore (lược đồ v2)
+hide circle
+skinparam linetype ortho
+entity "users/{uid}" as users {
+  *uid
+  --
+  name, email, phone
+  role: user | admin
+  status: active | locked
+  joinedAt, avatarUrl
+  favorites: array
+}
+entity "users/{uid}/checkins/{id}" as checkins {
+  *id
+  --
+  placeId, placeName
+  provinceId?, categoryId?
+  location, category, imageUrl
+  note, createdAt
+}
+entity "users/{uid}/notifications/{id}" as notifs {
+  *id = loại_nguồn_actor
+  --
+  type, actorId, actorName
+  targetType, targetId, postId?
+  message, read, createdAt
+}
+entity "provinces/{id}" as provinces {
+  *id
+  --
+  name, description
+}
+entity "categories/{id}" as categories {
+  *id
+  --
+  name, description
+}
+entity "destinations/{id}" as dest {
+  *id
+  --
+  name, description, address, imageUrl
+  provinceId, categoryId
+  location, category
+  rating, reviewCount, lat, lng
+  isHidden, sourceUrl
+  imageCredits: array
+}
+entity "reviews/{placeId}_{uid}" as reviews {
+  *id
+  --
+  placeId, authorId, author
+  stars 1-5, content
+  photos <= 3, isHidden
+  createdAt, updatedAt
+}
+entity "posts/{id}" as posts {
+  *id
+  --
+  title, author, authorId?
+  summary, content, categories
+  status: published | draft | hidden
+  isCommunity, imageUrl?
+  likedBy, bookmarkedBy, likeCount
+  createdAt, updatedAt
+}
+entity "comments/{id}" as comments {
+  *id
+  --
+  postId, authorId, author
+  content, parentId?
+  likedBy, likeCount
+  createdAt, updatedAt
+}
+users ||--o{ checkins
+users ||--o{ notifs
+provinces ||--o{ dest
+categories ||--o{ dest
+dest ||--o{ reviews : placeId
+users ||--o{ reviews : authorId
+users ||--o{ posts : authorId
+posts ||--o{ comments : postId
+users ||--o{ comments : authorId
+comments ||--o{ comments : parentId
+checkins }o--|| dest : placeId
+
+@enduml

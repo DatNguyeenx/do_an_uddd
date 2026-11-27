@@ -1,0 +1,66 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #0F766E
+skinparam BackgroundColor white
+skinparam ClassBackgroundColor #F5F7F6
+skinparam ClassBorderColor #0F766E
+skinparam RectangleBackgroundColor #F5F7F6
+skinparam RectangleBorderColor #0F766E
+skinparam NodeBackgroundColor #F5F7F6
+skinparam NodeBorderColor #0F766E
+skinparam UsecaseBackgroundColor #D3EEE9
+skinparam UsecaseBorderColor #0F766E
+skinparam ActorBorderColor #0F766E
+skinparam ParticipantBackgroundColor #D3EEE9
+skinparam ParticipantBorderColor #0F766E
+skinparam SequenceLifeLineBorderColor #82918D
+skinparam NoteBackgroundColor #FFF7E0
+skinparam NoteBorderColor #E59A0B
+skinparam ComponentBackgroundColor #D3EEE9
+skinparam ComponentBorderColor #0F766E
+skinparam DatabaseBackgroundColor #D3EEE9
+skinparam DatabaseBorderColor #0F766E
+skinparam CloudBackgroundColor #F5F7F6
+skinparam CloudBorderColor #0F766E
+skinparam StateBackgroundColor #D3EEE9
+skinparam StateBorderColor #0F766E
+skinparam ActivityBackgroundColor #D3EEE9
+skinparam ActivityBorderColor #0F766E
+
+title Viết đánh giá kèm ảnh
+actor "Thành viên" as U
+participant ReviewSheet as RS
+participant ReviewPhotos as RP
+participant ImageService as IS
+participant CloudinaryUploader as CU
+participant Cloudinary as CL
+participant PlaceProvider as PP
+participant RemoteStore as ST
+database "Firestore\n+ Rules" as FS
+
+U -> RS : mở hộp, chọn số sao, nhập nội dung
+U -> RP : thêm ảnh (tối đa 3)
+RP -> IS : pick(source)
+IS --> RP : ảnh (≤ 1600 px, chất lượng 85%)
+RP -> CU : upload(bytes, folder 'reviews')
+alt ảnh > 10 MB hoặc lỗi mạng
+  CU --> RP : ImageUploadException
+else
+  CU -> CL : POST image/upload (preset unsigned)
+  CL --> CU : secure_url
+  CU --> RP : optimizedUrl(url)
+end
+U -> RS : bấm Gửi
+RS -> PP : addReview(placeId, stars, content, photos)
+PP -> PP : kiểm tra sao 1–5, ảnh ≤ 3, chưa đánh giá
+PP -> PP : _reviews.add, notifyListeners()
+PP -> ST : set('reviews', placeId_uid, ...)
+ST -> FS : ghi
+FS -> FS : Rules create reviews
+FS --> PP : snapshots() reviews
+PP --> RS : điểm trung bình, danh sách cập nhật
+
+@enduml

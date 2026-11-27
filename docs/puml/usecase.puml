@@ -1,0 +1,94 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #0F766E
+skinparam BackgroundColor white
+skinparam ClassBackgroundColor #F5F7F6
+skinparam ClassBorderColor #0F766E
+skinparam RectangleBackgroundColor #F5F7F6
+skinparam RectangleBorderColor #0F766E
+skinparam NodeBackgroundColor #F5F7F6
+skinparam NodeBorderColor #0F766E
+skinparam UsecaseBackgroundColor #D3EEE9
+skinparam UsecaseBorderColor #0F766E
+skinparam ActorBorderColor #0F766E
+skinparam ParticipantBackgroundColor #D3EEE9
+skinparam ParticipantBorderColor #0F766E
+skinparam SequenceLifeLineBorderColor #82918D
+skinparam NoteBackgroundColor #FFF7E0
+skinparam NoteBorderColor #E59A0B
+skinparam ComponentBackgroundColor #D3EEE9
+skinparam ComponentBorderColor #0F766E
+skinparam DatabaseBackgroundColor #D3EEE9
+skinparam DatabaseBorderColor #0F766E
+skinparam CloudBackgroundColor #F5F7F6
+skinparam CloudBorderColor #0F766E
+skinparam StateBackgroundColor #D3EEE9
+skinparam StateBorderColor #0F766E
+skinparam ActivityBackgroundColor #D3EEE9
+skinparam ActivityBorderColor #0F766E
+
+left to right direction
+title Sơ đồ use case tổng quát của Việt Đi
+actor "Khách" as G
+actor "Thành viên" as M
+actor "Quản trị viên" as A
+actor "Firebase Auth" as FA <<hệ thống>>
+actor "Cloudinary" as CL <<hệ thống>>
+actor "Goong" as GO <<hệ thống>>
+M -|> G
+
+rectangle "Ứng dụng Việt Đi" {
+  usecase "Xem, tìm kiếm, lọc địa danh\n(tỉnh/thành, loại hình)" as U1
+  usecase "Gần tôi" as U2
+  usecase "Xem chi tiết địa danh\nvà đánh giá" as U3
+  usecase "Đọc cẩm nang,\nxem bài cộng đồng" as U4
+  usecase "Xem bản đồ,\nchỉ đường" as U5
+  usecase "Đăng ký / Đăng nhập" as U6
+  usecase "Lưu địa danh, bài viết" as U7
+  usecase "Viết, sửa, xoá đánh giá\n(tối đa 3 ảnh)" as U8
+  usecase "Đăng bài cộng đồng" as U9
+  usecase "Bình luận, trả lời, thích" as U10
+  usecase "Check-in\n(trong bán kính 500 m)" as U11
+  usecase "Xem thông báo" as U12
+  usecase "Sửa hồ sơ, đổi ảnh đại diện" as U13
+  usecase "Xác minh vị trí" as U14
+  usecase "Tải ảnh lên" as U15
+  usecase "Quản lý địa danh,\ntỉnh/thành, loại hình" as U16
+  usecase "Quản lý bài cẩm nang" as U17
+  usecase "Ẩn / hiện bài cộng đồng,\nđánh giá" as U18
+  usecase "Khoá / mở khoá\ntài khoản" as U19
+  usecase "Xem thống kê" as U20
+  usecase "Nạp / chuyển dữ liệu v2" as U21
+}
+G --> U1
+G --> U2
+G --> U3
+G --> U4
+G --> U5
+G --> U6
+M --> U7
+M --> U8
+M --> U9
+M --> U10
+M --> U11
+M --> U12
+M --> U13
+A --> U16
+A --> U17
+A --> U18
+A --> U19
+A --> U20
+A --> U21
+U11 ..> U14 : <<include>>
+U8 ..> U15 : <<include>>
+U13 ..> U15 : <<extend>>
+U6 -- FA
+U15 -- CL
+U5 -- GO
+U2 ..> U14 : <<include>>
+
+@enduml

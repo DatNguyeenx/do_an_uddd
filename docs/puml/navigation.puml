@@ -1,0 +1,65 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #0F766E
+skinparam BackgroundColor white
+skinparam ClassBackgroundColor #F5F7F6
+skinparam ClassBorderColor #0F766E
+skinparam RectangleBackgroundColor #F5F7F6
+skinparam RectangleBorderColor #0F766E
+skinparam NodeBackgroundColor #F5F7F6
+skinparam NodeBorderColor #0F766E
+skinparam UsecaseBackgroundColor #D3EEE9
+skinparam UsecaseBorderColor #0F766E
+skinparam ActorBorderColor #0F766E
+skinparam ParticipantBackgroundColor #D3EEE9
+skinparam ParticipantBorderColor #0F766E
+skinparam SequenceLifeLineBorderColor #82918D
+skinparam NoteBackgroundColor #FFF7E0
+skinparam NoteBorderColor #E59A0B
+skinparam ComponentBackgroundColor #D3EEE9
+skinparam ComponentBorderColor #0F766E
+skinparam DatabaseBackgroundColor #D3EEE9
+skinparam DatabaseBorderColor #0F766E
+skinparam CloudBackgroundColor #F5F7F6
+skinparam CloudBorderColor #0F766E
+skinparam StateBackgroundColor #D3EEE9
+skinparam StateBorderColor #0F766E
+skinparam ActivityBackgroundColor #D3EEE9
+skinparam ActivityBorderColor #0F766E
+
+title Sơ đồ điều hướng
+[*] --> Login : mở ứng dụng (/login)
+Login --> Register
+Login --> Home : đăng nhập thành viên\nhoặc tiếp tục với tư cách khách (/home)
+Login --> Admin : đăng nhập admin (/admin)
+state Home {
+  state "Khám phá" as T1
+  state "Bài viết" as T2
+  state "Đã lưu" as T3
+  state "Cá nhân" as T4
+  [*] --> T1
+  T1 --> T2
+  T2 --> T3
+  T3 --> T4
+}
+T1 --> ChiTietDiaDanh : chọn địa danh
+ChiTietDiaDanh --> VietDanhGia
+ChiTietDiaDanh --> BanDo : Chỉ đường (/map)
+ChiTietDiaDanh --> CheckIn
+T1 --> ThongBao : chuông
+T2 --> ChiTietBai
+ChiTietBai --> BinhLuan
+T2 --> SoanBai : Chia sẻ chuyến đi
+T4 --> SuaHoSo
+T4 --> CheckIn : lịch sử check-in
+state Admin {
+  [*] --> TongQuan
+  TongQuan --> ThongKe
+  ThongKe --> QuanLy : Địa danh, Tỉnh/thành, Loại hình,\nBài viết, Cộng đồng, Đánh giá, Tài khoản
+}
+
+@enduml
