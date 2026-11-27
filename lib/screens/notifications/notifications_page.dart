@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../constants/app_colors.dart';
 import '../../models/app_notification.dart';
 import '../../provider/notification_provider.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/text_utils.dart';
+import '../../widgets/empty_state.dart';
 import '../places_pages.dart';
 import '../posts/post_detail_page.dart';
+import 'notification_tile.dart';
 
 class NotificationsPage extends StatelessWidget {
   const NotificationsPage({super.key});
@@ -26,33 +28,44 @@ class NotificationsPage extends StatelessWidget {
     final notifications = context.watch<NotificationProvider>();
     final items = notifications.items;
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Thông báo')),
       body: items.isEmpty
-          ? const _EmptyState()
+          ? const Padding(
+              padding: EdgeInsets.all(AppSpace.lg),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: EmptyState(
+                  icon: Icons.notifications_none_rounded,
+                  title: 'Chưa có thông báo nào',
+                  message: 'Khi có người thích hoặc trả lời bài của bạn, thông báo sẽ hiện ở đây.',
+                ),
+              ),
+            )
           : ListView.separated(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: const EdgeInsets.only(bottom: AppSpace.xl),
               itemCount: items.length + 1,
               separatorBuilder: (_, i) =>
-                  i == 0 ? const SizedBox.shrink() : const Divider(height: 1),
+                  i == 0 ? const SizedBox.shrink() : const Divider(),
               itemBuilder: (context, i) {
                 if (i == 0) {
                   return Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.sm,
+                    ),
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: TextButton.icon(
                         onPressed: notifications.unreadCount == 0
                             ? null
                             : notifications.markAllRead,
-                        icon: const Icon(Icons.done_all),
+                        icon: const Icon(Icons.done_all_rounded),
                         label: const Text('Đánh dấu đã đọc tất cả'),
                       ),
                     ),
                   );
                 }
                 final n = items[i - 1];
-                return _NotificationTile(
+                return NotificationTile(
                   notification: n,
                   onTap: () => _open(context, n),
                   onDelete: () => notifications.delete(n.id),
@@ -63,100 +76,7 @@ class NotificationsPage extends StatelessWidget {
   }
 }
 
-class _NotificationTile extends StatelessWidget {
-  const _NotificationTile({
-    required this.notification,
-    required this.onTap,
-    required this.onDelete,
-  });
-
-  final AppNotification notification;
-  final VoidCallback onTap;
-  final VoidCallback onDelete;
-
-  IconData get _icon => switch (notification.type) {
-        NotificationType.commentReply => Icons.reply_rounded,
-        NotificationType.postLike => Icons.favorite_rounded,
-        NotificationType.commentLike => Icons.thumb_up_alt_rounded,
-        NotificationType.contentHidden => Icons.visibility_off_rounded,
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    final n = notification;
-    return Material(
-      color: n.read ? AppColors.surface : AppColors.accent.withValues(alpha: 0.35),
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
-        leading: CircleAvatar(
-          backgroundColor: n.type == NotificationType.contentHidden
-              ? AppColors.danger.withValues(alpha: 0.12)
-              : AppColors.accent,
-          child: Icon(
-            _icon,
-            color: n.type == NotificationType.contentHidden
-                ? AppColors.danger
-                : AppColors.primary,
-            size: 20,
-          ),
-        ),
-        title: Text(
-          n.title,
-          style: TextStyle(
-            fontWeight: n.read ? FontWeight.w500 : FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (n.message.isNotEmpty)
-              Text(
-                n.message,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            Text(
-              timeAgo(n.createdAt),
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-            ),
-          ],
-        ),
-        trailing: IconButton(
-          tooltip: 'Xoá thông báo',
-          onPressed: onDelete,
-          icon: const Icon(Icons.close, size: 20),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
-
-  @override
-  Widget build(BuildContext context) => const Center(
-        child: Padding(
-          padding: EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.notifications_none_rounded,
-                  size: 56, color: AppColors.textMuted),
-              SizedBox(height: 12),
-              Text(
-                'Chưa có thông báo nào',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textSecondary),
-              ),
-            ],
-          ),
-        ),
-      );
-}
-
+/// "Vừa xong", "5 phút trước"… quá 7 ngày thì hiện ngày `dd/MM/yyyy`.
 String timeAgo(DateTime time, {DateTime? now}) {
   final diff = (now ?? DateTime.now()).difference(time);
   if (diff.inMinutes < 1) return 'Vừa xong';
