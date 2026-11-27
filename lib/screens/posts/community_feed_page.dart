@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../constants/app_colors.dart';
-import '../models/comment.dart';
-import '../provider/comment_provider.dart';
-import '../provider/post_provider.dart';
-import '../provider/profile_provider.dart';
-import '../services/community_share_service.dart';
-import '../services/session_service.dart';
-import '../widgets/notification_bell.dart';
+import '../../constants/app_colors.dart';
+import '../../models/comment.dart';
+import '../../provider/comment_provider.dart';
+import '../../provider/post_provider.dart';
+import '../../provider/profile_provider.dart';
+import '../../services/community_share_service.dart';
+import '../../services/session_service.dart';
+import '../../widgets/notification_bell.dart';
 import 'create_community_post_page.dart';
 
 class CommunityFeedPage extends StatefulWidget {

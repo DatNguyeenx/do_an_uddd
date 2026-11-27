@@ -1,4 +1,4 @@
-import 'package:do_an/screens/posts_hub_page.dart';
+import 'package:do_an/screens/posts/posts_hub_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

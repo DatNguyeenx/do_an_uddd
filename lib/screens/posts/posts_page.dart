@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../constants/app_colors.dart';
-import '../models/post.dart';
-import '../provider/post_provider.dart';
-import '../services/session_service.dart';
-import '../widgets/notification_bell.dart';
-import 'posts_detail_page.dart';
+import '../../constants/app_colors.dart';
+import '../../models/post.dart';
+import '../../provider/post_provider.dart';
+import '../../services/session_service.dart';
+import '../../widgets/notification_bell.dart';
+import 'post_detail_page.dart';
 
 class PostsPage extends StatefulWidget {
   const PostsPage({super.key});

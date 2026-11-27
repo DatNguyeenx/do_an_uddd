@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../constants/app_colors.dart';
-import '../models/app_notification.dart';
-import '../provider/notification_provider.dart';
-import '../utils/text_utils.dart';
-import 'places_pages.dart';
-import 'posts_detail_page.dart';
+import '../../constants/app_colors.dart';
+import '../../models/app_notification.dart';
+import '../../provider/notification_provider.dart';
+import '../../utils/text_utils.dart';
+import '../places_pages.dart';
+import '../posts/post_detail_page.dart';
 
 class NotificationsPage extends StatelessWidget {
   const NotificationsPage({super.key});

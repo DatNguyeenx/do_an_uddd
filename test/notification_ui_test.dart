@@ -1,8 +1,8 @@
 import 'package:do_an/main.dart';
 import 'package:do_an/provider/notification_provider.dart';
 import 'package:do_an/provider/post_provider.dart';
-import 'package:do_an/screens/notifications_page.dart';
-import 'package:do_an/screens/posts_detail_page.dart';
+import 'package:do_an/screens/notifications/notifications_page.dart';
+import 'package:do_an/screens/posts/post_detail_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';

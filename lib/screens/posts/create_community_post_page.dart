@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../constants/app_colors.dart';
-import '../provider/post_provider.dart';
-import '../provider/profile_provider.dart';
-import '../services/session_service.dart';
+import '../../constants/app_colors.dart';
+import '../../provider/post_provider.dart';
+import '../../provider/profile_provider.dart';
+import '../../services/session_service.dart';
 
 class CreateCommunityPostPage extends StatefulWidget {
   const CreateCommunityPostPage({super.key});

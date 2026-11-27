@@ -1,7 +1,7 @@
 import 'package:do_an/main.dart';
-import 'package:do_an/screens/community_feed_page.dart';
 import 'package:do_an/screens/places_pages.dart';
-import 'package:do_an/screens/posts_page.dart';
+import 'package:do_an/screens/posts/community_feed_page.dart';
+import 'package:do_an/screens/posts/posts_page.dart';
 import 'package:do_an/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
