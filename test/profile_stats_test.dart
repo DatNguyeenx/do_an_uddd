@@ -5,6 +5,9 @@ import 'package:do_an/provider/place_provider.dart';
 import 'package:do_an/provider/post_provider.dart';
 import 'package:do_an/provider/profile_provider.dart';
 import 'package:do_an/screens/posts/community_feed_page.dart';
+import 'package:do_an/screens/posts/featured_post_card.dart';
+import 'package:do_an/screens/posts/post_detail_page.dart';
+import 'package:do_an/screens/posts/posts_hub_page.dart';
 import 'package:do_an/screens/posts/posts_page.dart';
 import 'package:do_an/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
@@ -36,7 +39,9 @@ Future<void> _login(WidgetTester tester) async {
 }
 
 String _stat(WidgetTester tester, String label) {
-  final column = find.ancestor(of: find.text(label), matching: find.byType(Column)).first;
+  final column = find
+      .ancestor(of: find.text(label), matching: find.byType(Column))
+      .first;
   final texts = tester.widgetList<Text>(
     find.descendant(of: column, matching: find.byType(Text)),
   );
@@ -44,15 +49,29 @@ String _stat(WidgetTester tester, String label) {
 }
 
 Future<void> _tapIn(WidgetTester tester, Type page, IconData icon) async {
-  final target = find.descendant(of: find.byType(page), matching: find.byIcon(icon)).first;
+  final target = find
+      .descendant(of: find.byType(page), matching: find.byIcon(icon))
+      .first;
   await tester.ensureVisible(target);
   await tester.pumpAndSettle();
   await tester.tap(target);
   await tester.pumpAndSettle();
 }
 
+Future<void> _openFeatured(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(PostsPage),
+      matching: find.byType(FeaturedPostCard),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('thích và lưu bài viết được tính ngay ở trang Cá nhân', (tester) async {
+  testWidgets('thích và lưu bài viết được tính ngay ở trang Cá nhân', (
+    tester,
+  ) async {
     await _login(tester);
 
     await openTab(tester, 'Cá nhân');
@@ -61,21 +80,30 @@ void main() {
     expect(_stat(tester, 'Địa danh yêu thích'), '0');
 
     await openTab(tester, 'Bài viết');
-    await _tapIn(tester, PostsPage, Icons.favorite_border_rounded);
-    await _tapIn(tester, PostsPage, Icons.bookmark_border_rounded);
+    await _openFeatured(tester);
+    await _tapIn(tester, PostDetailPage, Icons.favorite_border_rounded);
+    await _tapIn(tester, PostDetailPage, Icons.bookmark_border_rounded);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     await openCommunity(tester);
-    await _tapIn(tester, CommunityFeedPage, Icons.favorite_border);
-    await _tapIn(tester, CommunityFeedPage, Icons.bookmark_border);
+    await _tapIn(tester, CommunityFeedPage, Icons.favorite_border_rounded);
+    await _tapIn(tester, CommunityFeedPage, Icons.bookmark_border_rounded);
 
     await openTab(tester, 'Cá nhân');
     expect(_stat(tester, 'Bài đã thích'), '2');
     expect(_stat(tester, 'Bài đã lưu'), '2');
-    expect(_stat(tester, 'Địa danh yêu thích'), '0',
-        reason: 'thích bài viết không phải yêu thích địa danh');
+    expect(
+      _stat(tester, 'Địa danh yêu thích'),
+      '0',
+      reason: 'thích bài viết không phải yêu thích địa danh',
+    );
 
     await openGuides(tester);
-    await _tapIn(tester, PostsPage, Icons.bookmark_rounded);
+    await _openFeatured(tester);
+    await _tapIn(tester, PostDetailPage, Icons.bookmark_rounded);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await openTab(tester, 'Cá nhân');
     expect(_stat(tester, 'Bài đã lưu'), '1');
   });
@@ -85,20 +113,22 @@ void main() {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     final posts = PostProvider()..toggleLike('1');
-    await tester.pumpWidget(MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => PlaceProvider()),
-        ChangeNotifierProvider.value(value: posts),
-        ChangeNotifierProvider(create: (_) => CheckInProvider()),
-        ChangeNotifierProvider(
-          create: (_) => ProfileProvider()..loadAccount(sampleAccounts.first),
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => PlaceProvider()),
+          ChangeNotifierProvider.value(value: posts),
+          ChangeNotifierProvider(create: (_) => CheckInProvider()),
+          ChangeNotifierProvider(
+            create: (_) => ProfileProvider()..loadAccount(sampleAccounts.first),
+          ),
+        ],
+        child: const MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: MaterialApp(home: ProfileScreen()),
         ),
-      ],
-      child: const MediaQuery(
-        data: MediaQueryData(textScaler: TextScaler.linear(2)),
-        child: MaterialApp(home: ProfileScreen()),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Bài đã thích'), findsOneWidget);
@@ -113,14 +143,13 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpAndSettle();
 
-    final title = find.text('Khám Phá Bài Viết');
-    final bar = find.ancestor(of: title, matching: find.byType(SliverAppBar));
-    final titleBox = tester.getRect(title);
-    final barBox = tester.getRect(
-      find.descendant(of: bar, matching: find.byType(NavigationToolbar)),
+    final title = find.descendant(
+      of: find.byType(PostsHubPage),
+      matching: find.text('Bài viết'),
     );
-    expect(titleBox.top, greaterThanOrEqualTo(barBox.top));
-    expect(titleBox.bottom, lessThanOrEqualTo(barBox.bottom));
+    expect(title.hitTestable(), findsOneWidget);
+    expect(tester.getRect(title).top, greaterThanOrEqualTo(0));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('bấm icon máy ảnh ở trang Cá nhân mở chọn ảnh đại diện', (
