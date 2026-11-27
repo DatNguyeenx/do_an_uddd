@@ -144,11 +144,19 @@ Dữ liệu cũ (tên thay cho id, nhãn tiếng Việt thay cho mã, ngày dạ
 
 ## 7. Design tokens
 
-Khớp bản mẫu giao diện v1 (27/11/2026). **Bản nháp, sẽ cập nhật sau khi nhóm duyệt.**
+Khớp bản mẫu giao diện v1, **đã duyệt ngày 27/11/2026**.
+
+### Quyết định đã chốt
+
+1. Màu chính giữ teal `#0F766E`. Bỏ phương án xanh biển.
+2. Font Be Vietnam Pro, nhúng trong `assets/fonts/` (400, 500, 600, 700) để chạy offline.
+3. Gộp Bài viết và Cộng đồng thành một tab "Bài viết" có nút chuyển Cẩm nang / Cộng đồng. Thanh điều hướng 4 tab: Khám phá, Bài viết, Đã lưu, Cá nhân.
+4. Chế độ tối để sau. Bước 3 khai báo sẵn bảng màu tối (cột "Tối" bên dưới) nhưng app vẫn chỉ chạy chế độ sáng (`themeMode: ThemeMode.light`).
+5. Bỏ nút nổi "Đăng bài" ở Cộng đồng, thay bằng ô "Chia sẻ chuyến đi…" ở đầu danh sách. Đợt này không thêm đăng ảnh cho bài cộng đồng (thẻ bài chỉ hiện ảnh nếu bài đã có `imageUrl`).
 
 ### Màu
 
-| Token | Sáng | Tối | Dùng cho |
+| Token | Sáng | Tối (khai báo sẵn, chưa bật) | Dùng cho |
 |---|---|---|---|
 | primary | `#0F766E` | `#5CC6B8` | nút chính, link, icon nhấn |
 | onPrimary | `#FFFFFF` | `#00302B` | chữ trên primary |
@@ -166,11 +174,11 @@ Khớp bản mẫu giao diện v1 (27/11/2026). **Bản nháp, sẽ cập nhật
 | warning | `#A85C05` | `#F0B35B` | cần chú ý |
 | danger | `#C0352B` | `#F08A80` | lỗi, xoá, đăng xuất |
 
-Phương án phụ để so: primary xanh biển `#1F5FAE` (tối `#8AB8F0`), primaryContainer `#DCE8F8`.
+Ngoài bảng: lớp mờ dưới ảnh là gradient trong suốt → `rgba(5,15,13,0.78)`, chữ và nút tròn trên ảnh luôn trắng `#FFFFFF` (nền nút trắng 94%). Hai giá trị này khai báo trong `AppPalette`.
 
 ### Chữ
 
-Font Be Vietnam Pro (nếu được duyệt), dự phòng Roboto.
+Font Be Vietnam Pro, dự phòng Roboto.
 
 | TextTheme | Cỡ/dòng | Độ đậm | Dùng cho |
 |---|---|---|---|
@@ -190,4 +198,4 @@ Font Be Vietnam Pro (nếu được duyệt), dự phòng Roboto.
 - Nút cao 48 (nhỏ 40), ô nhập cao 52, vùng bấm tối thiểu 48×48.
 - Đổ bóng: thẻ thường không bóng, viền 1dp `border`; thẻ ảnh nổi bật và nút tròn trên ảnh elevation 1.
 - Icon: `Icons.*_rounded` 24dp; viền khi chưa chọn, đặc khi đang chọn.
-- Thanh điều hướng 4 tab: Khám phá, Bài viết, Đã lưu, Cá nhân (chờ duyệt). Khi cỡ chữ lớn hơn 1.3 chỉ hiện nhãn tab đang chọn.
+- Thanh điều hướng 4 tab: Khám phá, Bài viết, Đã lưu, Cá nhân. Khi cỡ chữ lớn hơn 1.3 chỉ hiện nhãn tab đang chọn.
