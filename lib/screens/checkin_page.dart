@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import '../models/place.dart';
 import '../provider/checkin_provider.dart';
 import '../provider/place_provider.dart';
+import '../provider/user_location_provider.dart';
+import '../services/checkin_verifier.dart';
+import '../services/geocoding_service.dart';
 import '../services/session_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
@@ -54,11 +57,24 @@ class _CheckInPageState extends State<CheckInPage> {
   Future<void> _showPlace(Place place) async {
     if (!SessionService.requireLogin(context, action: 'check-in')) return;
     final rating = context.read<PlaceProvider>().ratingOf(place);
+    final location = context.read<UserLocationProvider>();
+    final verifier = CheckInVerifier(location.locate);
     final note = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => CheckInSheet(place: place, rating: rating),
+      builder: (_) => CheckInSheet(
+        place: place,
+        rating: rating,
+        verify: () => verifier.verify(place),
+        openSettings: (failure) async {
+          if (failure == LocationFailure.serviceDisabled) {
+            await location.openLocationSettings();
+          } else {
+            await location.openSettings();
+          }
+        },
+      ),
     );
     if (note != null && mounted) {
       context.read<CheckInProvider>().add(place, note);
@@ -223,8 +239,8 @@ class _CheckInPageState extends State<CheckInPage> {
           padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
           child: Text(
             SessionService.usesFirebase(context)
-                ? 'Vị trí chưa được xác minh bằng GPS.'
-                : 'Lịch sử chỉ lưu trong phiên hiện tại; vị trí chưa được xác minh bằng GPS.',
+                ? 'Check-in chỉ được ghi khi bạn ở gần địa danh.'
+                : 'Lịch sử chỉ lưu trong phiên hiện tại.',
             style: text.bodySmall!.copyWith(color: palette.textSecondary),
           ),
         ),

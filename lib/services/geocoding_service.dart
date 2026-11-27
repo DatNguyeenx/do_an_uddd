@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -115,14 +116,39 @@ class GeocodingService {
   }
 }
 
+/// Lý do không lấy được vị trí, để màn hình chọn cách xử lý phù hợp.
+enum LocationFailure {
+  serviceDisabled,
+  denied,
+  deniedForever,
+  timeout,
+  unknown,
+}
+
 class LocationResult {
-  const LocationResult({this.point, this.error, this.deniedForever = false});
+  const LocationResult({
+    this.point,
+    this.error,
+    this.deniedForever = false,
+    this.reason,
+  });
 
   final LatLng? point;
   final String? error;
 
   /// Quyền bị từ chối hẳn, chỉ bật lại được trong Cài đặt.
   final bool deniedForever;
+
+  /// Lý do do [LocationService] đặt; kết quả tạo tay có thể bỏ trống.
+  final LocationFailure? reason;
+
+  /// `null` khi đã có vị trí.
+  LocationFailure? get failure => point != null
+      ? null
+      : reason ??
+            (deniedForever
+                ? LocationFailure.deniedForever
+                : LocationFailure.unknown);
 }
 
 class LocationService {
@@ -131,7 +157,10 @@ class LocationService {
   Future<LocationResult> current() async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        return const LocationResult(error: 'Hãy bật định vị (GPS) trên máy.');
+        return const LocationResult(
+          error: 'Hãy bật định vị (GPS) trên máy.',
+          reason: LocationFailure.serviceDisabled,
+        );
       }
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
@@ -146,6 +175,7 @@ class LocationService {
       if (permission == LocationPermission.denied) {
         return const LocationResult(
           error: 'Ứng dụng chưa được cấp quyền vị trí.',
+          reason: LocationFailure.denied,
         );
       }
       final position = await Geolocator.getCurrentPosition(
@@ -157,6 +187,11 @@ class LocationService {
       return LocationResult(
         point: LatLng(position.latitude, position.longitude),
       );
+    } on TimeoutException {
+      return const LocationResult(
+        error: 'Lấy vị trí quá lâu, vui lòng thử lại.',
+        reason: LocationFailure.timeout,
+      );
     } catch (e) {
       debugPrint('Lỗi lấy vị trí: $e');
       return const LocationResult(error: 'Không lấy được vị trí hiện tại.');
@@ -166,6 +201,15 @@ class LocationService {
   Future<bool> openSettings() async {
     try {
       return await Geolocator.openAppSettings();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Mở trang bật GPS của máy.
+  Future<bool> openLocationSettings() async {
+    try {
+      return await Geolocator.openLocationSettings();
     } catch (_) {
       return false;
     }

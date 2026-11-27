@@ -1,8 +1,12 @@
 import 'package:do_an/main.dart';
+import 'package:do_an/provider/place_provider.dart';
+import 'package:do_an/screens/checkin_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 import 'support/app_navigation.dart';
+import 'support/fake_location.dart';
 
 void _phoneSize(WidgetTester tester) {
   tester.view.physicalSize = const Size(1080, 2400);
@@ -10,14 +14,26 @@ void _phoneSize(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-Future<void> _login(WidgetTester tester) async {
+Future<void> _login(WidgetTester tester, {FakeLocation? location}) async {
   _phoneSize(tester);
-  await tester.pumpWidget(const MyApp());
+  await tester.pumpWidget(MyApp(location: location));
   final fields = find.byType(TextField);
   await tester.enterText(fields.at(0), 'demo@vietdi.vn');
   await tester.enterText(fields.at(1), '123456');
   await tester.tap(find.widgetWithText(FilledButton, 'Đăng nhập'));
   await tester.pumpAndSettle();
+}
+
+/// Mở màn Check-in và đứng ngay tại địa danh đầu danh sách.
+Future<void> _openCheckIn(WidgetTester tester, FakeLocation location) async {
+  await tester.tap(find.text('Check-in'));
+  await tester.pumpAndSettle();
+  final first = tester
+      .element(find.byType(CheckInPage))
+      .read<PlaceProvider>()
+      .search()
+      .first;
+  location.standNear(first);
 }
 
 void main() {
@@ -78,9 +94,9 @@ void main() {
   });
 
   testWidgets('Check-in một địa danh và xem lịch sử', (tester) async {
-    await _login(tester);
-    await tester.tap(find.text('Check-in'));
-    await tester.pumpAndSettle();
+    final location = FakeLocation();
+    await _login(tester, location: location);
+    await _openCheckIn(tester, location);
 
     await tester.tap(find.text('Xem và check-in').first);
     await tester.pumpAndSettle();
@@ -94,9 +110,9 @@ void main() {
   testWidgets('Check-in kèm ghi chú: sheet đóng hết hiệu ứng không lỗi', (
     tester,
   ) async {
-    await _login(tester);
-    await tester.tap(find.text('Check-in'));
-    await tester.pumpAndSettle();
+    final location = FakeLocation();
+    await _login(tester, location: location);
+    await _openCheckIn(tester, location);
 
     await tester.tap(find.text('Xem và check-in').first);
     await tester.pumpAndSettle();

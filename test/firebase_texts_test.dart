@@ -53,7 +53,7 @@ void main() {
         find.textContaining('chỉ lưu trong phiên'),
         firebase ? findsNothing : findsOneWidget,
       );
-      expect(find.textContaining('chưa được xác minh bằng GPS'), findsOneWidget);
+      expect(find.textContaining('xác minh bằng GPS'), findsNothing);
     });
   }
 }

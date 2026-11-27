@@ -1,18 +1,34 @@
 import 'package:flutter/material.dart';
 
+import '../config/checkin_config.dart';
 import '../models/place.dart';
+import '../services/checkin_verifier.dart';
+import '../services/geocoding_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/distance.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_network_image.dart';
+import '../widgets/error_banner.dart';
 import '../widgets/meta_row.dart';
 
-/// Sheet xem địa danh và nhập ghi chú. Tự giữ controller để không bị huỷ khi
-/// sheet còn đang chạy hiệu ứng đóng.
+/// Sheet xem địa danh và nhập ghi chú. Bấm xác nhận thì kiểm tra vị trí,
+/// đủ gần mới đóng sheet và trả về ghi chú. Tự giữ controller để không bị
+/// huỷ khi sheet còn đang chạy hiệu ứng đóng.
 class CheckInSheet extends StatefulWidget {
-  const CheckInSheet({super.key, required this.place, required this.rating});
+  const CheckInSheet({
+    super.key,
+    required this.place,
+    required this.rating,
+    required this.verify,
+    required this.openSettings,
+  });
 
   final Place place;
   final double rating;
+  final Future<CheckInCheck> Function() verify;
+
+  /// Mở trang bật GPS hoặc trang quyền của app, tuỳ lỗi.
+  final Future<void> Function(LocationFailure failure) openSettings;
 
   @override
   State<CheckInSheet> createState() => _CheckInSheetState();
@@ -20,6 +36,46 @@ class CheckInSheet extends StatefulWidget {
 
 class _CheckInSheetState extends State<CheckInSheet> {
   final _note = TextEditingController();
+  bool _checking = false;
+  late CheckInCheck? _problem = widget.place.hasCoordinates
+      ? null
+      : const CheckInNoCoordinates();
+
+  Future<void> _confirm() async {
+    setState(() {
+      _checking = true;
+      _problem = null;
+    });
+    final check = await widget.verify();
+    if (!mounted) return;
+    if (check is CheckInAllowed) {
+      Navigator.pop(context, _note.text.trim());
+      return;
+    }
+    setState(() {
+      _checking = false;
+      _problem = check;
+    });
+  }
+
+  /// Nút trong khung báo lỗi: mở Cài đặt khi người dùng phải tự bật,
+  /// còn lại cho thử lấy vị trí lần nữa.
+  (String, VoidCallback)? _fixFor(CheckInCheck? problem) => switch (problem) {
+    CheckInLocationFailed(failure: LocationFailure.serviceDisabled) => (
+      'Bật GPS',
+      () => widget.openSettings(LocationFailure.serviceDisabled),
+    ),
+    CheckInLocationFailed(failure: LocationFailure.deniedForever) => (
+      'Mở Cài đặt',
+      () => widget.openSettings(LocationFailure.deniedForever),
+    ),
+    CheckInLocationFailed(failure: LocationFailure.denied) => (
+      'Cấp quyền',
+      _confirm,
+    ),
+    CheckInLocationFailed() || CheckInTooFar() => ('Thử lại', _confirm),
+    _ => null,
+  };
 
   @override
   void dispose() {
@@ -32,6 +88,8 @@ class _CheckInSheetState extends State<CheckInSheet> {
     final palette = context.palette;
     final text = context.text;
     final place = widget.place;
+    final problem = _problem;
+    final fix = _fixFor(problem);
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -83,15 +141,31 @@ class _CheckInSheetState extends State<CheckInSheet> {
               ),
               const Gap(AppSpace.sm),
               Text(
-                'Check-in được ghi nhận thủ công; ứng dụng chưa xác minh GPS.',
+                'Cần ở trong ${formatDistance(checkInRadiusMeters / 1000)} '
+                'quanh địa danh để check-in.',
                 style: text.labelSmall!.copyWith(color: palette.textMuted),
               ),
               const Gap(AppSpace.md),
+              if (problem?.message case final message?) ...[
+                ErrorBanner(
+                  message: message,
+                  icon: problem is CheckInTooFar
+                      ? Icons.wrong_location_outlined
+                      : Icons.location_off_outlined,
+                  tone: problem is CheckInLocationFailed
+                      ? BannerTone.error
+                      : BannerTone.warning,
+                  onRetry: fix?.$2,
+                  retryLabel: fix?.$1 ?? 'Thử lại',
+                ),
+                const Gap(AppSpace.md),
+              ],
               AppButton(
-                label: 'Xác nhận check-in',
+                label: _checking ? 'Đang lấy vị trí…' : 'Xác nhận check-in',
                 icon: Icons.add_location_alt_outlined,
                 expand: true,
-                onPressed: () => Navigator.pop(context, _note.text.trim()),
+                loading: _checking,
+                onPressed: problem is CheckInNoCoordinates ? null : _confirm,
               ),
             ],
           ),
