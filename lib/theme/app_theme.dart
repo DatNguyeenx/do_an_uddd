@@ -80,7 +80,7 @@ abstract final class AppTheme {
     final text = textTheme(p.textPrimary, p.textSecondary);
     final border = BorderSide(color: p.border);
     const mdShape = RoundedRectangleBorder(borderRadius: AppRadius.mdAll);
-    const buttonPadding = EdgeInsets.symmetric(horizontal: 20);
+    const buttonPadding = EdgeInsets.symmetric(horizontal: AppSpace.lg);
     const buttonSize = Size(64, AppSize.button);
 
     OutlineInputBorder inputBorder(Color color, [double width = 1]) =>
