@@ -1,0 +1,120 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #0F766E
+skinparam BackgroundColor white
+skinparam ClassBackgroundColor #F5F7F6
+skinparam ClassBorderColor #0F766E
+skinparam RectangleBackgroundColor #F5F7F6
+skinparam RectangleBorderColor #0F766E
+skinparam NodeBackgroundColor #F5F7F6
+skinparam NodeBorderColor #0F766E
+skinparam UsecaseBackgroundColor #D3EEE9
+skinparam UsecaseBorderColor #0F766E
+skinparam ActorBorderColor #0F766E
+skinparam ParticipantBackgroundColor #D3EEE9
+skinparam ParticipantBorderColor #0F766E
+skinparam SequenceLifeLineBorderColor #82918D
+skinparam NoteBackgroundColor #FFF7E0
+skinparam NoteBorderColor #E59A0B
+skinparam ComponentBackgroundColor #D3EEE9
+skinparam ComponentBorderColor #0F766E
+skinparam DatabaseBackgroundColor #D3EEE9
+skinparam DatabaseBorderColor #0F766E
+skinparam CloudBackgroundColor #F5F7F6
+skinparam CloudBorderColor #0F766E
+skinparam StateBackgroundColor #D3EEE9
+skinparam StateBorderColor #0F766E
+skinparam ActivityBackgroundColor #D3EEE9
+skinparam ActivityBorderColor #0F766E
+
+title Các lớp mô hình dữ liệu (lib/models)
+hide empty members
+enum AccountRole {
+  user
+  admin
+}
+enum PostStatus {
+  published
+  draft
+  hidden
+}
+enum NotificationType {
+  commentReply
+  postLike
+  commentLike
+  contentHidden
+}
+enum NotificationTarget {
+  post
+  place
+  comment
+}
+class Account {
+  id, name, email, phone
+  role: AccountRole
+  isLocked, joinedAt, avatarUrl
+}
+class Province {
+  id, name, description
+}
+class PlaceCategory {
+  id, name, description
+}
+class ImageCredit {
+  url, author, license, sourceUrl
+}
+class Place {
+  id, name, description, address
+  imageUrl, provinceId, categoryId
+  rating, reviewCount, lat, lng
+  isHidden, sourceUrl
+  hasCoordinates
+}
+class Review {
+  id, placeId, authorId, author
+  stars (1-5), content
+  photos (tối đa 3)
+  isHidden, createdAt, updatedAt
+}
+class Post {
+  id, title, author, authorId
+  summary, content, categories
+  status: PostStatus
+  isCommunity, likeCount
+  isLiked, isBookmarked
+}
+class Comment {
+  id, postId, authorId, author
+  content, parentId
+  likeCount, replies
+}
+class AppNotification {
+  id, type, actorId, actorName
+  targetType, targetId, postId
+  message, read, createdAt
+}
+class CheckInEntry {
+  id, place, note, createdAt
+}
+Province "1" -- "*" Place
+PlaceCategory "1" -- "*" Place
+Place *-- "*" ImageCredit
+Place "1" -- "*" Review
+Account "1" -- "*" Review : authorId
+Account "1" -- "*" Post : authorId
+Post "1" -- "*" Comment
+Comment "1" o-- "*" Comment : replies
+Account "1" -- "*" Comment : authorId
+Account "1" -- "*" AppNotification : nhận
+Account "1" -- "*" CheckInEntry
+CheckInEntry --> Place
+Account --> AccountRole
+Post --> PostStatus
+AppNotification --> NotificationType
+AppNotification --> NotificationTarget
+
+@enduml

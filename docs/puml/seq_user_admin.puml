@@ -1,0 +1,68 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #0F766E
+skinparam BackgroundColor white
+skinparam ClassBackgroundColor #F5F7F6
+skinparam ClassBorderColor #0F766E
+skinparam RectangleBackgroundColor #F5F7F6
+skinparam RectangleBorderColor #0F766E
+skinparam NodeBackgroundColor #F5F7F6
+skinparam NodeBorderColor #0F766E
+skinparam UsecaseBackgroundColor #D3EEE9
+skinparam UsecaseBorderColor #0F766E
+skinparam ActorBorderColor #0F766E
+skinparam ParticipantBackgroundColor #D3EEE9
+skinparam ParticipantBorderColor #0F766E
+skinparam SequenceLifeLineBorderColor #82918D
+skinparam NoteBackgroundColor #FFF7E0
+skinparam NoteBorderColor #E59A0B
+skinparam ComponentBackgroundColor #D3EEE9
+skinparam ComponentBorderColor #0F766E
+skinparam DatabaseBackgroundColor #D3EEE9
+skinparam DatabaseBorderColor #0F766E
+skinparam CloudBackgroundColor #F5F7F6
+skinparam CloudBorderColor #0F766E
+skinparam StateBackgroundColor #D3EEE9
+skinparam StateBorderColor #0F766E
+skinparam ActivityBackgroundColor #D3EEE9
+skinparam ActivityBorderColor #0F766E
+
+title Từ người dùng tới admin
+actor "Thành viên A" as A
+actor "Thành viên B" as B
+actor Admin as AD
+participant PostProvider as PP
+participant NotificationProvider as NP
+participant AdminProvider as AP
+participant RemoteStore as ST
+database "Firestore\n+ Rules" as FS
+participant "StatisticsTab\n(AdminStats)" as SS
+
+A -> PP : addCommunityPost(...)
+PP -> ST : set('posts', id, status = published)
+ST -> FS : ghi
+FS -> FS : Rules: isActive, isCommunity,\nauthorId = uid, status = published
+note over FS: Không có bước duyệt trước:\nbài hiện ngay cho mọi người
+FS --> PP : snapshots() posts → bài hiện ở tab Cộng đồng
+
+B -> PP : toggleLike(postId)
+PP -> NP : notify(post_like, recipient = A)
+NP -> ST : set('users/A/notifications', ...)
+PP -> ST : toggleInArray(likedBy, likeCount)
+FS --> A : thông báo mới, chuông hiện số chưa đọc
+
+AD -> AP : toggle(bài cộng đồng) → ẩn
+AP -> PP : setStatus(id, hidden)
+PP -> NP : notify(content_hidden, recipient = A)
+PP -> ST : update('posts', id, {status: 'hidden'})
+FS -> FS : Rules: isAdmin() && validPostStatus()
+FS --> B : bài biến mất khỏi communityPosts
+FS --> A : nhận thông báo "nội dung bị ẩn"
+
+FS --> SS : posts, comments (stream)
+SS -> SS : AdminStats tính lại số bài, lượt thích,\nbiểu đồ theo ngày, xếp hạng
+
+@enduml
