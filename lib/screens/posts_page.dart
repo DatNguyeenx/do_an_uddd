@@ -147,16 +147,15 @@ class _PostsPageState extends State<PostsPage> {
             elevation: 0,
             scrolledUnderElevation: 1.0,
             backgroundColor: Colors.white,
-            expandedHeight: 70.0,
-            flexibleSpace: const FlexibleSpaceBar(
-              titlePadding: EdgeInsets.only(left: 20, bottom: 16),
-              title: Text(
-                'Khám Phá Bài Viết',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 20,
-                  color: Color(0xFF0F172A),
-                ),
+            titleSpacing: 20,
+            title: const Text(
+              'Khám Phá Bài Viết',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 20,
+                color: Color(0xFF0F172A),
               ),
             ),
             actions: [

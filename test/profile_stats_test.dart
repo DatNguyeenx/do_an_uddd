@@ -111,4 +111,21 @@ void main() {
     expect(find.text('Bài đã lưu'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('tiêu đề tab Bài viết không bị cắt khi chữ x2', (tester) async {
+    await _login(tester);
+    await _openTab(tester, 'Bài viết');
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+
+    final title = find.text('Khám Phá Bài Viết');
+    final bar = find.ancestor(of: title, matching: find.byType(SliverAppBar));
+    final titleBox = tester.getRect(title);
+    final barBox = tester.getRect(
+      find.descendant(of: bar, matching: find.byType(NavigationToolbar)),
+    );
+    expect(titleBox.top, greaterThanOrEqualTo(barBox.top));
+    expect(titleBox.bottom, lessThanOrEqualTo(barBox.bottom));
+  });
 }
