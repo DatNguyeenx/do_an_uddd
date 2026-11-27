@@ -3,10 +3,9 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../constants/app_colors.dart';
 import '../models/review.dart';
 import '../services/image_upload_service.dart';
-import '../theme/app_palette.dart';
+import '../theme/app_theme.dart';
 import 'app_network_image.dart';
 import 'image_picker_field.dart';
 
@@ -37,7 +36,8 @@ class _ReviewPhotoPickerState extends State<ReviewPhotoPicker> {
   Uint8List? _uploading;
   String? _error;
 
-  bool get _full => _photos.length + (_uploading == null ? 0 : 1) >= Review.maxPhotos;
+  bool get _full =>
+      _photos.length + (_uploading == null ? 0 : 1) >= Review.maxPhotos;
 
   Future<void> _add() async {
     final source = await showImageSourceSheet(context);
@@ -60,7 +60,9 @@ class _ReviewPhotoPickerState extends State<ReviewPhotoPicker> {
     } on ImageUploadException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'Không mở được ảnh, vui lòng thử lại.');
+      if (mounted) {
+        setState(() => _error = 'Không mở được ảnh, vui lòng thử lại.');
+      }
     } finally {
       if (mounted && _uploading != null) {
         setState(() => _uploading = null);
@@ -75,27 +77,26 @@ class _ReviewPhotoPickerState extends State<ReviewPhotoPicker> {
   }
 
   Widget _frame(Widget child) => ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: SizedBox(width: _size, height: _size, child: child),
-      );
+    borderRadius: AppRadius.mdAll,
+    child: SizedBox(width: _size, height: _size, child: child),
+  );
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    final text = context.text;
     final count = _photos.length + (_uploading == null ? 0 : 1);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Ảnh ($count/${Review.maxPhotos})',
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
-          ),
+          style: text.labelLarge!.copyWith(color: palette.textSecondary),
         ),
-        const SizedBox(height: 8),
+        const Gap(AppSpace.sm),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: AppSpace.sm,
+          runSpacing: AppSpace.sm,
           children: [
             for (var i = 0; i < _photos.length; i++)
               Stack(
@@ -115,7 +116,11 @@ class _ReviewPhotoPickerState extends State<ReviewPhotoPicker> {
                           message: 'Bỏ ảnh ${i + 1}',
                           child: const Padding(
                             padding: EdgeInsets.all(4),
-                            child: Icon(Icons.close, size: 16, color: Colors.white),
+                            child: Icon(
+                              Icons.close_rounded,
+                              size: 16,
+                              color: AppPalette.onImage,
+                            ),
                           ),
                         ),
                       ),
@@ -132,7 +137,7 @@ class _ReviewPhotoPickerState extends State<ReviewPhotoPicker> {
                       _uploading!,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) =>
-                          const ColoredBox(color: AppColors.surfaceMuted),
+                          ColoredBox(color: palette.surfaceMuted),
                     ),
                     const ColoredBox(
                       color: AppPalette.imageOverlay,
@@ -142,7 +147,7 @@ class _ReviewPhotoPickerState extends State<ReviewPhotoPicker> {
                           height: 24,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
-                            color: Colors.white,
+                            color: AppPalette.onImage,
                             semanticsLabel: 'Đang tải ảnh lên',
                           ),
                         ),
@@ -156,12 +161,12 @@ class _ReviewPhotoPickerState extends State<ReviewPhotoPicker> {
                 message: 'Thêm ảnh',
                 child: _frame(
                   Material(
-                    color: AppColors.accent,
+                    color: palette.primaryContainer,
                     child: InkWell(
                       onTap: _uploading == null ? _add : null,
-                      child: const Icon(
+                      child: Icon(
                         Icons.add_photo_alternate_outlined,
-                        color: AppColors.primary,
+                        color: palette.primary,
                         size: 30,
                       ),
                     ),
@@ -171,19 +176,19 @@ class _ReviewPhotoPickerState extends State<ReviewPhotoPicker> {
           ],
         ),
         if (_uploading != null)
-          const Padding(
-            padding: EdgeInsets.only(top: 6),
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.xs),
             child: Text(
               'Đang tải ảnh lên...',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              style: text.bodySmall!.copyWith(color: palette.textSecondary),
             ),
           ),
         if (_error != null)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.only(top: AppSpace.xs),
             child: Text(
               '$_error Bạn vẫn có thể gửi đánh giá không kèm ảnh.',
-              style: const TextStyle(color: AppColors.danger, fontSize: 13),
+              style: text.bodySmall!.copyWith(color: palette.danger),
             ),
           ),
       ],
@@ -200,18 +205,18 @@ class ReviewPhotoStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (var i = 0; i < photos.length; i++)
-            PhotoThumbnail(
-              url: photos[i],
-              size: size,
-              semanticLabel: 'Ảnh ${i + 1}/${photos.length}',
-              onTap: () => openPhotoViewer(context, photos, i),
-            ),
-        ],
-      );
+    spacing: AppSpace.sm,
+    runSpacing: AppSpace.sm,
+    children: [
+      for (var i = 0; i < photos.length; i++)
+        PhotoThumbnail(
+          url: photos[i],
+          size: size,
+          semanticLabel: 'Ảnh ${i + 1}/${photos.length}',
+          onTap: () => openPhotoViewer(context, photos, i),
+        ),
+    ],
+  );
 }
 
 class PhotoThumbnail extends StatelessWidget {
@@ -232,40 +237,39 @@ class PhotoThumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: semanticLabel,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: SizedBox(
-            width: size,
-            height: size,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                AppNetworkImage(url, icon: Icons.image_outlined),
-                ?overlay,
-                Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(onTap: onTap),
-                ),
-              ],
+    button: true,
+    label: semanticLabel,
+    child: ClipRRect(
+      borderRadius: AppRadius.mdAll,
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            AppNetworkImage(url, icon: Icons.image_outlined),
+            ?overlay,
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(onTap: onTap),
             ),
-          ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 Future<void> openPhotoViewer(
   BuildContext context,
   List<String> photos,
   int initialIndex,
-) =>
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => PhotoViewerPage(photos: photos, initialIndex: initialIndex),
-      ),
-    );
+) => Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (_) => PhotoViewerPage(photos: photos, initialIndex: initialIndex),
+  ),
+);
 
 /// Xem ảnh toàn màn hình, vuốt ngang để chuyển ảnh, chụm để phóng to.
 class PhotoViewerPage extends StatefulWidget {
@@ -295,31 +299,31 @@ class _PhotoViewerPageState extends State<PhotoViewerPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.black,
-        appBar: AppBar(
-          backgroundColor: Colors.black,
-          foregroundColor: Colors.white,
-          title: Text(
-            '${_index + 1}/${widget.photos.length}',
-            style: const TextStyle(color: Colors.white, fontSize: 18),
-          ),
-        ),
-        body: PageView.builder(
-          controller: _controller,
-          physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
-          itemCount: widget.photos.length,
-          onPageChanged: (i) => setState(() {
-            _index = i;
-            _zoomed = false;
-          }),
-          itemBuilder: (_, i) => _ZoomablePhoto(
-            url: widget.photos[i],
-            onZoomChanged: (z) {
-              if (z != _zoomed) setState(() => _zoomed = z);
-            },
-          ),
-        ),
-      );
+    backgroundColor: Colors.black,
+    appBar: AppBar(
+      backgroundColor: Colors.black,
+      foregroundColor: AppPalette.onImage,
+      title: Text(
+        '${_index + 1}/${widget.photos.length}',
+        style: context.text.titleMedium!.copyWith(color: AppPalette.onImage),
+      ),
+    ),
+    body: PageView.builder(
+      controller: _controller,
+      physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
+      itemCount: widget.photos.length,
+      onPageChanged: (i) => setState(() {
+        _index = i;
+        _zoomed = false;
+      }),
+      itemBuilder: (_, i) => _ZoomablePhoto(
+        url: widget.photos[i],
+        onZoomChanged: (z) {
+          if (z != _zoomed) setState(() => _zoomed = z);
+        },
+      ),
+    ),
+  );
 }
 
 class _ZoomablePhoto extends StatefulWidget {
@@ -343,44 +347,48 @@ class _ZoomablePhotoState extends State<_ZoomablePhoto> {
 
   @override
   Widget build(BuildContext context) => InteractiveViewer(
-        transformationController: _transform,
-        minScale: 1,
-        maxScale: 4,
-        onInteractionEnd: (_) =>
-            widget.onZoomChanged(_transform.value.getMaxScaleOnAxis() > 1.01),
-        child: Center(
-          child: AppNetworkImage(
-            widget.url,
-            fit: BoxFit.contain,
-            icon: Icons.broken_image_outlined,
-          ),
-        ),
-      );
+    transformationController: _transform,
+    minScale: 1,
+    maxScale: 4,
+    onInteractionEnd: (_) =>
+        widget.onZoomChanged(_transform.value.getMaxScaleOnAxis() > 1.01),
+    child: Center(
+      child: AppNetworkImage(
+        widget.url,
+        fit: BoxFit.contain,
+        icon: Icons.broken_image_outlined,
+      ),
+    ),
+  );
 }
 
 /// Lưới ảnh của mọi đánh giá đang hiển thị ở một địa danh.
 class VisitorPhotosPage extends StatelessWidget {
-  const VisitorPhotosPage({super.key, required this.title, required this.photos});
+  const VisitorPhotosPage({
+    super.key,
+    required this.title,
+    required this.photos,
+  });
 
   final String title;
   final List<String> photos;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: GridView.builder(
-          padding: const EdgeInsets.all(12),
-          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-            maxCrossAxisExtent: 160,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-          ),
-          itemCount: photos.length,
-          itemBuilder: (_, i) => PhotoThumbnail(
-            url: photos[i],
-            semanticLabel: 'Ảnh ${i + 1}/${photos.length}',
-            onTap: () => openPhotoViewer(context, photos, i),
-          ),
-        ),
-      );
+    appBar: AppBar(title: Text(title)),
+    body: GridView.builder(
+      padding: const EdgeInsets.all(AppSpace.md),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 160,
+        mainAxisSpacing: AppSpace.sm,
+        crossAxisSpacing: AppSpace.sm,
+      ),
+      itemCount: photos.length,
+      itemBuilder: (_, i) => PhotoThumbnail(
+        url: photos[i],
+        semanticLabel: 'Ảnh ${i + 1}/${photos.length}',
+        onTap: () => openPhotoViewer(context, photos, i),
+      ),
+    ),
+  );
 }

@@ -21,7 +21,7 @@ void main() {
     await _login(tester);
     expect(find.text('90 địa danh'), findsOneWidget);
 
-    await tester.tap(find.text('Tỉnh/thành'));
+    await tester.tap(find.byTooltip('Lọc theo tỉnh/thành'));
     await tester.pumpAndSettle();
     // Tìm nhanh không dấu trong danh sách tỉnh/thành.
     await tester.enterText(
@@ -50,6 +50,7 @@ void main() {
     expect(find.byTooltip('Quay lại'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Viết đánh giá'), 200);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Viết đánh giá'));
     await tester.pumpAndSettle();
 
@@ -77,6 +78,7 @@ void main() {
     // Đã đánh giá rồi thì chỉ còn nút sửa, không viết thêm được.
     expect(find.text('Viết đánh giá'), findsNothing);
     await tester.scrollUntilVisible(find.text('Sửa đánh giá'), -200);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sửa đánh giá'));
     await tester.pumpAndSettle();
     expect(find.text('Lưu thay đổi'), findsOneWidget);
