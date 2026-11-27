@@ -57,6 +57,7 @@ class _PostsPageState extends State<PostsPage> {
         image: DecorationImage(
           image: NetworkImage(post.imageUrl ?? _fallbackImage),
           fit: BoxFit.cover,
+          onError: (_, _) {},
         ),
       ),
       child: Material(
