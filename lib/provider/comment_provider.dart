@@ -171,7 +171,6 @@ class CommentProvider extends ChangeNotifier {
       author: _currentAuthorName,
       authorId: _currentAuthorId,
       content: content,
-      date: 'Vừa xong',
       createdAt: DateTime.now(),
       parentId: parentId,
     );
@@ -193,6 +192,7 @@ class CommentProvider extends ChangeNotifier {
     }
     _write((s) => s.set(commentsPath, newComment.id, {
           ...newComment.toMap(),
+          'likeCount': 0,
           'likedBy': <String>[],
         }));
     notifyListeners();

@@ -50,7 +50,7 @@ beforeEach(async () => {
     }
     await setDoc(doc(f, 'destinations', '1'), { name: 'Vịnh Hạ Long', isHidden: false });
     await setDoc(doc(f, 'posts', '1'), {
-      title: 'Cẩm nang', isCommunity: false, status: 'published', likeCount: 3, likedBy: [],
+      title: 'Cẩm nang', isCommunity: false, status: 'published', likeCount: 0, likedBy: [],
     });
     await setDoc(doc(f, 'posts', 'c1'), {
       title: 'Bài của Lan', isCommunity: true, authorId: 'lan', status: 'published',
@@ -107,6 +107,17 @@ describe('địa danh', () => {
     await assertSucceeds(setDoc(doc(db('admin'), 'destinations', '2'), { name: 'Đà Lạt' }));
     await assertSucceeds(deleteDoc(doc(db('admin'), 'destinations', '2')));
   });
+  it('trường v2: id tỉnh/loại hình là chuỗi, imageCredits là danh sách', async () => {
+    const ref = doc(db('admin'), 'destinations', '3');
+    await assertSucceeds(setDoc(ref, {
+      name: 'Hội An', provinceId: 'da-nang', categoryId: 'van-hoa',
+      location: 'Đà Nẵng', category: 'Văn hóa', sourceUrl: null,
+      imageCredits: [{ url: 'u', author: 'A', license: 'CC BY-SA 4.0', sourceUrl: 's' }],
+    }));
+    await assertFails(updateDoc(ref, { provinceId: 5 }));
+    await assertFails(updateDoc(ref, { imageCredits: 'không phải list' }));
+    await assertSucceeds(updateDoc(ref, { categoryId: null, updatedAt: new Date() }));
+  });
 });
 
 describe('đánh giá', () => {
@@ -123,6 +134,9 @@ describe('đánh giá', () => {
     await env.withSecurityRulesDisabled((ctx) =>
       setDoc(doc(ctx.firestore(), 'reviews', '1_lan'), review('lan')));
     await assertSucceeds(updateDoc(doc(db('lan'), 'reviews', '1_lan'), { stars: 3, content: 'Đông' }));
+    await assertSucceeds(updateDoc(doc(db('lan'), 'reviews', '1_lan'), {
+      content: 'Sửa lại', updatedAt: new Date(),
+    }));
     await assertFails(updateDoc(doc(db('lan'), 'reviews', '1_lan'), { isHidden: true }));
     await assertFails(updateDoc(doc(db('binh'), 'reviews', '1_lan'), { stars: 1 }));
     await assertSucceeds(updateDoc(doc(db('admin'), 'reviews', '1_lan'), { isHidden: true }));
@@ -147,15 +161,52 @@ describe('đánh giá', () => {
 describe('bài viết', () => {
   it('thành viên đăng bài cộng đồng của mình, không đăng bài cẩm nang', async () => {
     await assertSucceeds(setDoc(doc(db('binh'), 'posts', 'c2'), {
-      title: 'Hỏi', isCommunity: true, authorId: 'binh', status: 'published', likeCount: 0,
+      title: 'Hỏi', isCommunity: true, authorId: 'binh', status: 'published',
+      likeCount: 0, likedBy: [], bookmarkedBy: [], createdAt: new Date(), updatedAt: new Date(),
     }));
     await assertFails(setDoc(doc(db('binh'), 'posts', 'a2'), {
       title: 'Cẩm nang giả', isCommunity: false, authorId: 'binh', status: 'published',
     }));
   });
+  it('bài mới phải bắt đầu 0 lượt thích và có createdAt', async () => {
+    const post = (extra) => ({
+      title: 'Hỏi', isCommunity: true, authorId: 'binh', status: 'published',
+      likeCount: 0, likedBy: [], createdAt: new Date(), ...extra,
+    });
+    await assertFails(setDoc(doc(db('binh'), 'posts', 'c3'), post({ likeCount: 124 })));
+    await assertFails(setDoc(doc(db('binh'), 'posts', 'c4'), post({ likedBy: ['lan'], likeCount: 1 })));
+    await assertFails(setDoc(doc(db('binh'), 'posts', 'c5'), post({ createdAt: '05/09/2026' })));
+    await assertFails(setDoc(doc(db('binh'), 'posts', 'c6'), post({ status: 'Đã xuất bản' })));
+  });
+  it('tác giả sửa bài cộng đồng kèm updatedAt', async () => {
+    await assertSucceeds(updateDoc(doc(db('lan'), 'posts', 'c1'), {
+      content: 'Sửa', updatedAt: new Date(),
+    }));
+    await assertFails(updateDoc(doc(db('lan'), 'posts', 'c1'), { createdAt: new Date() }));
+  });
+  it('admin chỉ ghi mã trạng thái', async () => {
+    await assertSucceeds(updateDoc(doc(db('admin'), 'posts', '1'), { status: 'draft' }));
+    await assertFails(updateDoc(doc(db('admin'), 'posts', '1'), { status: 'Bản nháp' }));
+  });
   it('chỉ tác giả hoặc admin xoá bài cộng đồng', async () => {
     await assertFails(deleteDoc(doc(db('binh'), 'posts', 'c1')));
     await assertSucceeds(deleteDoc(doc(db('lan'), 'posts', 'c1')));
+  });
+  it('thích bài: likeCount phải bằng số người trong likedBy', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), 'posts', '1'), { likeCount: 124 }));
+    await assertFails(updateDoc(doc(db('binh'), 'posts', '1'), {
+      likedBy: arrayUnion('binh'), likeCount: increment(1),
+    }), 'bài còn số lượt thích lệch thì không thích được cho tới khi chuyển dữ liệu');
+    await assertSucceeds(updateDoc(doc(db('binh'), 'posts', '1'), {
+      likedBy: arrayUnion('binh'), likeCount: 1,
+    }));
+    await assertSucceeds(updateDoc(doc(db('binh'), 'posts', '1'), {
+      likedBy: arrayRemove('binh'), likeCount: increment(-1),
+    }));
+    await assertFails(updateDoc(doc(db('binh'), 'posts', '1'), {
+      likedBy: arrayRemove('binh'), likeCount: increment(-1),
+    }));
   });
   it('thích bài: chỉ thêm chính mình và đếm +1', async () => {
     await assertSucceeds(updateDoc(doc(db('binh'), 'posts', '1'), {
@@ -193,6 +244,14 @@ describe('bình luận', () => {
   it('đăng bình luận đứng tên mình, xoá của mình', async () => {
     await assertSucceeds(setDoc(doc(db('binh'), 'comments', 'k2'), {
       postId: '1', authorId: 'binh', author: 'Bình', content: 'Cảm ơn', likeCount: 0, likedBy: [],
+      createdAt: new Date(), updatedAt: new Date(),
+    }));
+    await assertFails(setDoc(doc(db('binh'), 'comments', 'k4'), {
+      postId: '1', authorId: 'binh', author: 'Bình', content: 'Thiếu ngày', likeCount: 0, likedBy: [],
+    }));
+    await assertFails(setDoc(doc(db('binh'), 'comments', 'k5'), {
+      postId: '1', authorId: 'binh', author: 'Bình', content: 'Tự cho 9 tim', likeCount: 9,
+      likedBy: [], createdAt: new Date(),
     }));
     await assertFails(setDoc(doc(db('binh'), 'comments', 'k3'), {
       postId: '1', authorId: 'lan', author: 'Lan', content: 'Mạo danh',
@@ -204,6 +263,15 @@ describe('bình luận', () => {
     await assertSucceeds(updateDoc(doc(db('binh'), 'comments', 'k1'), {
       likedBy: arrayUnion('binh'), likeCount: increment(1),
     }));
+    await assertFails(updateDoc(doc(db('lan'), 'comments', 'k1'), {
+      likedBy: arrayUnion('lan'), likeCount: increment(2),
+    }));
+  });
+  it('tác giả sửa bình luận kèm updatedAt', async () => {
+    await assertSucceeds(updateDoc(doc(db('lan'), 'comments', 'k1'), {
+      content: 'Hay quá', updatedAt: new Date(),
+    }));
+    await assertFails(updateDoc(doc(db('lan'), 'comments', 'k1'), { likeCount: 5 }));
   });
 });
 

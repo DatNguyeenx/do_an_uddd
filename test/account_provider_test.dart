@@ -59,7 +59,7 @@ void main() {
       RegisterResult.success,
     );
     expect(accounts.current!.name, 'Lan Anh');
-    expect(accounts.current!.role, AccountRole.member);
+    expect(accounts.current!.role, AccountRole.user);
 
     await accounts.signOut();
     expect(await accounts.signIn('lananh@vietdi.vn', 'matkhau'),

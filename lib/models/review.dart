@@ -1,3 +1,5 @@
+import '../services/remote_store.dart';
+
 /// Đánh giá của người dùng cho một địa danh.
 class Review {
   const Review({
@@ -7,10 +9,11 @@ class Review {
     required this.stars,
     required this.content,
     required this.createdAt,
+    DateTime? updatedAt,
     this.authorId,
     this.isHidden = false,
     this.photos = const [],
-  });
+  }) : updatedAt = updatedAt ?? createdAt;
 
   static const maxPhotos = 3;
 
@@ -26,6 +29,7 @@ class Review {
   final int stars;
   final String content;
   final DateTime createdAt;
+  final DateTime updatedAt;
 
   /// Admin ẩn đánh giá không phù hợp.
   final bool isHidden;
@@ -39,6 +43,7 @@ class Review {
     String? content,
     bool? isHidden,
     List<String>? photos,
+    DateTime? updatedAt,
   }) =>
       Review(
         id: id,
@@ -48,6 +53,7 @@ class Review {
         stars: stars ?? this.stars,
         content: content ?? this.content,
         createdAt: createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
         isHidden: isHidden ?? this.isHidden,
         photos: photos ?? this.photos,
       );
@@ -59,6 +65,7 @@ class Review {
         'stars': stars,
         'content': content,
         'createdAt': createdAt,
+        'updatedAt': updatedAt,
         'isHidden': isHidden,
         'photos': photos,
       };
@@ -70,9 +77,9 @@ class Review {
         authorId: m['authorId'] as String?,
         stars: ((m['stars'] as num?)?.toInt() ?? 1).clamp(1, 5),
         content: '${m['content'] ?? ''}',
-        createdAt: m['createdAt'] is DateTime
-            ? m['createdAt'] as DateTime
-            : DateTime.fromMillisecondsSinceEpoch(0),
+        createdAt: readDate(m['createdAt']) ??
+            DateTime.fromMillisecondsSinceEpoch(0),
+        updatedAt: readDate(m['updatedAt']) ?? readDate(m['createdAt']),
         isHidden: m['isHidden'] == true,
         photos: m['photos'] is List
             ? List.unmodifiable(

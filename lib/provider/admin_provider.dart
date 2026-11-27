@@ -185,7 +185,7 @@ class AdminProvider extends ChangeNotifier {
           'Tiêu đề': p.title,
           'Tác giả': p.author,
           'Danh mục': p.categories.join(', '),
-          'Ngày cập nhật': p.date,
+          'Ngày cập nhật': p.updatedLabel,
           'Mô tả ngắn': p.summary,
           'Nội dung': p.content,
           'Ảnh': p.imageUrl ?? '',
@@ -200,7 +200,7 @@ class AdminProvider extends ChangeNotifier {
           'Tiêu đề': p.title,
           'Tác giả': p.author,
           'Danh mục': p.categories.join(', '),
-          'Ngày đăng': p.date,
+          'Ngày đăng': p.createdLabel,
           'Nội dung': p.content,
           'Lượt thích': '${p.likeCount}',
           'Bình luận': '${_comments?.getCommentCount(p.id) ?? 0}',
@@ -266,9 +266,6 @@ class AdminProvider extends ChangeNotifier {
           id: old?.id,
           title: v('Tiêu đề'),
           author: v('Tác giả'),
-          date: v('Ngày cập nhật').isEmpty
-              ? formatDate(DateTime.now())
-              : v('Ngày cập nhật'),
           summary: v('Mô tả ngắn'),
           content: v('Nội dung'),
           categories: categories.isEmpty ? const ['Kinh nghiệm'] : categories,

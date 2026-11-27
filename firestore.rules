@@ -39,13 +39,34 @@ service cloud.firestore {
         == [request.auth.uid].toSet();
     }
 
-    // Bộ đếm chỉ tăng/giảm 1 mỗi lần.
-    function stepsByOne(field) {
-      let delta = request.resource.data.get(field, 0) - resource.data.get(field, 0);
-      return delta == 1 || delta == -1;
+    // Lược đồ v2: likeCount luôn bằng số phần tử likedBy. Đi kèm togglesSelf
+    // nên mỗi lần thích/bỏ thích chỉ đổi được 1.
+    function likesMatch() {
+      return request.resource.data.likeCount is int
+        && request.resource.data.likeCount == request.resource.data.likedBy.size();
     }
 
-    // ----- Người dùng -------------------------------------------------------
+    // Tài liệu mới bắt đầu với 0 lượt thích và có ngày tạo.
+    function freshLikes() {
+      return request.resource.data.likeCount == 0
+        && request.resource.data.likedBy == []
+        && request.resource.data.createdAt is timestamp;
+    }
+
+    function validPostStatus() {
+      return !('status' in request.resource.data)
+        || request.resource.data.status in ['published', 'draft', 'hidden'];
+    }
+
+    // Trường v2 của địa danh: id tỉnh/loại hình, nguồn, ghi nguồn ảnh.
+    function validDestination() {
+      let d = request.resource.data;
+      return (!('provinceId' in d) || d.provinceId == null || d.provinceId is string)
+        && (!('categoryId' in d) || d.categoryId == null || d.categoryId is string)
+        && (!('sourceUrl' in d) || d.sourceUrl == null || d.sourceUrl is string)
+        && (!('imageCredits' in d) || d.imageCredits is list);
+    }
+
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
 
@@ -86,7 +107,7 @@ service cloud.firestore {
       }
     }
 
-    // ----- Danh mục và địa danh (admin quản lý) ----------------------------
+    // Danh mục và địa danh (admin quản lý)
     match /provinces/{id} {
       allow read: if true;
       allow write: if isAdmin();
@@ -99,10 +120,11 @@ service cloud.firestore {
 
     match /destinations/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update: if isAdmin() && validDestination();
+      allow delete: if isAdmin();
     }
 
-    // ----- Đánh giá: mỗi người một đánh giá / địa danh ---------------------
+    // Đánh giá: mỗi người một đánh giá / địa danh
     match /reviews/{reviewId} {
       allow read: if true;
 
@@ -125,7 +147,7 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (isActive()
           && resource.data.authorId == request.auth.uid
-          && changedOnly(['stars', 'content', 'author', 'photos'])
+          && changedOnly(['stars', 'content', 'author', 'photos', 'updatedAt'])
           && request.resource.data.stars >= 1
           && request.resource.data.stars <= 5
           && validPhotos());
@@ -134,23 +156,24 @@ service cloud.firestore {
         || (isActive() && resource.data.authorId == request.auth.uid);
     }
 
-    // ----- Bài viết cẩm nang (admin) và bài cộng đồng (thành viên) ---------
+    // Bài viết cẩm nang (admin) và bài cộng đồng (thành viên)
     match /posts/{postId} {
       allow read: if true;
 
-      allow create: if isAdmin()
+      allow create: if (isAdmin() && validPostStatus())
         || (isActive()
           && request.resource.data.isCommunity == true
           && request.resource.data.authorId == request.auth.uid
-          && request.resource.data.status == 'published');
+          && request.resource.data.status == 'published'
+          && freshLikes());
 
-      allow update: if isAdmin()
+      allow update: if (isAdmin() && validPostStatus())
         || (isActive()
           && resource.data.isCommunity == true
           && resource.data.authorId == request.auth.uid
-          && changedOnly(['title', 'content', 'summary', 'author', 'categories']))
+          && changedOnly(['title', 'content', 'summary', 'author', 'categories', 'updatedAt']))
         || (isActive() && changedOnly(['likedBy', 'likeCount'])
-          && togglesSelf('likedBy') && stepsByOne('likeCount'))
+          && togglesSelf('likedBy') && likesMatch())
         || (isActive() && changedOnly(['bookmarkedBy'])
           && togglesSelf('bookmarkedBy'));
 
@@ -160,19 +183,21 @@ service cloud.firestore {
           && resource.data.authorId == request.auth.uid);
     }
 
-    // ----- Bình luận (lưu phẳng, trả lời có parentId) -----------------------
+    // Bình luận (lưu phẳng, trả lời có parentId)
     match /comments/{commentId} {
       allow read: if true;
 
       allow create: if isAdmin()
-        || (isActive() && request.resource.data.authorId == request.auth.uid);
+        || (isActive()
+          && request.resource.data.authorId == request.auth.uid
+          && freshLikes());
 
       allow update: if isAdmin()
         || (isActive()
           && resource.data.authorId == request.auth.uid
-          && changedOnly(['author', 'content']))
+          && changedOnly(['author', 'content', 'updatedAt']))
         || (isActive() && changedOnly(['likedBy', 'likeCount'])
-          && togglesSelf('likedBy') && stepsByOne('likeCount'));
+          && togglesSelf('likedBy') && likesMatch());
 
       allow delete: if isAdmin()
         || (isActive() && resource.data.authorId == request.auth.uid);

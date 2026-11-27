@@ -246,7 +246,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                       child: Row(
                         children: [
                           Text(
-                            comment.date,
+                            comment.timeLabel(),
                             style: const TextStyle(
                                 fontSize: 11, color: Color(0xFF94A3B8)),
                           ),

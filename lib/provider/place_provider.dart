@@ -29,6 +29,7 @@ class PlaceProvider extends ChangeNotifier {
     if (_store == null && places == null) {
       _provinces = List.of(sampleProvinces);
       _categories = List.of(sampleCategories);
+      _resolveTaxonomyIds();
       _loaded = true;
     } else if (_store == null) {
       _provinces = _distinct(_places.map((p) => p.location))
@@ -47,6 +48,7 @@ class PlaceProvider extends ChangeNotifier {
                 description: 'Các điểm du lịch ${e.$2.toLowerCase()} nổi bật',
               ))
           .toList();
+      _resolveTaxonomyIds();
       _loaded = true;
     } else {
       _listen();
@@ -100,15 +102,18 @@ class PlaceProvider extends ChangeNotifier {
         _places
           ..clear()
           ..addAll(_sorted(docs, newestFirst: true).map(Place.fromMap));
+        _resolveTaxonomyIds();
         _loaded = true;
         notifyListeners();
       }, onError: _onError),
       store.watchCollection(provincesPath).listen((docs) {
         _provinces = _sorted(docs).map(Province.fromMap).toList();
+        _resolveTaxonomyIds();
         notifyListeners();
       }, onError: _onError),
       store.watchCollection(categoriesPath).listen((docs) {
         _categories = _sorted(docs).map(PlaceCategory.fromMap).toList();
+        _resolveTaxonomyIds();
         notifyListeners();
       }, onError: _onError),
       store.watchCollection(reviewsPath).listen((docs) {
@@ -119,6 +124,45 @@ class PlaceProvider extends ChangeNotifier {
       }, onError: _onError),
     ]);
   }
+
+  /// Dữ liệu cũ chỉ lưu tên tỉnh/loại hình: gắn id theo tên trong bộ nhớ
+  /// (không ghi xuống, việc đó do công cụ chuyển dữ liệu làm). Id đã có thì
+  /// giữ nguyên.
+  void _resolveTaxonomyIds() {
+    for (var i = 0; i < _places.length; i++) {
+      final p = _places[i];
+      if (p.provinceId != null && p.categoryId != null) continue;
+      _places[i] = p.withTaxonomyIds(
+        p.provinceId ?? provinceIdByName(_provinces, p.location),
+        p.categoryId ?? categoryIdByName(_categories, p.category),
+      );
+    }
+  }
+
+  /// So id nếu cả hai bên đều có id, không thì so tên.
+  static bool _belongs(
+    String? placeTaxId,
+    String placeTaxName,
+    String? id,
+    String name,
+  ) =>
+      placeTaxId != null && id != null
+          ? placeTaxId == id
+          : normalizeTaxonomyName(placeTaxName) == normalizeTaxonomyName(name);
+
+  bool _inProvince(Place p, String name) => _belongs(
+        p.provinceId,
+        p.location,
+        provinceIdByName(_provinces, name),
+        name,
+      );
+
+  bool _inCategory(Place p, String name) => _belongs(
+        p.categoryId,
+        p.category,
+        categoryIdByName(_categories, name),
+        name,
+      );
 
   /// Lỗi đồng bộ gần nhất (vd: mất mạng, bị Security Rules từ chối).
   Object? lastError;
@@ -164,10 +208,6 @@ class PlaceProvider extends ChangeNotifier {
     super.dispose();
   }
 
-  // ---------------------------------------------------------------------------
-  // Địa danh
-  // ---------------------------------------------------------------------------
-
   /// Tất cả địa danh, kể cả địa danh bị ẩn (dùng cho admin).
   List<Place> get places => List.unmodifiable(_places);
 
@@ -190,14 +230,21 @@ class PlaceProvider extends ChangeNotifier {
       final matchesQuery = q.isEmpty ||
           normalizeVietnamese(p.name).contains(q) ||
           normalizeVietnamese(p.location).contains(q);
-      final matchesProvince = province == null || p.location == province;
-      final matchesCategory = category == null || p.category == category;
+      final matchesProvince = province == null || _inProvince(p, province);
+      final matchesCategory = category == null || _inCategory(p, category);
       return matchesQuery && matchesProvince && matchesCategory;
     }).toList(growable: false);
   }
 
-  /// Thêm mới nếu [place.id] rỗng, ngược lại cập nhật. Trả về địa danh đã lưu.
-  Place savePlace(Place place) {
+  /// Thêm mới nếu [input.id] rỗng, ngược lại cập nhật. Trả về địa danh đã lưu.
+  ///
+  /// Form quản trị nhập tên tỉnh/loại hình nên id được tính lại theo tên.
+  Place savePlace(Place input) {
+    final now = DateTime.now();
+    final place = input.withTaxonomyIds(
+      provinceIdByName(_provinces, input.location),
+      categoryIdByName(_categories, input.category),
+    );
     final index = _places.indexWhere((p) => p.id == place.id);
     if (index == -1) {
       final created = place.id.isEmpty
@@ -211,23 +258,36 @@ class PlaceProvider extends ChangeNotifier {
               description: place.description,
               imageUrl: place.imageUrl,
               address: place.address,
+              provinceId: place.provinceId,
+              categoryId: place.categoryId,
               lat: place.lat,
               lng: place.lng,
               isHidden: place.isHidden,
+              sourceUrl: place.sourceUrl,
+              imageCredits: place.imageCredits,
+              createdAt: now,
+              updatedAt: now,
             )
-          : place;
+          : place.copyWith(createdAt: now, updatedAt: now);
       _places.insert(0, created);
       _write((s) => s.set(placesPath, created.id, {
             ...created.toMap(),
-            'createdAt': DateTime.now(),
+            'createdAt': now,
+            'updatedAt': now,
           }));
       notifyListeners();
       return created;
     }
-    _places[index] = place;
-    _write((s) => s.set(placesPath, place.id, place.toMap(), merge: true));
+    final updated = place.copyWith(updatedAt: now);
+    _places[index] = updated;
+    _write((s) => s.set(
+          placesPath,
+          updated.id,
+          {...updated.toMap(), 'updatedAt': now},
+          merge: true,
+        ));
     notifyListeners();
-    return place;
+    return updated;
   }
 
   void setPlaceHidden(String id, bool hidden) {
@@ -254,31 +314,38 @@ class PlaceProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------------------------------------------------------------------------
-  // Tỉnh/thành và loại hình
-  // ---------------------------------------------------------------------------
-
   List<Province> get provinces => List.unmodifiable(_provinces);
   List<PlaceCategory> get categories => List.unmodifiable(_categories);
 
   int placeCountInProvince(String name) =>
-      _places.where((p) => p.location == name).length;
+      _places.where((p) => _inProvince(p, name)).length;
   int placeCountInCategory(String name) =>
-      _places.where((p) => p.category == name).length;
+      _places.where((p) => _inCategory(p, name)).length;
 
-  /// Đổi trường [field] của các địa danh từ [oldName] sang [newName].
-  void _renameInPlaces(String field, String oldName, String newName) {
+  /// Cập nhật bản sao tên [field] trên các địa danh thuộc tỉnh/loại hình [id],
+  /// kể cả địa danh cũ chưa có id mà còn mang tên [oldName].
+  void _renameInPlaces(
+    String field,
+    String id,
+    String oldName,
+    String newName,
+  ) {
     final changed = <String, Map<String, dynamic>>{};
     for (var i = 0; i < _places.length; i++) {
       final p = _places[i];
-      if (field == 'location' && p.location == oldName) {
-        _places[i] = p.copyWith(location: newName);
-      } else if (field == 'category' && p.category == oldName) {
-        _places[i] = p.copyWith(category: newName);
+      if (field == 'location' &&
+          _belongs(p.provinceId, p.location, id, oldName)) {
+        _places[i] = p.copyWith(location: newName, provinceId: id);
+      } else if (field == 'category' &&
+          _belongs(p.categoryId, p.category, id, oldName)) {
+        _places[i] = p.copyWith(category: newName, categoryId: id);
       } else {
         continue;
       }
-      changed[p.id] = {field: newName};
+      changed[p.id] = {
+        field: newName,
+        field == 'location' ? 'provinceId' : 'categoryId': id,
+      };
     }
     if (changed.isNotEmpty) {
       _write((s) => s.setMany(placesPath, changed, merge: true));
@@ -291,17 +358,26 @@ class PlaceProvider extends ChangeNotifier {
       final created =
           Province(id: _newId('province'), name: name, description: description);
       _provinces.add(created);
+      final now = DateTime.now();
       _write((s) => s.set(provincesPath, created.id, {
             ...created.toMap(),
-            'createdAt': DateTime.now(),
+            'createdAt': now,
+            'updatedAt': now,
           }));
     } else {
       final oldName = _provinces[index].name;
       _provinces[index] =
           _provinces[index].copyWith(name: name, description: description);
       final updated = _provinces[index];
-      _write((s) => s.set(provincesPath, updated.id, updated.toMap(), merge: true));
-      if (oldName != name) _renameInPlaces('location', oldName, name);
+      _write((s) => s.set(
+            provincesPath,
+            updated.id,
+            {...updated.toMap(), 'updatedAt': DateTime.now()},
+            merge: true,
+          ));
+      if (oldName != name) {
+        _renameInPlaces('location', updated.id, oldName, name);
+      }
     }
     notifyListeners();
   }
@@ -310,7 +386,11 @@ class PlaceProvider extends ChangeNotifier {
   bool removeProvince(String id) {
     final province = _provinces.where((p) => p.id == id).firstOrNull;
     if (province == null) return true;
-    if (placeCountInProvince(province.name) > 0) return false;
+    if (_places.any(
+      (p) => _belongs(p.provinceId, p.location, id, province.name),
+    )) {
+      return false;
+    }
     _provinces.remove(province);
     _write((s) => s.delete(provincesPath, id));
     notifyListeners();
@@ -326,18 +406,26 @@ class PlaceProvider extends ChangeNotifier {
         description: description,
       );
       _categories.add(created);
+      final now = DateTime.now();
       _write((s) => s.set(categoriesPath, created.id, {
             ...created.toMap(),
-            'createdAt': DateTime.now(),
+            'createdAt': now,
+            'updatedAt': now,
           }));
     } else {
       final oldName = _categories[index].name;
       _categories[index] =
           _categories[index].copyWith(name: name, description: description);
       final updated = _categories[index];
-      _write((s) =>
-          s.set(categoriesPath, updated.id, updated.toMap(), merge: true));
-      if (oldName != name) _renameInPlaces('category', oldName, name);
+      _write((s) => s.set(
+            categoriesPath,
+            updated.id,
+            {...updated.toMap(), 'updatedAt': DateTime.now()},
+            merge: true,
+          ));
+      if (oldName != name) {
+        _renameInPlaces('category', updated.id, oldName, name);
+      }
     }
     notifyListeners();
   }
@@ -346,16 +434,16 @@ class PlaceProvider extends ChangeNotifier {
   bool removeCategory(String id) {
     final category = _categories.where((c) => c.id == id).firstOrNull;
     if (category == null) return true;
-    if (placeCountInCategory(category.name) > 0) return false;
+    if (_places.any(
+      (p) => _belongs(p.categoryId, p.category, id, category.name),
+    )) {
+      return false;
+    }
     _categories.remove(category);
     _write((s) => s.delete(categoriesPath, id));
     notifyListeners();
     return true;
   }
-
-  // ---------------------------------------------------------------------------
-  // Đánh giá
-  // ---------------------------------------------------------------------------
 
   /// Tất cả đánh giá, kể cả đánh giá bị ẩn (dùng cho admin), mới nhất trước.
   List<Review> get reviews {
@@ -446,15 +534,18 @@ class PlaceProvider extends ChangeNotifier {
     if (photos != null) _checkPhotos(photos);
     final index = _reviews.indexWhere((r) => r.id == id);
     if (index == -1) return;
+    final now = DateTime.now();
     _reviews[index] = _reviews[index].copyWith(
       stars: stars,
       content: content.trim(),
       photos: photos == null ? null : List.unmodifiable(photos),
+      updatedAt: now,
     );
     _write((s) => s.update(reviewsPath, id, {
           'stars': stars,
           'content': content.trim(),
           'photos': ?photos,
+          'updatedAt': now,
         }));
     notifyListeners();
   }
@@ -512,10 +603,6 @@ class PlaceProvider extends ChangeNotifier {
     _write((s) => s.setMany(reviewsPath, changed, merge: true));
     notifyListeners();
   }
-
-  // ---------------------------------------------------------------------------
-  // Yêu thích (lưu ở `users/{uid}.favorites` khi dùng Firestore)
-  // ---------------------------------------------------------------------------
 
   bool isFavorite(String placeId) => _favoriteIds.contains(placeId);
 

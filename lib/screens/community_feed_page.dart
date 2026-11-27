@@ -114,7 +114,7 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
             final visible = posts.communityPosts.where((post) {
               final matchesSearch = '${post.title} ${post.summary} ${post.author}'.toLowerCase().contains(query);
               final matchesCategory = _category == 'Tất cả' || post.categories.contains(_category);
-              return matchesSearch && matchesCategory && (!_savedOnly || post.isBookMarked);
+              return matchesSearch && matchesCategory && (!_savedOnly || post.isBookmarked);
             }).toList();
             return Column(children: [
               Padding(
@@ -180,7 +180,7 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
                                   const SizedBox(width: 10),
                                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                     Text(post.author, style: const TextStyle(fontWeight: FontWeight.w700)),
-                                    Text('${post.date} · ${post.categories.join(' · ')}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                                    Text('${post.createdLabel} · ${post.categories.join(' · ')}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                                   ])),
                                   if (myId != null && post.authorId == myId)
                                   PopupMenuButton<String>(
@@ -210,13 +210,13 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
                                     label: Text('$comments bình luận'),
                                   ),
                                   IconButton(
-                                    tooltip: post.isBookMarked ? 'Bỏ lưu' : 'Lưu bài',
+                                    tooltip: post.isBookmarked ? 'Bỏ lưu' : 'Lưu bài',
                                     onPressed: () {
                                       if (SessionService.requireLogin(context, action: 'lưu bài viết')) {
                                         posts.toggleBookmark(post.id);
                                       }
                                     },
-                                    icon: Icon(post.isBookMarked ? Icons.bookmark : Icons.bookmark_border),
+                                    icon: Icon(post.isBookmarked ? Icons.bookmark : Icons.bookmark_border),
                                   ),
                                   IconButton(
                                     tooltip: 'Chia sẻ',

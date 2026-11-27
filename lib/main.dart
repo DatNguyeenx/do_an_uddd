@@ -55,6 +55,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MultiProvider(
         providers: [
+          Provider<RemoteStore?>.value(value: store),
           Provider<ImageService>(create: (_) => images ?? ImageService()),
           Provider<LinkLauncher>(create: (_) => links ?? LinkLauncher()),
           ChangeNotifierProvider(
