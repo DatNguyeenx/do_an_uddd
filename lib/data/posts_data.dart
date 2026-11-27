@@ -119,7 +119,7 @@ final List<Post> samplePosts = [
     id: '10',
     title: 'Bí quyết lùng quét các món ăn vặt Sài Gòn chuẩn vị chợ cũ',
     author: 'Gia Bảo',
-    createdAt: DateTime(2026, 9, 1),
+    createdAt: DateTime(2026, 9),
     summary:
         'Điểm danh những hẻm ăn vặt lâu đời trứ danh tại Quận 1, Quận 3 và Quận 5.',
     content:

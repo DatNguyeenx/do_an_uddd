@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
+import '../constants/app_colors.dart';
 import '../provider/account_provider.dart';
 import '../provider/comment_provider.dart';
 import '../provider/notification_provider.dart';
@@ -119,7 +120,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Lưu thông tin thành công!'),
-          backgroundColor: Color(0xFF0F766E),
+          backgroundColor: AppColors.primary,
         ),
       );
     }
@@ -200,7 +201,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: AppColors.border,
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
@@ -212,8 +213,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
               const SizedBox(height: 20),
               ListTile(
                 leading: const CircleAvatar(
-                  backgroundColor: Color(0xFFCCFBF1),
-                  child: Icon(Icons.photo_library, color: Color(0xFF0F766E)),
+                  backgroundColor: AppColors.accent,
+                  child: Icon(Icons.photo_library, color: AppColors.primary),
                 ),
                 title: const Text('Chọn từ thư viện'),
                 onTap: () {
@@ -223,8 +224,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
               ListTile(
                 leading: const CircleAvatar(
-                  backgroundColor: Color(0xFFCCFBF1),
-                  child: Icon(Icons.camera_alt, color: Color(0xFF0F766E)),
+                  backgroundColor: AppColors.accent,
+                  child: Icon(Icons.camera_alt, color: AppColors.primary),
                 ),
                 title: const Text('Chụp ảnh'),
                 onTap: () {
@@ -237,13 +238,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     color: Colors.transparent,
                     child: ListTile(
                       leading: const CircleAvatar(
-                        backgroundColor: Color(0xFFFFE4E6),
+                        backgroundColor: AppColors.dangerContainer,
                         child:
-                            Icon(Icons.delete_outline, color: Colors.redAccent),
+                            Icon(Icons.delete_outline, color: AppColors.danger),
                       ),
                       title: const Text(
                         'Xóa ảnh hiện tại',
-                        style: TextStyle(color: Colors.redAccent),
+                        style: TextStyle(color: AppColors.danger),
                       ),
                       onTap: () {
                         Navigator.pop(context);
@@ -267,13 +268,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
     final likedCount = postProvider.likedCount;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text(
           'Chỉnh sửa thông tin',
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: Color(0xFF0F172A),
+            color: AppColors.textPrimary,
           ),
         ),
         backgroundColor: Colors.white,
@@ -285,7 +286,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
           key: _formKey,
           child: Column(
             children: [
-              // Avatar
               Center(
                 child: Column(
                   children: [
@@ -297,12 +297,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: const Color(0xFF0F766E),
+                                color: AppColors.primary,
                                 width: 3,
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF0F766E)
+                                  color: AppColors.primary
                                       .withValues(alpha: 0.15),
                                   blurRadius: 12,
                                   offset: const Offset(0, 4),
@@ -311,7 +311,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             ),
                             child: CircleAvatar(
                               radius: 48,
-                              backgroundColor: const Color(0xFFCCFBF1),
+                              backgroundColor: AppColors.accent,
                               backgroundImage: _avatarUrl != null
                                   ? NetworkImage(_avatarUrl!)
                                   : null,
@@ -321,7 +321,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       ? const Icon(
                                           Icons.person,
                                           size: 55,
-                                          color: Color(0xFF0F766E),
+                                          color: AppColors.primary,
                                         )
                                       : null,
                             ),
@@ -332,7 +332,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             child: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0F766E),
+                                color: AppColors.primary,
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: Colors.white,
@@ -357,7 +357,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     Text(
@@ -366,7 +366,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           : '@${_usernameController.text.replaceAll('@', '')}',
                       style: const TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF64748B),
+                        color: AppColors.textSecondary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -377,7 +377,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFEF3C7),
+                        color: AppColors.warningContainer,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Row(
@@ -386,7 +386,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           Icon(
                             Icons.workspace_premium,
                             size: 14,
-                            color: Color(0xFFD97706),
+                            color: AppColors.warning,
                           ),
                           SizedBox(width: 4),
                           Text(
@@ -394,7 +394,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFFD97706),
+                              color: AppColors.warning,
                             ),
                           ),
                         ],
@@ -405,7 +405,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
               const SizedBox(height: 24),
 
-              // Thống kê
               Container(
                 padding: const EdgeInsets.symmetric(
                   vertical: 14,
@@ -414,7 +413,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -427,7 +426,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     Container(
                       height: 24,
                       width: 1,
-                      color: const Color(0xFFE2E8F0),
+                      color: AppColors.border,
                     ),
                     _buildStatItem(
                       '$likedCount',
@@ -437,7 +436,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     Container(
                       height: 24,
                       width: 1,
-                      color: const Color(0xFFE2E8F0),
+                      color: AppColors.border,
                     ),
                     Consumer<CommentProvider>(
                       builder: (context, commentProvider, child) {
@@ -454,7 +453,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
               const SizedBox(height: 28),
 
-              // Inputs
               _buildSectionTitle('Thông tin cá nhân'),
               const SizedBox(height: 12),
 
@@ -574,7 +572,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
                   children: [
@@ -583,7 +581,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         child: ListTile(
                           leading: const Icon(
                             Icons.notifications_none,
-                            color: Color(0xFF0F766E),
+                            color: AppColors.primary,
                           ),
                           title: const Text(
                             'Thông báo ứng dụng',
@@ -602,7 +600,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         child: ListTile(
                           leading: const Icon(
                             Icons.security,
-                            color: Color(0xFF0F766E),
+                            color: AppColors.primary,
                           ),
                           title: const Text(
                             'Bảo mật tài khoản',
@@ -626,7 +624,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 child: ElevatedButton(
                   onPressed: _saveProfile,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0F766E),
+                    backgroundColor: AppColors.primary,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -654,14 +652,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
       children: [
         Row(
           children: [
-            Icon(icon, size: 15, color: const Color(0xFF0F766E)),
+            Icon(icon, size: 15, color: AppColors.primary),
             const SizedBox(width: 4),
             Text(
               count,
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF0F172A),
+                color: AppColors.textPrimary,
               ),
             ),
           ],
@@ -669,7 +667,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -683,7 +681,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         style: const TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF475569),
+          color: AppColors.textSecondary,
         ),
       ),
     );
@@ -709,8 +707,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
       decoration: InputDecoration(
         labelText: label,
         helperText: helperText,
-        labelStyle: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
-        prefixIcon: Icon(icon, color: const Color(0xFF0F766E), size: 20),
+        labelStyle: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+        prefixIcon: Icon(icon, color: AppColors.primary, size: 20),
         filled: true,
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(
@@ -719,23 +717,23 @@ class _EditProfilePageState extends State<EditProfilePage> {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFF0F766E), width: 1.5),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Colors.redAccent),
+          borderSide: const BorderSide(color: AppColors.danger),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
         ),
       ),
     );

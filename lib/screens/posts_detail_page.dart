@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../widgets/comments_bottom_sheet.dart';
+
+import '../constants/app_colors.dart';
 import '../provider/comment_provider.dart';
 import '../provider/post_provider.dart';
 import '../services/community_share_service.dart';
 import '../services/session_service.dart';
 import '../widgets/app_network_image.dart';
+import '../widgets/comments_bottom_sheet.dart';
 
 class PostDetailPage extends StatelessWidget {
   final String postId;
@@ -29,7 +31,7 @@ class PostDetailPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        foregroundColor: const Color(0xFF0F172A),
+        foregroundColor: AppColors.textPrimary,
         actions: [
           IconButton(
             icon: Icon(
@@ -37,8 +39,8 @@ class PostDetailPage extends StatelessWidget {
                   ? Icons.bookmark_rounded
                   : Icons.bookmark_border_rounded,
               color: post.isBookmarked
-                  ? const Color(0xFF0F766E)
-                  : const Color(0xFF0F172A),
+                  ? AppColors.primary
+                  : AppColors.textPrimary,
             ),
             onPressed: () {
               if (SessionService.requireLogin(context, action: 'lưu bài viết')) {
@@ -74,7 +76,6 @@ class PostDetailPage extends StatelessWidget {
               ),
               const SizedBox(height: 18),
             ],
-            // Hiển thị Category động từ bài viết
             Wrap(
               spacing: 6,
               runSpacing: 4,
@@ -88,7 +89,7 @@ class PostDetailPage extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFCCFBF1),
+                    color: AppColors.accent,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -96,7 +97,7 @@ class PostDetailPage extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0F766E),
+                      color: AppColors.primary,
                       letterSpacing: 1,
                     ),
                   ),
@@ -109,7 +110,7 @@ class PostDetailPage extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF0F172A),
+                color: AppColors.textPrimary,
                 height: 1.3,
               ),
             ),
@@ -118,7 +119,7 @@ class PostDetailPage extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: const Color(0xFF0F766E),
+                  backgroundColor: AppColors.primary,
                   child: Text(
                     post.author.isNotEmpty ? post.author[0] : 'A',
                     style: const TextStyle(
@@ -136,14 +137,14 @@ class PostDetailPage extends StatelessWidget {
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
-                        color: Color(0xFF0F172A),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     Text(
                       'Cập nhật ngày ${post.updatedLabel}',
                       style: const TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF94A3B8),
+                        color: AppColors.textMuted,
                       ),
                     ),
                   ],
@@ -151,16 +152,15 @@ class PostDetailPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 20),
-            const Divider(height: 1, color: Color(0xFFE2E8F0)),
+            const Divider(height: 1, color: AppColors.border),
             const SizedBox(height: 20),
-            // Tóm tắt nội dung
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: AppColors.background,
                 borderRadius: BorderRadius.circular(12),
                 border: const Border(
-                  left: BorderSide(color: Color(0xFF0F766E), width: 4),
+                  left: BorderSide(color: AppColors.primary, width: 4),
                 ),
               ),
               child: Text(
@@ -168,7 +168,7 @@ class PostDetailPage extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 14,
                   fontStyle: FontStyle.italic,
-                  color: Color(0xFF475569),
+                  color: AppColors.textSecondary,
                   height: 1.5,
                 ),
               ),
@@ -179,7 +179,7 @@ class PostDetailPage extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 15,
                 height: 1.8,
-                color: Color(0xFF334155),
+                color: AppColors.textSecondary,
               ),
             ),
           ],
@@ -201,14 +201,13 @@ class PostDetailPage extends StatelessWidget {
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            // Thanh thả tim & số lượng thích
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
                   icon: Icon(
                     post.isLiked ? Icons.favorite : Icons.favorite_border,
-                    color: const Color(0xFFE11D48),
+                    color: AppColors.danger,
                   ),
                   onPressed: () {
                     if (SessionService.requireLogin(context, action: 'thích bài viết')) {
@@ -220,7 +219,7 @@ class PostDetailPage extends StatelessWidget {
                   '${post.likeCount} Yêu thích',
                   style: const TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF64748B),
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -242,7 +241,7 @@ class PostDetailPage extends StatelessWidget {
                 },
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0F766E),
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(

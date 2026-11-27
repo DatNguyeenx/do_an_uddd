@@ -65,9 +65,9 @@ class FirestoreStore implements RemoteStore {
       };
 
   static Object? _convert(Object? value) => switch (value) {
-        Timestamp t => t.toDate(),
-        List l => l.map(_convert).toList(),
-        Map m => {for (final e in m.entries) e.key as String: _convert(e.value)},
+        final Timestamp t => t.toDate(),
+        final List l => l.map(_convert).toList(),
+        final Map m => {for (final e in m.entries) e.key as String: _convert(e.value)},
         _ => value,
       };
 
@@ -182,8 +182,8 @@ class FirestoreStore implements RemoteStore {
 
 /// Đọc ngày từ dữ liệu Firestore đã giải mã (DateTime) hoặc chuỗi ISO.
 DateTime? readDate(Object? value) => switch (value) {
-      DateTime d => d,
-      String s => DateTime.tryParse(s),
+      final DateTime d => d,
+      final String s => DateTime.tryParse(s),
       _ => null,
     };
 

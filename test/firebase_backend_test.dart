@@ -1,7 +1,7 @@
 import 'package:do_an/data/places_data.dart';
 import 'package:do_an/models/post.dart';
-import 'package:do_an/provider/admin_provider.dart';
 import 'package:do_an/provider/account_provider.dart';
+import 'package:do_an/provider/admin_provider.dart';
 import 'package:do_an/provider/checkin_provider.dart';
 import 'package:do_an/provider/comment_provider.dart';
 import 'package:do_an/provider/firebase_account_provider.dart';

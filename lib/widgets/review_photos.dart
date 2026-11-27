@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../models/review.dart';
 import '../services/image_upload_service.dart';
+import '../theme/app_palette.dart';
 import 'app_network_image.dart';
 import 'image_picker_field.dart';
 
@@ -105,7 +106,7 @@ class _ReviewPhotoPickerState extends State<ReviewPhotoPicker> {
                     top: 2,
                     right: 2,
                     child: Material(
-                      color: const Color(0x99000000),
+                      color: AppPalette.imageOverlay,
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
@@ -134,7 +135,7 @@ class _ReviewPhotoPickerState extends State<ReviewPhotoPicker> {
                           const ColoredBox(color: AppColors.surfaceMuted),
                     ),
                     const ColoredBox(
-                      color: Color(0x88000000),
+                      color: AppPalette.imageOverlay,
                       child: Center(
                         child: SizedBox(
                           width: 24,

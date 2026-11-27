@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../constants/app_colors.dart';
-import 'package:provider/provider.dart';
 import '../provider/checkin_provider.dart';
 import '../provider/place_provider.dart';
 import '../provider/post_provider.dart';
@@ -17,7 +17,7 @@ class ProfileScreen extends StatelessWidget {
     final profile = context.watch<ProfileProvider>();
     if (profile.isGuest) return const _GuestProfile();
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -33,7 +33,7 @@ class ProfileScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: textPrimary,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -41,12 +41,12 @@ class ProfileScreen extends StatelessWidget {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: lightTeal,
+                      color: AppColors.accent,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Icon(
                       Icons.settings_outlined,
-                      color: primaryColor,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -68,11 +68,11 @@ class ProfileScreen extends StatelessWidget {
                           : NetworkImage(profile.avatarUrl!),
                       onForegroundImageError:
                           profile.avatarUrl == null ? null : (_, _) {},
-                      backgroundColor: lightTeal,
-                      child: Icon(
+                      backgroundColor: AppColors.accent,
+                      child: const Icon(
                         Icons.person,
                         size: 58,
-                        color: primaryColor,
+                        color: AppColors.primary,
                       ),
                     ),
                     Positioned(
@@ -82,10 +82,10 @@ class ProfileScreen extends StatelessWidget {
                         width: 34,
                         height: 34,
                         decoration: BoxDecoration(
-                          color: primaryColor,
+                          color: AppColors.primary,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: cardColor,
+                            color: AppColors.surface,
                             width: 3,
                           ),
                         ),
@@ -103,18 +103,18 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: 18),
               Text(
                 profile.name,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: textPrimary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 profile.email,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 14,
-                  color: textSecondary,
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 24),
@@ -123,10 +123,10 @@ class ProfileScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: cardColor,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: const Color(0xFFE2E8F0),
+                    color: AppColors.border,
                   ),
                 ),
                 child: Column(
@@ -158,8 +158,8 @@ class ProfileScreen extends StatelessWidget {
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: lightTeal,
-                    foregroundColor: primaryColor,
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -184,9 +184,9 @@ class ProfileScreen extends StatelessWidget {
                 height: 52,
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.redAccent,
+                    foregroundColor: AppColors.danger,
                     side: const BorderSide(
-                      color: Color(0xFFFECACA),
+                      color: AppColors.dangerContainer,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -223,12 +223,12 @@ Widget profileItem({
         width: 42,
         height: 42,
         decoration: BoxDecoration(
-          color: lightTeal,
+          color: AppColors.accent,
           borderRadius: BorderRadius.circular(13),
         ),
         child: Icon(
           icon,
-          color: primaryColor,
+          color: AppColors.primary,
         ),
       ),
       const SizedBox(width: 14),
@@ -240,7 +240,7 @@ Widget profileItem({
               title,
               style: const TextStyle(
                 fontSize: 12,
-                color: textSecondary,
+                color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 3),
@@ -249,7 +249,7 @@ Widget profileItem({
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: textPrimary,
+                color: AppColors.textPrimary,
               ),
             ),
           ],
@@ -282,9 +282,9 @@ class _ActivityStats extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
       decoration: BoxDecoration(
-        color: cardColor,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: AppColors.border),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -298,20 +298,20 @@ class _ActivityStats extends StatelessWidget {
                   width: width,
                   child: Column(
                     children: [
-                      Icon(icon, color: primaryColor, size: 22),
+                      Icon(icon, color: AppColors.primary, size: 22),
                       const SizedBox(height: 6),
                       Text(
                         '$value',
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: textPrimary,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       Text(
                         label,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 12, color: textSecondary),
+                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -330,7 +330,7 @@ class _GuestProfile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: backgroundColor,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -339,8 +339,8 @@ class _GuestProfile extends StatelessWidget {
                 children: [
                   const CircleAvatar(
                     radius: 48,
-                    backgroundColor: lightTeal,
-                    child: Icon(Icons.person_outline, size: 52, color: primaryColor),
+                    backgroundColor: AppColors.accent,
+                    child: Icon(Icons.person_outline, size: 52, color: AppColors.primary),
                   ),
                   const SizedBox(height: 20),
                   const Text(
@@ -349,14 +349,14 @@ class _GuestProfile extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: textPrimary,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 8),
                   const Text(
                     'Đăng nhập để lưu địa danh yêu thích, đánh giá, check-in và tham gia cộng đồng.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: textSecondary, height: 1.5),
+                    style: TextStyle(color: AppColors.textSecondary, height: 1.5),
                   ),
                   const SizedBox(height: 24),
                   SizedBox(

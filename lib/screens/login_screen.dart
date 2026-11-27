@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-
-import '../constants/app_colors.dart';
 import 'package:provider/provider.dart';
 
+import '../constants/app_colors.dart';
 import '../provider/account_provider.dart';
 import '../services/session_service.dart';
 import 'register_screen.dart';
@@ -116,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -125,7 +124,6 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               const SizedBox(height: 28),
 
-              // Logo / tên ứng dụng
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -134,19 +132,19 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: textPrimary,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   Container(
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: lightTeal,
+                      color: AppColors.accent,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Icon(
                       Icons.explore_outlined,
-                      color: primaryColor,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -154,7 +152,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 70),
 
-              // Tiêu đề
               const Center(
                 child: Column(
                   children: [
@@ -163,7 +160,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: textPrimary,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     SizedBox(height: 8),
@@ -172,7 +169,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14,
-                        color: textSecondary,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -181,13 +178,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 40),
 
-              // Email
               const Text(
                 'Email',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: textPrimary,
+                  color: AppColors.textPrimary,
                 ),
               ),
 
@@ -204,13 +200,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 20),
 
-              // Mật khẩu
               const Text(
                 'Mật khẩu',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: textPrimary,
+                  color: AppColors.textPrimary,
                 ),
               ),
 
@@ -231,7 +226,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       _obscure
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      color: textSecondary,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ),
@@ -247,7 +242,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     'Quên mật khẩu?',
                     style: TextStyle(
                       fontSize: 14,
-                      color: primaryColor,
+                      color: AppColors.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -256,14 +251,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 10),
 
-              // Đăng nhập
               SizedBox(
                 width: double.infinity,
                 height: 54,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: primaryColor,
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -291,7 +285,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 24),
 
-              // Đăng ký
               Wrap(
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -300,7 +293,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     'Chưa có tài khoản? ',
                     style: TextStyle(
                       fontSize: 14,
-                      color: textSecondary,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                   GestureDetector(
@@ -317,7 +310,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: primaryColor,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
@@ -329,7 +322,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: () => SessionService.continueAsGuest(context),
                   icon: const Icon(Icons.travel_explore, size: 18),
                   label: const Text('Xem với tư cách khách'),
-                  style: TextButton.styleFrom(foregroundColor: primaryColor),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.primary),
                 ),
               ),
               const SizedBox(height: 16),
@@ -354,19 +347,18 @@ class _DemoAccountsHint extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: lightTeal.withValues(alpha: 0.5),
+          color: AppColors.accent.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(14),
         ),
         child: const Text(
           'Tài khoản demo\n'
           'Thành viên: demo@vietdi.vn / 123456\n'
           'Quản trị: admin@vietdi.vn / admin123',
-          style: TextStyle(fontSize: 13, color: textSecondary, height: 1.5),
+          style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.5),
         ),
       );
 }
 
-// Style dùng cho các ô nhập
 InputDecoration inputDecoration({
   required String hint,
   required IconData icon,
@@ -376,20 +368,20 @@ InputDecoration inputDecoration({
     hintText: hint,
     hintStyle: const TextStyle(
       fontSize: 14,
-      color: textSecondary,
+      color: AppColors.textSecondary,
     ),
     prefixIcon: Icon(
       icon,
-      color: primaryColor,
+      color: AppColors.primary,
     ),
     suffixIcon: suffixIcon != null
         ? Icon(
             suffixIcon,
-            color: textSecondary,
+            color: AppColors.textSecondary,
           )
         : null,
     filled: true,
-    fillColor: cardColor,
+    fillColor: AppColors.surface,
     contentPadding: const EdgeInsets.symmetric(
       vertical: 18,
       horizontal: 16,
@@ -397,13 +389,13 @@ InputDecoration inputDecoration({
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
       borderSide: const BorderSide(
-        color: Color(0xFFE2E8F0),
+        color: AppColors.border,
       ),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
       borderSide: const BorderSide(
-        color: primaryColor,
+        color: AppColors.primary,
         width: 1.5,
       ),
     ),

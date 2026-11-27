@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../constants/app_colors.dart';
 import '../services/image_upload_service.dart';
+import '../theme/app_palette.dart';
 import 'app_network_image.dart';
 
 /// Hỏi lấy ảnh từ thư viện hay chụp mới.
@@ -122,7 +123,7 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
                 AppNetworkImage(url, icon: Icons.add_photo_alternate_outlined),
                 if (_uploading)
                   const ColoredBox(
-                    color: Color(0x88000000),
+                    color: AppPalette.imageOverlay,
                     child: Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,

@@ -62,7 +62,7 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
           },
           icon: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(comment.isLiked ? Icons.favorite : Icons.favorite_border,
-                color: comment.isLiked ? Colors.red : AppColors.textSecondary, size: 18),
+                color: comment.isLiked ? AppColors.danger : AppColors.textSecondary, size: 18),
             const SizedBox(width: 4),
             Text('${comment.likeCount}', style: const TextStyle(fontSize: 12)),
           ]),
@@ -201,7 +201,7 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
                                         posts.toggleLike(post.id);
                                       }
                                     },
-                                    icon: Icon(post.isLiked ? Icons.favorite : Icons.favorite_border, color: post.isLiked ? Colors.red : AppColors.primary),
+                                    icon: Icon(post.isLiked ? Icons.favorite : Icons.favorite_border, color: post.isLiked ? AppColors.danger : AppColors.primary),
                                     label: Text('${post.likeCount}'),
                                   ),
                                   TextButton.icon(

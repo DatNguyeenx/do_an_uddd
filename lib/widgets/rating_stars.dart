@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../constants/app_colors.dart';
+import '../theme/app_theme.dart';
 
 /// Hiển thị điểm 0–5 bằng 5 ngôi sao (hỗ trợ nửa sao).
 class RatingStars extends StatelessWidget {
@@ -11,23 +11,23 @@ class RatingStars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: '${rating.toStringAsFixed(1)} trên 5 sao',
-        child: ExcludeSemantics(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 1; i <= 5; i++)
-                Icon(
-                  rating >= i
-                      ? Icons.star_rounded
-                      : rating >= i - 0.5
-                          ? Icons.star_half_rounded
-                          : Icons.star_outline_rounded,
-                  size: size,
-                  color: AppColors.star,
-                ),
-            ],
-          ),
-        ),
-      );
+    label: '${rating.toStringAsFixed(1)} trên 5 sao',
+    child: ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 1; i <= 5; i++)
+            Icon(
+              rating >= i
+                  ? Icons.star_rounded
+                  : rating >= i - 0.5
+                  ? Icons.star_half_rounded
+                  : Icons.star_outline_rounded,
+              size: size,
+              color: context.palette.star,
+            ),
+        ],
+      ),
+    ),
+  );
 }

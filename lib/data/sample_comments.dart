@@ -121,7 +121,7 @@ List<Comment> sampleComments = [
     author: 'Thu Hà',
     content:
         'Sống lưng khủng long đi thốn tim thật nhưng lúc săn được mây thì mãn nguyện cực kỳ.',
-    createdAt: DateTime(2026, 9, 1),
+    createdAt: DateTime(2026, 9),
   ),
   Comment(
     id: 'c15',

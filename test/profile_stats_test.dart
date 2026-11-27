@@ -11,6 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import 'support/app_navigation.dart';
+
 void _ignoreImageErrors() {
   final original = FlutterError.onError;
   FlutterError.onError = (details) {
@@ -30,14 +32,6 @@ Future<void> _login(WidgetTester tester) async {
   await tester.enterText(fields.at(0), 'demo@vietdi.vn');
   await tester.enterText(fields.at(1), '123456');
   await tester.tap(find.widgetWithText(ElevatedButton, 'Đăng nhập'));
-  await tester.pumpAndSettle();
-}
-
-Future<void> _openTab(WidgetTester tester, String label) async {
-  await tester.tap(find.descendant(
-    of: find.byType(NavigationBar),
-    matching: find.text(label),
-  ));
   await tester.pumpAndSettle();
 }
 
@@ -61,28 +55,28 @@ void main() {
   testWidgets('thích và lưu bài viết được tính ngay ở trang Cá nhân', (tester) async {
     await _login(tester);
 
-    await _openTab(tester, 'Cá nhân');
+    await openTab(tester, 'Cá nhân');
     expect(_stat(tester, 'Bài đã thích'), '0');
     expect(_stat(tester, 'Bài đã lưu'), '0');
     expect(_stat(tester, 'Địa danh yêu thích'), '0');
 
-    await _openTab(tester, 'Bài viết');
+    await openTab(tester, 'Bài viết');
     await _tapIn(tester, PostsPage, Icons.favorite_border_rounded);
     await _tapIn(tester, PostsPage, Icons.bookmark_border_rounded);
 
-    await _openTab(tester, 'Cộng đồng');
+    await openCommunity(tester);
     await _tapIn(tester, CommunityFeedPage, Icons.favorite_border);
     await _tapIn(tester, CommunityFeedPage, Icons.bookmark_border);
 
-    await _openTab(tester, 'Cá nhân');
+    await openTab(tester, 'Cá nhân');
     expect(_stat(tester, 'Bài đã thích'), '2');
     expect(_stat(tester, 'Bài đã lưu'), '2');
     expect(_stat(tester, 'Địa danh yêu thích'), '0',
         reason: 'thích bài viết không phải yêu thích địa danh');
 
-    await _openTab(tester, 'Bài viết');
+    await openGuides(tester);
     await _tapIn(tester, PostsPage, Icons.bookmark_rounded);
-    await _openTab(tester, 'Cá nhân');
+    await openTab(tester, 'Cá nhân');
     expect(_stat(tester, 'Bài đã lưu'), '1');
   });
 
@@ -114,7 +108,7 @@ void main() {
 
   testWidgets('tiêu đề tab Bài viết không bị cắt khi chữ x2', (tester) async {
     await _login(tester);
-    await _openTab(tester, 'Bài viết');
+    await openTab(tester, 'Bài viết');
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpAndSettle();
@@ -133,7 +127,7 @@ void main() {
     tester,
   ) async {
     await _login(tester);
-    await _openTab(tester, 'Cá nhân');
+    await openTab(tester, 'Cá nhân');
     await tester.tap(find.byIcon(Icons.camera_alt_outlined));
     await tester.pumpAndSettle();
     expect(find.text('Chỉnh sửa thông tin'), findsOneWidget);

@@ -13,7 +13,7 @@ final List<Account> sampleAccounts = [
     email: 'admin@vietdi.vn',
     password: 'admin123',
     role: AccountRole.admin,
-    joinedAt: DateTime(2026, 8, 1),
+    joinedAt: DateTime(2026, 8),
   ),
   Account(
     id: 'demo',

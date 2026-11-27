@@ -9,16 +9,17 @@ import '../provider/checkin_provider.dart';
 import '../provider/place_provider.dart';
 import '../provider/profile_provider.dart';
 import '../provider/user_location_provider.dart';
+import '../services/link_launcher.dart';
+import '../services/session_service.dart';
+import '../theme/app_palette.dart';
 import '../utils/distance.dart';
+import '../utils/external_links.dart';
 import '../utils/text_utils.dart';
 import '../widgets/app_network_image.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/rating_stars.dart';
 import '../widgets/review_photos.dart';
 import 'checkin_page.dart';
-import '../services/link_launcher.dart';
-import '../services/session_service.dart';
-import '../utils/external_links.dart';
 import 'map_screen.dart';
 
 void _openPlace(BuildContext context, Place place) => Navigator.push(
@@ -26,9 +27,6 @@ void _openPlace(BuildContext context, Place place) => Navigator.push(
       MaterialPageRoute(builder: (_) => PlaceDetailPage(placeId: place.id)),
     );
 
-// -----------------------------------------------------------------------------
-// Thẻ địa danh
-// -----------------------------------------------------------------------------
 
 class PlaceCard extends StatelessWidget {
   const PlaceCard({super.key, required this.place, this.distanceKm});
@@ -166,7 +164,7 @@ class _FavoriteButton extends StatelessWidget {
           onPressed: onPressed,
           icon: Icon(
             isFavorite ? Icons.favorite : Icons.favorite_border,
-            color: isFavorite ? Colors.red : AppColors.textPrimary,
+            color: isFavorite ? AppColors.danger : AppColors.textPrimary,
             size: 20,
           ),
         ),
@@ -256,9 +254,6 @@ class _LocationRow extends StatelessWidget {
       );
 }
 
-// -----------------------------------------------------------------------------
-// Khám phá
-// -----------------------------------------------------------------------------
 
 /// Tìm kiếm không dấu, gợi ý khi gõ, lọc theo tỉnh/thành và loại hình.
 class ExplorePage extends StatefulWidget {
@@ -705,9 +700,6 @@ class _EmptyState extends StatelessWidget {
       );
 }
 
-// -----------------------------------------------------------------------------
-// Yêu thích
-// -----------------------------------------------------------------------------
 
 class FavoritesPage extends StatelessWidget {
   const FavoritesPage({super.key});
@@ -725,7 +717,7 @@ class FavoritesPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Địa danh yêu thích',
+                  'Đã lưu',
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -768,9 +760,6 @@ class FavoritesPage extends StatelessWidget {
   }
 }
 
-// -----------------------------------------------------------------------------
-// Chi tiết địa danh
-// -----------------------------------------------------------------------------
 
 class PlaceDetailPage extends StatelessWidget {
   const PlaceDetailPage({super.key, required this.placeId});
@@ -1106,7 +1095,7 @@ class _VisitorPhotosSection extends StatelessWidget {
                       : () => openPhotoViewer(context, photos, i),
                   overlay: i == shown.length - 1 && more > 0
                       ? ColoredBox(
-                          color: const Color(0x88000000),
+                          color: AppPalette.imageOverlay,
                           child: Center(
                             child: Text(
                               '+$more',
@@ -1192,7 +1181,7 @@ class _ReviewTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                RatingStars(rating: review.stars.toDouble(), size: 16),
+                RatingStars(rating: review.stars.toDouble()),
                 if (isMine)
                   IconButton(
                     tooltip: 'Xóa đánh giá của bạn',

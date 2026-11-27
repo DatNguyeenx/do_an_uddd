@@ -75,7 +75,7 @@ void main() {
           '2 giờ trước');
       expect(relativeTime(now.subtract(const Duration(days: 3)), now: now),
           '3 ngày trước');
-      expect(relativeTime(DateTime(2026, 9, 1), now: now), '01/09/2026');
+      expect(relativeTime(DateTime(2026, 9), now: now), '01/09/2026');
       expect(parseVietnameseDate('31/02/2026'), isNull);
     });
 
@@ -125,7 +125,7 @@ void main() {
       expect(Account.fromMap({'id': 'a', 'role': 'Admin'}).role,
           AccountRole.admin);
       expect(Account.fromMap({'id': 'a', 'status': 'Đã khoá'}).isLocked, isTrue);
-      final created = DateTime(2026, 1, 1);
+      final created = DateTime(2026);
       expect(Account.fromMap({'id': 'a', 'createdAt': created}).joinedAt,
           created);
       final account = Account.fromMap({'id': 'a', 'role': 'admin'});
@@ -134,7 +134,7 @@ void main() {
     });
 
     test('đánh giá cũ không có updatedAt', () {
-      final at = DateTime(2026, 9, 1);
+      final at = DateTime(2026, 9);
       final review = Review.fromMap({'id': 'r', 'stars': 4, 'createdAt': at});
       expect(review.updatedAt, at);
       expect(review.toMap()['updatedAt'], at);
