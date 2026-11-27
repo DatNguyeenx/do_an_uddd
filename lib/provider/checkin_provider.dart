@@ -53,7 +53,8 @@ class CheckInEntry {
       );
 }
 
-/// Lịch sử check-in (chưa xác minh GPS). Có [RemoteStore] thì lưu ở
+/// Lịch sử check-in; vị trí đã được [CheckInVerifier] kiểm tra trước khi
+/// gọi [add]. Có [RemoteStore] thì lưu ở
 /// `users/{uid}/checkins`, không thì chỉ trong bộ nhớ.
 class CheckInProvider extends ChangeNotifier {
   CheckInProvider({this._store});
