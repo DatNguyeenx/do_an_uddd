@@ -8,10 +8,20 @@ import '../provider/notification_provider.dart';
 import '../provider/place_provider.dart';
 import '../provider/post_provider.dart';
 import '../provider/profile_provider.dart';
+import 'remote_store.dart';
 
 /// Phiên đăng nhập dùng chung cho người dùng và admin. Các màn hình chỉ gọi
 /// lớp này; bên dưới là [AccountProvider] (demo trong bộ nhớ hoặc Firebase).
 class SessionService {
+  /// Đang dùng Firebase; `false` là bản demo dữ liệu trong bộ nhớ.
+  static bool usesFirebase(BuildContext context) {
+    try {
+      return context.read<RemoteStore?>() != null;
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
+
   /// Đăng nhập; thành công thì nạp hồ sơ và chuyển tới trang quản trị (admin)
   /// hoặc trang chủ (thành viên).
   static Future<SignInResult> signIn(

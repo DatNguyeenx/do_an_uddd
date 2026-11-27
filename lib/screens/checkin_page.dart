@@ -178,9 +178,11 @@ class _CheckInPageState extends State<CheckInPage> {
       children: [
         Text('${entries.length} lần check-in · ${context.read<CheckInProvider>().visitedPlaceCount} địa điểm',
             style: Theme.of(context).textTheme.titleMedium),
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 12),
-          child: Text('Lịch sử chỉ lưu trong phiên hiện tại; vị trí chưa được xác minh bằng GPS.'),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(SessionService.usesFirebase(context)
+              ? 'Vị trí chưa được xác minh bằng GPS.'
+              : 'Lịch sử chỉ lưu trong phiên hiện tại; vị trí chưa được xác minh bằng GPS.'),
         ),
         ...entries.map((entry) => Card(
           child: ListTile(

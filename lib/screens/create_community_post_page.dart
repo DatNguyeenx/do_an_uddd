@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../provider/post_provider.dart';
 import '../provider/profile_provider.dart';
+import '../services/session_service.dart';
 
 class CreateCommunityPostPage extends StatefulWidget {
   const CreateCommunityPostPage({super.key});
@@ -104,12 +105,14 @@ class _CreateCommunityPostPageState extends State<CreateCommunityPostPage> {
                 icon: const Icon(Icons.send_outlined),
                 label: const Text('Đăng bài'),
               ),
-              const SizedBox(height: 8),
-              const Text(
-                'Bài đăng được lưu tạm trong bộ nhớ của ứng dụng.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-              ),
+              if (!SessionService.usesFirebase(context)) ...[
+                const SizedBox(height: 8),
+                const Text(
+                  'Bài đăng được lưu tạm trong bộ nhớ của ứng dụng.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                ),
+              ],
             ],
           ),
         ),
