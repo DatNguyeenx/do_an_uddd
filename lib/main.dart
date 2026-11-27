@@ -108,7 +108,9 @@ class MyApp extends StatelessWidget {
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'Việt Đi',
-          theme: buildAppTheme(),
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: ThemeMode.light,
           builder: (context, child) => WriteErrorListener(child: child!),
           initialRoute: '/login',
           routes: {

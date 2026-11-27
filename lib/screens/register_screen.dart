@@ -62,7 +62,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -76,7 +76,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 },
                 icon: const Icon(
                   Icons.arrow_back_ios_new,
-                  color: textPrimary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 18),
@@ -88,7 +88,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: textPrimary,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     SizedBox(height: 8),
@@ -96,7 +96,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       'Bắt đầu hành trình khám phá của bạn',
                       style: TextStyle(
                         fontSize: 14,
-                        color: textSecondary,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -108,7 +108,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: textPrimary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -125,7 +125,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: textPrimary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -142,7 +142,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: textPrimary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -161,7 +161,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: textPrimary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -181,7 +181,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: primaryColor,
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -215,7 +215,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     'Đã có tài khoản? ',
                     style: TextStyle(
                       fontSize: 14,
-                      color: textSecondary,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                   GestureDetector(
@@ -227,7 +227,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: primaryColor,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
@@ -251,20 +251,20 @@ InputDecoration inputDecoration({
     hintText: hint,
     hintStyle: const TextStyle(
       fontSize: 14,
-      color: textSecondary,
+      color: AppColors.textSecondary,
     ),
     prefixIcon: Icon(
       icon,
-      color: primaryColor,
+      color: AppColors.primary,
     ),
     suffixIcon: suffixIcon != null
         ? Icon(
             suffixIcon,
-            color: textSecondary,
+            color: AppColors.textSecondary,
           )
         : null,
     filled: true,
-    fillColor: cardColor,
+    fillColor: AppColors.surface,
     contentPadding: const EdgeInsets.symmetric(
       vertical: 18,
       horizontal: 16,
@@ -278,7 +278,7 @@ InputDecoration inputDecoration({
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
       borderSide: const BorderSide(
-        color: primaryColor,
+        color: AppColors.primary,
         width: 1.5,
       ),
     ),
