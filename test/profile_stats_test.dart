@@ -128,4 +128,15 @@ void main() {
     expect(titleBox.top, greaterThanOrEqualTo(barBox.top));
     expect(titleBox.bottom, lessThanOrEqualTo(barBox.bottom));
   });
+
+  testWidgets('bấm icon máy ảnh ở trang Cá nhân mở chọn ảnh đại diện', (
+    tester,
+  ) async {
+    await _login(tester);
+    await _openTab(tester, 'Cá nhân');
+    await tester.tap(find.byIcon(Icons.camera_alt_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Chỉnh sửa thông tin'), findsOneWidget);
+    expect(find.text('Thay đổi ảnh đại diện'), findsOneWidget);
+  });
 }

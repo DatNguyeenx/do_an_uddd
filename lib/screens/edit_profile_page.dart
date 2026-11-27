@@ -41,7 +41,10 @@ class PhoneNumberFormatter extends TextInputFormatter {
 }
 
 class EditProfilePage extends StatefulWidget {
-  const EditProfilePage({super.key});
+  const EditProfilePage({super.key, this.pickAvatar = false});
+
+  /// Mở ngay bảng chọn ảnh đại diện (bấm icon máy ảnh ở trang Cá nhân).
+  final bool pickAvatar;
 
   @override
   State<EditProfilePage> createState() => _EditProfilePageState();
@@ -138,6 +141,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _usernameController.addListener(() {
       setState(() {});
     });
+    if (widget.pickAvatar) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showAvatarPicker();
+      });
+    }
   }
 
   @override

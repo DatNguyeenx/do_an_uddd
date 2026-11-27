@@ -52,44 +52,53 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 34),
-              Stack(
-                children: [
-                  CircleAvatar(
-                    radius: 54,
-                    foregroundImage: profile.avatarUrl == null
-                        ? null
-                        : NetworkImage(profile.avatarUrl!),
-                    onForegroundImageError:
-                        profile.avatarUrl == null ? null : (_, _) {},
-                    backgroundColor: lightTeal,
-                    child: Icon(
-                      Icons.person,
-                      size: 58,
-                      color: primaryColor,
-                    ),
+              GestureDetector(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const EditProfilePage(pickAvatar: true),
                   ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
+                ),
+                child: Stack(
+                  children: [
+                    CircleAvatar(
+                      radius: 54,
+                      foregroundImage: profile.avatarUrl == null
+                          ? null
+                          : NetworkImage(profile.avatarUrl!),
+                      onForegroundImageError:
+                          profile.avatarUrl == null ? null : (_, _) {},
+                      backgroundColor: lightTeal,
+                      child: Icon(
+                        Icons.person,
+                        size: 58,
                         color: primaryColor,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: cardColor,
-                          width: 3,
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: primaryColor,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: cardColor,
+                            width: 3,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.camera_alt_outlined,
+                          color: Colors.white,
+                          size: 17,
+                          semanticLabel: 'Đổi ảnh đại diện',
                         ),
                       ),
-                      child: const Icon(
-                        Icons.camera_alt_outlined,
-                        color: Colors.white,
-                        size: 17,
-                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 18),
               Text(
