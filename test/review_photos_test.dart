@@ -83,6 +83,7 @@ void main() {
     final placeId = _placeId(tester);
 
     await tester.scrollUntilVisible(find.text('Viết đánh giá'), 200);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Viết đánh giá'));
     await tester.pumpAndSettle();
     expect(find.text('Ảnh (0/3)'), findsOneWidget);
@@ -126,9 +127,10 @@ void main() {
       'https://res.cloudinary.com/demo/image/upload/anh1.jpg',
       'https://res.cloudinary.com/demo/image/upload/anh3.jpg',
     ]);
-    expect(find.text('Ảnh từ du khách'), findsOneWidget);
+    expect(find.text('Ảnh du khách'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Sửa đánh giá'), 200);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sửa đánh giá'));
     await tester.pumpAndSettle();
     expect(find.text('Ảnh (2/3)'), findsOneWidget);
@@ -150,6 +152,7 @@ void main() {
     final placeId = _placeId(tester);
 
     await tester.scrollUntilVisible(find.text('Viết đánh giá'), 200);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Viết đánh giá'));
     await tester.pumpAndSettle();
     await _addPhoto(tester);
@@ -172,7 +175,7 @@ void main() {
           authorId: context.read<ProfileProvider>().userId!,
         )!;
     expect(review.photos, isEmpty);
-    expect(find.text('Ảnh từ du khách'), findsNothing);
+    expect(find.text('Ảnh du khách'), findsNothing);
   });
 
   testWidgets('mục Ảnh từ du khách bỏ qua đánh giá bị ẩn và mở trang xem ảnh',
@@ -180,7 +183,7 @@ void main() {
     await _openPlace(tester);
     final placeId = _placeId(tester);
     final places = tester.element(find.byType(Scaffold).last).read<PlaceProvider>();
-    expect(find.text('Ảnh từ du khách'), findsNothing);
+    expect(find.text('Ảnh du khách'), findsNothing);
 
     final hidden = places.addReview(
       placeId: placeId,
@@ -209,7 +212,7 @@ void main() {
     places.setReviewHidden(hidden.id, true);
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('Ảnh từ du khách'), 200);
+    await tester.scrollUntilVisible(find.text('Ảnh du khách'), 200);
     expect(find.text('Xem tất cả (6)'), findsOneWidget);
     expect(find.textContaining('+'), findsNothing);
 
@@ -264,6 +267,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Viết đánh giá'), 200);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Viết đánh giá'));
     await tester.pumpAndSettle();
     await _addPhoto(tester);

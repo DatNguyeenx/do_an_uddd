@@ -115,7 +115,7 @@ void main() {
       await tester.tap(find.text('Quần thể danh thắng Tràng An').last);
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Đặt phòng trên Booking.com'),
+        find.text('Đặt phòng'),
         200,
         scrollable: find.byType(Scrollable).last,
       );
@@ -129,7 +129,7 @@ void main() {
 
       await tester.tap(find.text('Khách sạn gần đây'));
       await tester.tap(find.text('Quán ăn gần đây'));
-      await tester.tap(find.text('Đặt phòng trên Booking.com'));
+      await tester.tap(find.text('Đặt phòng'));
       await tester.pump();
 
       expect(opened, hasLength(3));
@@ -166,14 +166,14 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Đặt phòng trên Booking.com'),
+        find.text('Đặt phòng'),
         200,
         scrollable: find.byType(Scrollable).last,
       );
       await tester.pumpAndSettle();
 
       expect(find.text('Lưu trú & ăn uống'), findsOneWidget);
-      await tester.tap(find.text('Đặt phòng trên Booking.com'));
+      await tester.tap(find.text('Đặt phòng'));
     });
   });
 }

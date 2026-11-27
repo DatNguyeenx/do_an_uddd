@@ -41,7 +41,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('90 địa danh'), findsOneWidget);
-    await tester.tap(find.byTooltip('Lưu yêu thích').first);
+    await tester.tap(find.byTooltip('Yêu thích').first);
     await tester.pumpAndSettle();
     expect(find.text('Cần đăng nhập'), findsOneWidget);
 

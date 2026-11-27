@@ -1,6 +1,8 @@
 import 'package:do_an/main.dart';
+import 'package:do_an/screens/explore/explore_header.dart';
 import 'package:do_an/screens/places_pages.dart';
 import 'package:do_an/services/geocoding_service.dart';
+import 'package:do_an/widgets/place_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' show LatLng;
@@ -36,10 +38,10 @@ Future<void> _openExplore(WidgetTester tester, _FakeLocation location) async {
   await tester.pumpAndSettle();
 }
 
-Finder get _chip => find.widgetWithText(FilterChip, 'Gần tôi');
+Finder get _chip => find.widgetWithText(QuickActionTile, 'Gần tôi');
 
 bool _selected(WidgetTester tester) =>
-    tester.widget<FilterChip>(_chip).selected;
+    tester.widget<QuickActionTile>(_chip).selected;
 
 List<String> _cardNames(WidgetTester tester) => tester
     .widgetList<PlaceCard>(find.byType(PlaceCard))
@@ -61,10 +63,10 @@ void main() {
     expect(location.calls, 1);
     expect(_selected(tester), isTrue);
     expect(_cardNames(tester).first, 'Quần thể danh thắng Tràng An');
-    expect(find.text('2,6 km'), findsOneWidget);
+    expect(find.textContaining('2,6 km'), findsOneWidget);
     expect(find.text('90 địa danh'), findsOneWidget);
 
-    await tester.tap(find.text('Tỉnh/thành'));
+    await tester.tap(find.byTooltip('Lọc theo tỉnh/thành'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'Tìm tỉnh/thành'),
@@ -158,16 +160,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(_selected(tester), isTrue);
     await tester.scrollUntilVisible(
-      find.text('2,6 km'),
+      find.textContaining('2,6 km'),
       200,
       scrollable: explore,
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('2,6 km'));
+    await tester.ensureVisible(find.textContaining('2,6 km'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('2,6 km'));
+    await tester.tap(find.textContaining('2,6 km'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Quay lại'), findsOneWidget);
     await tester.scrollUntilVisible(
