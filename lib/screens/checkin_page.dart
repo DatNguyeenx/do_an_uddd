@@ -16,10 +16,13 @@ import 'checkin_sheet.dart';
 
 /// Chọn địa danh để check-in (tab Địa điểm) và xem lại các lần đã check-in.
 class CheckInPage extends StatefulWidget {
-  const CheckInPage({super.key, this.initialPlace});
+  const CheckInPage({super.key, this.initialPlace, this.showHistory = false});
 
   /// Mở sẵn sheet check-in cho địa danh này (khi vào từ trang chi tiết).
   final Place? initialPlace;
+
+  /// Mở thẳng tab Lịch sử (vào từ trang Cá nhân).
+  final bool showHistory;
 
   @override
   State<CheckInPage> createState() => _CheckInPageState();
@@ -29,7 +32,7 @@ class _CheckInPageState extends State<CheckInPage> {
   final _search = TextEditingController();
   String _query = '';
   String? _category;
-  int _tab = 0;
+  late int _tab = widget.showHistory ? 1 : 0;
 
   @override
   void initState() {

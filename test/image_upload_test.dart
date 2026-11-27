@@ -127,7 +127,7 @@ void main() {
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), 'admin@vietdi.vn');
     await tester.enterText(fields.at(1), 'admin123');
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Đăng nhập'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Đăng nhập'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Menu quản trị'));

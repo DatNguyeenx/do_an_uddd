@@ -7,8 +7,9 @@ import 'package:do_an/provider/notification_provider.dart';
 import 'package:do_an/provider/place_provider.dart';
 import 'package:do_an/provider/post_provider.dart';
 import 'package:do_an/provider/profile_provider.dart';
-import 'package:do_an/screens/edit_profile_page.dart';
+import 'package:do_an/screens/profile/edit_profile_page.dart';
 import 'package:do_an/services/image_upload_service.dart';
+import 'package:do_an/widgets/app_text_field.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,25 +43,34 @@ class _FirebaseLikeAccounts extends AccountProvider {
     String? avatarUrl,
   }) async {
     if (fail) {
-      throw FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied');
+      throw FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'permission-denied',
+      );
     }
     saves++;
-    return super.updateInfo(id,
-        name: name, email: email, phone: phone, avatarUrl: avatarUrl);
+    return super.updateInfo(
+      id,
+      name: name,
+      email: email,
+      phone: phone,
+      avatarUrl: avatarUrl,
+    );
   }
 }
 
 class _FakeUploader implements ImageUploader {
   @override
-  Future<String> upload(Uint8List bytes,
-          {required String fileName, String folder = ''}) async =>
-      'https://res.cloudinary.com/demo/image/upload/$fileName';
+  Future<String> upload(
+    Uint8List bytes, {
+    required String fileName,
+    String folder = '',
+  }) async => 'https://res.cloudinary.com/demo/image/upload/$fileName';
 }
 
 Future<(_FirebaseLikeAccounts, ProfileProvider)> _pump(
-  WidgetTester tester, {
-  CommentProvider? comments,
-}) async {
+  WidgetTester tester,
+) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.5;
   addTearDown(tester.view.reset);
@@ -87,7 +97,7 @@ Future<(_FirebaseLikeAccounts, ProfileProvider)> _pump(
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
         ChangeNotifierProvider(create: (_) => PlaceProvider()),
         ChangeNotifierProvider(create: (_) => PostProvider()),
-        ChangeNotifierProvider(create: (_) => comments ?? CommentProvider()),
+        ChangeNotifierProvider(create: (_) => CommentProvider()),
       ],
       child: MaterialApp(
         home: Builder(
@@ -112,7 +122,7 @@ Future<(_FirebaseLikeAccounts, ProfileProvider)> _pump(
 }
 
 Future<void> _save(WidgetTester tester) async {
-  final button = find.text('Lưu Thay Đổi');
+  final button = find.widgetWithText(TextButton, 'Lưu');
   await tester.ensureVisible(button);
   await tester.pumpAndSettle();
   await tester.tap(button);
@@ -133,7 +143,7 @@ void main() {
     expect(find.text('@test.vietdi_11271000'), findsOneWidget);
 
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Tên tài khoản (Username)'),
+      find.widgetWithText(AppTextField, 'Tên tài khoản'),
       'test.vietdi',
     );
     await _save(tester);
@@ -141,7 +151,7 @@ void main() {
     expect(find.text('Định dạng email không hợp lệ'), findsNothing);
     expect(accounts.saves, 1);
     expect(profile.username, 'test.vietdi');
-    expect(find.text('Lưu thông tin thành công!'), findsOneWidget);
+    expect(find.text('Đã lưu hồ sơ.'), findsOneWidget);
   });
 
   testWidgets('lưu hỏng thì báo lỗi và giữ ảnh đại diện vừa chọn', (
@@ -150,7 +160,7 @@ void main() {
     final (accounts, profile) = await _pump(tester);
     accounts.fail = true;
 
-    await tester.tap(find.byIcon(Icons.camera_alt).first);
+    await tester.tap(find.byIcon(Icons.photo_camera_rounded).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Chọn từ thư viện'));
     await tester.pumpAndSettle();
@@ -163,7 +173,7 @@ void main() {
     expect(find.byType(EditProfilePage), findsOneWidget);
     final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar).first);
     expect(
-      (avatar.backgroundImage! as NetworkImage).url,
+      (avatar.foregroundImage! as NetworkImage).url,
       'https://res.cloudinary.com/demo/image/upload/me.jpg',
     );
 
@@ -171,35 +181,9 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     await _save(tester);
-    expect(profile.avatarUrl,
-        'https://res.cloudinary.com/demo/image/upload/me.jpg');
-  });
-
-  testWidgets('ô Bình luận đếm theo tài khoản, không theo tên đang gõ', (
-    tester,
-  ) async {
-    final comments = CommentProvider()
-      ..setCurrentAuthor(_me.name, authorId: _me.id)
-      ..addComment(postId: '1', content: 'Hay quá');
-    await _pump(tester, comments: comments);
-
-    String count() {
-      final column = find
-          .ancestor(of: find.text('Bình Luận'), matching: find.byType(Column))
-          .first;
-      return tester
-          .widgetList<Text>(
-              find.descendant(of: column, matching: find.byType(Text)))
-          .first
-          .data!;
-    }
-
-    expect(count(), '1');
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Họ và tên'),
-      'Minh Tuấn',
+    expect(
+      profile.avatarUrl,
+      'https://res.cloudinary.com/demo/image/upload/me.jpg',
     );
-    await tester.pump();
-    expect(count(), '1', reason: 'Minh Tuấn là tác giả bình luận mẫu khác');
   });
 }

@@ -1,6 +1,7 @@
 import 'package:do_an/data/sample_accounts.dart';
 import 'package:do_an/main.dart';
 import 'package:do_an/provider/checkin_provider.dart';
+import 'package:do_an/provider/notification_provider.dart';
 import 'package:do_an/provider/place_provider.dart';
 import 'package:do_an/provider/post_provider.dart';
 import 'package:do_an/provider/profile_provider.dart';
@@ -9,7 +10,7 @@ import 'package:do_an/screens/posts/featured_post_card.dart';
 import 'package:do_an/screens/posts/post_detail_page.dart';
 import 'package:do_an/screens/posts/posts_hub_page.dart';
 import 'package:do_an/screens/posts/posts_page.dart';
-import 'package:do_an/screens/profile_screen.dart';
+import 'package:do_an/screens/profile/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -34,7 +35,7 @@ Future<void> _login(WidgetTester tester) async {
   final fields = find.byType(TextField);
   await tester.enterText(fields.at(0), 'demo@vietdi.vn');
   await tester.enterText(fields.at(1), '123456');
-  await tester.tap(find.widgetWithText(ElevatedButton, 'Đăng nhập'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Đăng nhập'));
   await tester.pumpAndSettle();
 }
 
@@ -46,6 +47,18 @@ String _stat(WidgetTester tester, String label) {
     find.descendant(of: column, matching: find.byType(Text)),
   );
   return texts.first.data!;
+}
+
+/// Số đếm bên phải một dòng menu (Bài đã thích, Bài đã lưu).
+String _count(WidgetTester tester, String label) {
+  final tile = find.ancestor(
+    of: find.text(label),
+    matching: find.byType(ListTile),
+  );
+  return tester
+      .widgetList<Text>(find.descendant(of: tile, matching: find.byType(Text)))
+      .last
+      .data!;
 }
 
 Future<void> _tapIn(WidgetTester tester, Type page, IconData icon) async {
@@ -75,9 +88,9 @@ void main() {
     await _login(tester);
 
     await openTab(tester, 'Cá nhân');
-    expect(_stat(tester, 'Bài đã thích'), '0');
-    expect(_stat(tester, 'Bài đã lưu'), '0');
-    expect(_stat(tester, 'Địa danh yêu thích'), '0');
+    expect(_count(tester, 'Bài đã thích'), '0');
+    expect(_count(tester, 'Bài đã lưu'), '0');
+    expect(_stat(tester, 'Yêu thích'), '0');
 
     await openTab(tester, 'Bài viết');
     await _openFeatured(tester);
@@ -91,10 +104,10 @@ void main() {
     await _tapIn(tester, CommunityFeedPage, Icons.bookmark_border_rounded);
 
     await openTab(tester, 'Cá nhân');
-    expect(_stat(tester, 'Bài đã thích'), '2');
-    expect(_stat(tester, 'Bài đã lưu'), '2');
+    expect(_count(tester, 'Bài đã thích'), '2');
+    expect(_count(tester, 'Bài đã lưu'), '2');
     expect(
-      _stat(tester, 'Địa danh yêu thích'),
+      _stat(tester, 'Yêu thích'),
       '0',
       reason: 'thích bài viết không phải yêu thích địa danh',
     );
@@ -105,7 +118,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     await openTab(tester, 'Cá nhân');
-    expect(_stat(tester, 'Bài đã lưu'), '1');
+    expect(_count(tester, 'Bài đã lưu'), '1');
   });
 
   testWidgets('thẻ số liệu không tràn khi cỡ chữ lớn', (tester) async {
@@ -119,13 +132,14 @@ void main() {
           ChangeNotifierProvider(create: (_) => PlaceProvider()),
           ChangeNotifierProvider.value(value: posts),
           ChangeNotifierProvider(create: (_) => CheckInProvider()),
+          ChangeNotifierProvider(create: (_) => NotificationProvider()),
           ChangeNotifierProvider(
             create: (_) => ProfileProvider()..loadAccount(sampleAccounts.first),
           ),
         ],
         child: const MediaQuery(
           data: MediaQueryData(textScaler: TextScaler.linear(2)),
-          child: MaterialApp(home: ProfileScreen()),
+          child: MaterialApp(home: ProfilePage()),
         ),
       ),
     );
@@ -157,9 +171,9 @@ void main() {
   ) async {
     await _login(tester);
     await openTab(tester, 'Cá nhân');
-    await tester.tap(find.byIcon(Icons.camera_alt_outlined));
+    await tester.tap(find.byIcon(Icons.photo_camera_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('Chỉnh sửa thông tin'), findsOneWidget);
+    expect(find.text('Sửa hồ sơ'), findsOneWidget);
     expect(find.text('Thay đổi ảnh đại diện'), findsOneWidget);
   });
 }

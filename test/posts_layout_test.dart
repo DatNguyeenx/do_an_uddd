@@ -37,7 +37,7 @@ Future<void> _login(WidgetTester tester) async {
   final fields = find.byType(TextField);
   await tester.enterText(fields.at(0), 'demo@vietdi.vn');
   await tester.enterText(fields.at(1), '123456');
-  await tester.tap(find.widgetWithText(ElevatedButton, 'Đăng nhập'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Đăng nhập'));
   await tester.pumpAndSettle();
 }
 

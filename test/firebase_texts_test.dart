@@ -3,8 +3,8 @@ import 'package:do_an/provider/account_provider.dart';
 import 'package:do_an/provider/checkin_provider.dart';
 import 'package:do_an/provider/place_provider.dart';
 import 'package:do_an/provider/profile_provider.dart';
+import 'package:do_an/screens/auth/login_page.dart';
 import 'package:do_an/screens/checkin_page.dart';
-import 'package:do_an/screens/login_screen.dart';
 import 'package:do_an/services/remote_store.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -38,7 +38,7 @@ void main() {
     final mode = firebase ? 'Firebase' : 'demo';
 
     testWidgets('màn Đăng nhập ($mode)', (tester) async {
-      await _pump(tester, const LoginScreen(), firebase: firebase);
+      await _pump(tester, const LoginPage(), firebase: firebase);
       expect(
         find.textContaining('Tài khoản demo'),
         firebase ? findsNothing : findsOneWidget,

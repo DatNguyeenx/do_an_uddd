@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
 
@@ -21,7 +22,9 @@ class AppTextField extends StatefulWidget {
     this.helperText,
     this.maxLines = 1,
     this.enabled = true,
+    this.readOnly = false,
     this.autofillHints,
+    this.inputFormatters,
   });
 
   final String label;
@@ -42,7 +45,9 @@ class AppTextField extends StatefulWidget {
   final String? helperText;
   final int maxLines;
   final bool enabled;
+  final bool readOnly;
   final Iterable<String>? autofillHints;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -69,7 +74,9 @@ class _AppTextFieldState extends State<AppTextField> {
           onChanged: widget.onChanged,
           maxLines: widget.obscure ? 1 : widget.maxLines,
           enabled: widget.enabled,
+          readOnly: widget.readOnly,
           autofillHints: widget.autofillHints,
+          inputFormatters: widget.inputFormatters,
           style: context.text.bodyLarge,
           decoration: InputDecoration(
             hintText: widget.hint,
