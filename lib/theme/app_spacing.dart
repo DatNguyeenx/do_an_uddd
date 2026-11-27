@@ -21,8 +21,9 @@ abstract final class AppRadius {
   static const BorderRadius smAll = BorderRadius.all(Radius.circular(sm));
   static const BorderRadius mdAll = BorderRadius.all(Radius.circular(md));
   static const BorderRadius lgAll = BorderRadius.all(Radius.circular(lg));
-  static const BorderRadius sheetTop =
-      BorderRadius.vertical(top: Radius.circular(sheet));
+  static const BorderRadius sheetTop = BorderRadius.vertical(
+    top: Radius.circular(sheet),
+  );
 }
 
 /// Kích thước cố định của nút, ô nhập và vùng bấm.

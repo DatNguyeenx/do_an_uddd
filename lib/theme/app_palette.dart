@@ -125,27 +125,26 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? warningContainer,
     Color? danger,
     Color? dangerContainer,
-  }) =>
-      AppPalette(
-        primary: primary ?? this.primary,
-        onPrimary: onPrimary ?? this.onPrimary,
-        primaryContainer: primaryContainer ?? this.primaryContainer,
-        onPrimaryContainer: onPrimaryContainer ?? this.onPrimaryContainer,
-        background: background ?? this.background,
-        surface: surface ?? this.surface,
-        surfaceMuted: surfaceMuted ?? this.surfaceMuted,
-        border: border ?? this.border,
-        textPrimary: textPrimary ?? this.textPrimary,
-        textSecondary: textSecondary ?? this.textSecondary,
-        textMuted: textMuted ?? this.textMuted,
-        star: star ?? this.star,
-        success: success ?? this.success,
-        successContainer: successContainer ?? this.successContainer,
-        warning: warning ?? this.warning,
-        warningContainer: warningContainer ?? this.warningContainer,
-        danger: danger ?? this.danger,
-        dangerContainer: dangerContainer ?? this.dangerContainer,
-      );
+  }) => AppPalette(
+    primary: primary ?? this.primary,
+    onPrimary: onPrimary ?? this.onPrimary,
+    primaryContainer: primaryContainer ?? this.primaryContainer,
+    onPrimaryContainer: onPrimaryContainer ?? this.onPrimaryContainer,
+    background: background ?? this.background,
+    surface: surface ?? this.surface,
+    surfaceMuted: surfaceMuted ?? this.surfaceMuted,
+    border: border ?? this.border,
+    textPrimary: textPrimary ?? this.textPrimary,
+    textSecondary: textSecondary ?? this.textSecondary,
+    textMuted: textMuted ?? this.textMuted,
+    star: star ?? this.star,
+    success: success ?? this.success,
+    successContainer: successContainer ?? this.successContainer,
+    warning: warning ?? this.warning,
+    warningContainer: warningContainer ?? this.warningContainer,
+    danger: danger ?? this.danger,
+    dangerContainer: dangerContainer ?? this.dangerContainer,
+  );
 
   @override
   AppPalette lerp(AppPalette? other, double t) {

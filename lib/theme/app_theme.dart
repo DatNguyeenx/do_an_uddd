@@ -312,8 +312,7 @@ abstract final class AppTheme {
       dividerTheme: DividerThemeData(color: p.border, space: 1, thickness: 1),
       switchTheme: SwitchThemeData(
         trackOutlineColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? null : p.border,
+          (states) => states.contains(WidgetState.selected) ? null : p.border,
         ),
       ),
     );
