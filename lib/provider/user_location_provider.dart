@@ -29,6 +29,8 @@ class UserLocationProvider extends ChangeNotifier {
 
   Future<bool> openSettings() => _service.openSettings();
 
+  Future<bool> openLocationSettings() => _service.openLocationSettings();
+
   @override
   void dispose() {
     _disposed = true;
