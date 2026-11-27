@@ -114,8 +114,7 @@ class _LoginPageState extends State<LoginPage> {
                   children: [
                     const AuthHeader(
                       title: 'Chào mừng trở lại',
-                      subtitle:
-                          'Đăng nhập để lưu địa danh yêu thích, đánh giá và chia sẻ trải nghiệm.',
+                      subtitle: 'Đăng nhập để lưu địa danh yêu thích, đánh giá và chia sẻ trải nghiệm.',
                     ),
                     const Gap(AppSpace.xl),
                     AppTextField(
@@ -186,7 +185,8 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     Center(
                       child: TextButton.icon(
-                        onPressed: () => SessionService.continueAsGuest(context),
+                        onPressed: () =>
+                            SessionService.continueAsGuest(context),
                         icon: const Icon(Icons.travel_explore_rounded),
                         label: const Text('Xem với tư cách khách'),
                       ),

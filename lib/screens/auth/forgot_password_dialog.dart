@@ -46,14 +46,12 @@ Future<void> showForgotPasswordDialog(
     show('Nhập email hợp lệ.');
     return;
   }
-  final result = await context.read<AccountProvider>().sendPasswordReset(
-    email,
-  );
+  final result = await context.read<AccountProvider>().sendPasswordReset(email);
   show(switch (result) {
-    ResetResult.sent =>
-      'Nếu email đã đăng ký, bạn sẽ nhận được thư đặt lại mật khẩu (kiểm tra cả thư rác).',
+    ResetResult.sent => 'Nếu email đã đăng ký, bạn sẽ nhận được thư đặt lại mật khẩu (kiểm tra cả thư rác).',
     ResetResult.invalidEmail => 'Email không hợp lệ.',
-    ResetResult.unsupported => 'Bản demo không gửi được email đặt lại mật khẩu.',
+    ResetResult.unsupported =>
+      'Bản demo không gửi được email đặt lại mật khẩu.',
     ResetResult.network => 'Không có kết nối mạng. Vui lòng thử lại.',
     ResetResult.error => 'Không gửi được email. Vui lòng thử lại.',
   });

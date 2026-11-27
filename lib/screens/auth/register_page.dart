@@ -108,8 +108,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         icon: Icons.person_outline_rounded,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.name],
-                        validator: (value) =>
-                            (value ?? '').trim().isEmpty
+                        validator: (value) => (value ?? '').trim().isEmpty
                             ? 'Nhập họ và tên.'
                             : null,
                       ),
@@ -124,8 +123,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         autofillHints: const [AutofillHints.email],
                         errorText: _emailError,
                         onChanged: (_) => _clearServerErrors(),
-                        validator: (value) =>
-                            (value ?? '').trim().contains('@')
+                        validator: (value) => (value ?? '').trim().contains('@')
                             ? null
                             : 'Nhập email hợp lệ.',
                       ),
