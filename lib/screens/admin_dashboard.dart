@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../data/places_data.dart';
 import '../provider/account_provider.dart';
 import '../provider/admin_provider.dart';
+import '../services/admin_stats.dart';
 import '../services/session_service.dart';
 import '../widgets/image_picker_field.dart';
+import 'admin/statistics_tab.dart';
 import 'admin/widgets/migration_card.dart';
 
 const _teal = Color(0xFF0F766E);
@@ -21,6 +23,7 @@ const _phoneWidth = 600.0;
 
 const _sections = [
   'Tổng quan',
+  'Thống kê',
   'Địa danh',
   'Tỉnh/thành',
   'Loại hình',
@@ -31,6 +34,7 @@ const _sections = [
 ];
 const _icons = [
   Icons.space_dashboard_outlined,
+  Icons.insights_outlined,
   Icons.place_outlined,
   Icons.location_city_outlined,
   Icons.category_outlined,
@@ -79,9 +83,11 @@ class _AdminDashboardState extends State<AdminDashboard> {
                   _topbar(narrow),
                   Expanded(
                     child: Consumer<AdminProvider>(
-                      builder: (context, data, _) => selected == 0
-                          ? _overview(data)
-                          : _manager(data, page),
+                      builder: (context, data, _) => switch (page) {
+                        'Tổng quan' => _overview(data),
+                        'Thống kê' => const StatisticsTab(),
+                        _ => _manager(data, page),
+                      },
                     ),
                   ),
                 ],
@@ -287,7 +293,11 @@ class _AdminDashboardState extends State<AdminDashboard> {
           ),
         Expanded(
           child: Text(
-            page == 'Tổng quan' ? 'Không gian quản trị' : 'Quản lý $page',
+            switch (page) {
+              'Tổng quan' => 'Không gian quản trị',
+              'Thống kê' => 'Thống kê',
+              _ => 'Quản lý $page',
+            },
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -359,7 +369,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
         padding: EdgeInsets.all(pad),
         children: [
           Text(
-            'Chào buổi sáng, Admin 👋',
+            '${adminGreeting(DateTime.now())}, Admin 👋',
             style: TextStyle(
               fontSize: phone ? 21 : 25,
               fontWeight: FontWeight.w800,
