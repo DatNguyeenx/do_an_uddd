@@ -59,7 +59,6 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
       ),
       child: Column(
         children: [
-          // Thanh Kéo Header
           const SizedBox(height: 12),
           Container(
             width: 36,
@@ -92,7 +91,6 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
           ),
           const Divider(height: 1, color: AppColors.surfaceMuted),
 
-          // Danh Sách Bình Luận
           Expanded(
             child: postComments.isEmpty
                 ? const Center(
@@ -111,7 +109,6 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                   ),
           ),
 
-          // Khung thông báo đang Trả lời ai
           if (_replyingTo != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -136,7 +133,6 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
               ),
             ),
 
-          // Thanh Gõ Bình Luận (Cố định ở đáy)
           Container(
             padding: EdgeInsets.only(
               left: 16,
@@ -189,7 +185,6 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     );
   }
 
-  // Widget hiển thị từng dòng Comment & Reply
   Widget _buildCommentTile(Comment comment, CommentProvider provider,
       {bool isReply = false}) {
     return Padding(
@@ -275,7 +270,6 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                   ],
                 ),
               ),
-              // Nút Thả Tim Comment
               InkWell(
                 onTap: () {
                   if (SessionService.requireLogin(context, action: 'thích bình luận')) {
@@ -314,7 +308,6 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
             ],
           ),
 
-          // Render danh sách Reply
           if (comment.replies.isNotEmpty)
             ...comment.replies.map(
                 (reply) => _buildCommentTile(reply, provider, isReply: true)),

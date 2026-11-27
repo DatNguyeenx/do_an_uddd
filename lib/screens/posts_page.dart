@@ -141,7 +141,6 @@ class _PostsPageState extends State<PostsPage> {
       backgroundColor: AppColors.background,
       body: CustomScrollView(
         slivers: [
-          // AppBar
           const SliverAppBar(
             floating: true,
             pinned: true,
@@ -165,12 +164,10 @@ class _PostsPageState extends State<PostsPage> {
             ],
           ),
 
-          // Header Controls: Search & Category Chips
           SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Search Bar
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   child: TextField(
@@ -215,7 +212,6 @@ class _PostsPageState extends State<PostsPage> {
                   ),
                 ),
 
-                // Category Filter Chips
                 SizedBox(
                   height: 38,
                   child: ListView.separated(
@@ -276,7 +272,6 @@ class _PostsPageState extends State<PostsPage> {
 
                 const SizedBox(height: 20),
 
-                // Featured Section
                 if (_searchQuery.isEmpty &&
                     _selectedCategories.contains('Tất cả')) ...[
                   const Padding(
@@ -392,7 +387,6 @@ class _PostsPageState extends State<PostsPage> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      // Author Header
                                       Row(
                                         children: [
                                           CircleAvatar(
@@ -486,7 +480,6 @@ class _PostsPageState extends State<PostsPage> {
                                       ),
                                       const SizedBox(height: 12),
 
-                                      // Post Content Title & Summary
                                       Text(
                                         post.title,
                                         style: const TextStyle(
@@ -509,7 +502,6 @@ class _PostsPageState extends State<PostsPage> {
                                       ),
                                       const SizedBox(height: 16),
 
-                                      // Tags & Actions Row
                                       Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,

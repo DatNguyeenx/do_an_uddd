@@ -76,7 +76,6 @@ class PostDetailPage extends StatelessWidget {
               ),
               const SizedBox(height: 18),
             ],
-            // Hiển thị Category động từ bài viết
             Wrap(
               spacing: 6,
               runSpacing: 4,
@@ -155,7 +154,6 @@ class PostDetailPage extends StatelessWidget {
             const SizedBox(height: 20),
             const Divider(height: 1, color: AppColors.border),
             const SizedBox(height: 20),
-            // Tóm tắt nội dung
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -203,7 +201,6 @@ class PostDetailPage extends StatelessWidget {
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            // Thanh thả tim & số lượng thích
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [

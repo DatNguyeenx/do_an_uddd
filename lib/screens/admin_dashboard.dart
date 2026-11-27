@@ -100,7 +100,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
-  //Sidebar
   Widget _sidebar(bool expanded) => Container(
     width: expanded ? 248 : 78,
     color: Colors.white,
@@ -270,7 +269,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
-  // Topbar
   Widget _topbar(bool narrow) => Container(
     height: narrow ? 56 : 72,
     padding: EdgeInsets.symmetric(horizontal: narrow ? 4 : 24),
@@ -349,7 +347,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
     ),
   );
 
-  // Tổng quan
   Widget _overview(AdminProvider data) => LayoutBuilder(
     builder: (context, box) {
       final phone = box.maxWidth < _phoneWidth;
@@ -697,7 +694,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
     ],
   );
 
-  // Quản lý
   Widget _manager(AdminProvider data, String section) => _ManagerPage(
     key: ValueKey(section), // FIX: reset query/filters khi đổi mục
     section: section,
@@ -779,7 +775,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
       };
 }
 
-//Dialog thêm / sửa
 ///
 class _RecordDialog extends StatefulWidget {
   const _RecordDialog({
@@ -1007,7 +1002,6 @@ class _RecordDialogState extends State<_RecordDialog> {
   }
 }
 
-//  Trang quản lý (bảng)
 class _ManagerPage extends StatefulWidget {
   const _ManagerPage({
     super.key,

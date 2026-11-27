@@ -286,7 +286,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
           key: _formKey,
           child: Column(
             children: [
-              // Avatar
               Center(
                 child: Column(
                   children: [
@@ -406,7 +405,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
               const SizedBox(height: 24),
 
-              // Thống kê
               Container(
                 padding: const EdgeInsets.symmetric(
                   vertical: 14,
@@ -455,7 +453,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
               const SizedBox(height: 28),
 
-              // Inputs
               _buildSectionTitle('Thông tin cá nhân'),
               const SizedBox(height: 12),
 

@@ -124,7 +124,6 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               const SizedBox(height: 28),
 
-              // Logo / tên ứng dụng
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -153,7 +152,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 70),
 
-              // Tiêu đề
               const Center(
                 child: Column(
                   children: [
@@ -180,7 +178,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 40),
 
-              // Email
               const Text(
                 'Email',
                 style: TextStyle(
@@ -203,7 +200,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 20),
 
-              // Mật khẩu
               const Text(
                 'Mật khẩu',
                 style: TextStyle(
@@ -255,7 +251,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 10),
 
-              // Đăng nhập
               SizedBox(
                 width: double.infinity,
                 height: 54,
@@ -290,7 +285,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 24),
 
-              // Đăng ký
               Wrap(
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -365,7 +359,6 @@ class _DemoAccountsHint extends StatelessWidget {
       );
 }
 
-// Style dùng cho các ô nhập
 InputDecoration inputDecoration({
   required String hint,
   required IconData icon,

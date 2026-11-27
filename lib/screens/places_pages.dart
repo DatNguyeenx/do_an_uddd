@@ -27,9 +27,6 @@ void _openPlace(BuildContext context, Place place) => Navigator.push(
       MaterialPageRoute(builder: (_) => PlaceDetailPage(placeId: place.id)),
     );
 
-// -----------------------------------------------------------------------------
-// Thẻ địa danh
-// -----------------------------------------------------------------------------
 
 class PlaceCard extends StatelessWidget {
   const PlaceCard({super.key, required this.place, this.distanceKm});
@@ -257,9 +254,6 @@ class _LocationRow extends StatelessWidget {
       );
 }
 
-// -----------------------------------------------------------------------------
-// Khám phá
-// -----------------------------------------------------------------------------
 
 /// Tìm kiếm không dấu, gợi ý khi gõ, lọc theo tỉnh/thành và loại hình.
 class ExplorePage extends StatefulWidget {
@@ -706,9 +700,6 @@ class _EmptyState extends StatelessWidget {
       );
 }
 
-// -----------------------------------------------------------------------------
-// Yêu thích
-// -----------------------------------------------------------------------------
 
 class FavoritesPage extends StatelessWidget {
   const FavoritesPage({super.key});
@@ -769,9 +760,6 @@ class FavoritesPage extends StatelessWidget {
   }
 }
 
-// -----------------------------------------------------------------------------
-// Chi tiết địa danh
-// -----------------------------------------------------------------------------
 
 class PlaceDetailPage extends StatelessWidget {
   const PlaceDetailPage({super.key, required this.placeId});
