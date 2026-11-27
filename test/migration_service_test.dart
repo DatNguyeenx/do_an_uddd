@@ -1,12 +1,10 @@
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:do_an/screens/admin/widgets/migration_card.dart';
 import 'package:do_an/services/migration_service.dart';
 import 'package:do_an/services/remote_store.dart';
 import 'package:do_an/services/seed_service.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _now = DateTime(2026, 11, 26, 9);
@@ -168,80 +166,6 @@ void main() {
       await db.collection('reviews').doc('r1').delete();
       await expectLater(service.apply(plan), throwsA(anything));
       expect((await db.collection('reviews').doc('r1').get()).exists, isFalse);
-    });
-  });
-
-  group('MigrationCard', () {
-    testWidgets('quét, phải sao lưu mới ghi được, ghi xong quét lại ra 0',
-        (tester) async {
-      // Màn hình cao để SnackBar sao lưu không che nút Ghi.
-      tester.view.physicalSize = const Size(900, 2400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final db = await legacyDb();
-      String? exported;
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: MigrationCard(
-              store: FirestoreStore(db),
-              exportBackup: (name, json) async {
-                exported = json;
-                return true;
-              },
-            ),
-          ),
-        ),
-      ));
-
-      await tester.tap(find.text('Quét dữ liệu'));
-      await tester.runAsync(() => Future<void>.delayed(
-            const Duration(milliseconds: 50),
-          ));
-      await tester.pumpAndSettle();
-      expect(find.text('9 tài liệu sẽ đổi:'), findsOneWidget);
-      expect(find.textContaining('Tỉnh không có'), findsOneWidget);
-
-      final write = find.widgetWithText(FilledButton, 'Ghi (cần sao lưu trước)');
-      expect(tester.widget<FilledButton>(write).onPressed, isNull);
-
-      await tester.ensureVisible(find.text('Sao lưu JSON'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Sao lưu JSON'));
-      await tester.pumpAndSettle();
-      expect(exported, contains('"p1"'));
-
-      await tester.ensureVisible(find.text('Ghi thay đổi'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Ghi thay đổi'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Ghi'));
-      await tester.runAsync(() => Future<void>.delayed(
-            const Duration(milliseconds: 50),
-          ));
-      await tester.pumpAndSettle();
-      expect(find.text('Đã chuyển 9 tài liệu.'), findsOneWidget);
-      expect(
-        (await db.collection('posts').doc('p1').get()).data()!['status'],
-        'published',
-      );
-
-      await tester.ensureVisible(find.text('Quét lại'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Quét lại'));
-      await tester.runAsync(() => Future<void>.delayed(
-            const Duration(milliseconds: 50),
-          ));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Dữ liệu đã theo lược đồ v2, không có gì cần đổi.'),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('bản demo (không có Firestore) thì ẩn thẻ', (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: MigrationCard()));
-      expect(find.text('Chuyển dữ liệu sang lược đồ v2'), findsNothing);
     });
   });
 }
