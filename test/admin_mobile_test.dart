@@ -1,6 +1,8 @@
 ﻿import 'package:do_an/main.dart';
+import 'package:do_an/provider/admin_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 /// Trang quản trị trên khổ điện thoại (432 x 960 điểm). Mọi lỗi tràn giao diện
 /// (RenderFlex overflowed) đều làm test thất bại.
@@ -126,5 +128,36 @@ void main() {
       expect(find.text('Quản lý $section'), findsOneWidget);
       expect(find.byTooltip('Thao tác'), findsWidgets);
     }
+  });
+
+  testWidgets('khoá tài khoản phải xác nhận trước', (tester) async {
+    await _loginAdminOnPhone(tester);
+    await _openSection(tester, 'Tài khoản');
+    final admin = tester
+        .element(find.text('Quản lý Tài khoản'))
+        .read<AdminProvider>();
+    String status() => admin
+        .of('Tài khoản')
+        .firstWhere((r) => r.title == 'Nguyễn Văn X')
+        .status;
+    expect(status(), 'Hoạt động');
+
+    Future<void> openToggle() async {
+      await tester.tap(find.byTooltip('Thao tác').at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Khóa / mở khóa'));
+      await tester.pumpAndSettle();
+    }
+
+    await openToggle();
+    expect(find.text('Khóa tài khoản?'), findsOneWidget);
+    await tester.tap(find.text('Hủy'));
+    await tester.pumpAndSettle();
+    expect(status(), 'Hoạt động');
+
+    await openToggle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Khóa'));
+    await tester.pumpAndSettle();
+    expect(status(), 'Đã khóa');
   });
 }
