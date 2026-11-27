@@ -1,9 +1,25 @@
 import 'package:do_an/provider/comment_provider.dart';
 import 'package:do_an/provider/post_provider.dart';
+import 'package:do_an/services/remote_store.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('PostProvider', () {
+    test(
+      'isLoading: dữ liệu mẫu không chờ, Firestore chờ tới lần đọc đầu',
+      () async {
+        expect(PostProvider().isLoading, isFalse);
+        final remote = PostProvider(
+          store: FirestoreStore(FakeFirebaseFirestore()),
+        );
+        expect(remote.isLoading, isTrue);
+        await pumpEventQueue();
+        expect(remote.isLoading, isFalse);
+        remote.dispose();
+      },
+    );
+
     test('bài cộng đồng mới có authorId và đổi tên theo authorId', () {
       final posts = PostProvider(seedCommunity: false);
       final post = posts.addCommunityPost(
@@ -41,7 +57,11 @@ void main() {
       final root = comments.getCommentsByPostId('5').first;
       comments.addComment(postId: '5', content: 'Trả lời', parentId: root.id);
       final reply = root.replies.single;
-      comments.addComment(postId: '5', content: 'Trả lời cấp 2', parentId: reply.id);
+      comments.addComment(
+        postId: '5',
+        content: 'Trả lời cấp 2',
+        parentId: reply.id,
+      );
       expect(comments.getCommentCount('5'), before + 3);
     });
   });

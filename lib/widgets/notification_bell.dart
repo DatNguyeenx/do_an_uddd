@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../provider/notification_provider.dart';
-import '../screens/notifications_page.dart';
+import '../screens/notifications/notifications_page.dart';
 
 /// Nút chuông kèm số thông báo chưa đọc; khách không thấy nút này.
 class NotificationBell extends StatelessWidget {

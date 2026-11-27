@@ -28,7 +28,8 @@ void main() {
     // Ba bài mẫu của người khác: không có menu xóa.
     expect(find.byTooltip('Tùy chọn bài viết'), findsNothing);
 
-    await tester.tap(find.widgetWithText(FloatingActionButton, 'Đăng bài'));
+    expect(find.byType(FloatingActionButton), findsNothing);
+    await tester.tap(find.text('Chia sẻ chuyến đi của bạn…'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Tiêu đề'),
@@ -54,17 +55,19 @@ void main() {
     expect(find.text('Kinh nghiệm đi Sa Pa mùa lúa chín'), findsNothing);
   });
 
-  testWidgets('Cộng đồng: gửi bình luận rồi đóng khung không lỗi', (tester) async {
+  testWidgets('Cộng đồng: gửi bình luận rồi đóng khung không lỗi', (
+    tester,
+  ) async {
     await _login(tester);
     await openCommunity(tester);
-    await tester.tap(find.textContaining('bình luận').first);
+    await tester.tap(find.byTooltip('Bình luận').first);
     await tester.pumpAndSettle();
 
     await tester.enterText(
       find.widgetWithText(TextField, 'Viết bình luận…'),
       'Mình cũng muốn đi',
     );
-    await tester.tap(find.byIcon(Icons.send));
+    await tester.tap(find.byTooltip('Gửi bình luận'));
     await tester.pump();
     expect(find.text('Mình cũng muốn đi'), findsOneWidget);
 
@@ -142,7 +145,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Thêm tỉnh/thành'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Tên'), 'Tỉnh thử nghiệm');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Tên'),
+      'Tỉnh thử nghiệm',
+    );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Mô tả'),
       'Đảo Lý Sơn, biển Mỹ Khê',

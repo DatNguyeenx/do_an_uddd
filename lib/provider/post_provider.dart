@@ -19,14 +19,16 @@ class PostProvider extends ChangeNotifier {
     this._store,
     this._notifications,
   })
-      // copyWith tạo bản sao để lượt thích/lưu không sửa dữ liệu mẫu dùng chung.
-      : _posts = _store == null
-            ? (posts ?? samplePosts).map((p) => p.copyWith()).toList()
-            : [] {
+    // copyWith tạo bản sao để lượt thích/lưu không sửa dữ liệu mẫu dùng chung.
+    : _posts = _store == null
+           ? (posts ?? samplePosts).map((p) => p.copyWith()).toList()
+           : [] {
     if (_store == null) {
       if (seedCommunity) _posts.addAll(_demoCommunityPosts());
     } else {
-      _sub = _store.watchCollection(postsPath).listen(_onSnapshot, onError: _onError);
+      _sub = _store
+          .watchCollection(postsPath)
+          .listen(_onSnapshot, onError: _onError);
     }
   }
 
@@ -44,9 +46,15 @@ class PostProvider extends ChangeNotifier {
   /// Lỗi đồng bộ gần nhất (vd: mất mạng, bị Security Rules từ chối).
   Object? lastError;
 
+  bool _loaded = false;
+
+  /// Đang chờ lần đọc Firestore đầu tiên; dữ liệu mẫu thì không bao giờ chờ.
+  bool get isLoading => _store != null && !_loaded && lastError == null;
+
   void _onSnapshot(List<Map<String, dynamic>> docs) {
     int key(Map<String, dynamic> m) =>
         readDate(m['createdAt'])?.millisecondsSinceEpoch ?? 0;
+    _loaded = true;
     final sorted = List.of(docs)..sort((a, b) => key(b) - key(a));
     _posts.clear();
     _likedBy.clear();
@@ -64,7 +72,8 @@ class PostProvider extends ChangeNotifier {
   void _applyUserFlags() {
     if (_store == null) return;
     for (final post in _posts) {
-      post.isLiked = _uid != null && (_likedBy[post.id]?.contains(_uid) ?? false);
+      post.isLiked =
+          _uid != null && (_likedBy[post.id]?.contains(_uid) ?? false);
       post.isBookmarked =
           _uid != null && (_bookmarkedBy[post.id]?.contains(_uid) ?? false);
     }
@@ -108,8 +117,7 @@ class PostProvider extends ChangeNotifier {
         author: 'Minh Anh',
         createdAt: now,
         summary: 'Mình đang lên lịch đi Hội An và muốn hỏi kinh nghiệm chọn thời gian.',
-        content:
-            'Mình đang lên lịch đi Hội An lần đầu. Mọi người thường đi tháng nào để trời dễ chịu và phố cổ không quá đông?',
+        content: 'Mình đang lên lịch đi Hội An lần đầu. Mọi người thường đi tháng nào để trời dễ chịu và phố cổ không quá đông?',
         categories: ['Hỏi đáp'],
         isCommunity: true,
       ),
@@ -119,8 +127,7 @@ class PostProvider extends ChangeNotifier {
         author: 'Thu Hà',
         createdAt: now,
         summary: 'Chia sẻ một góc nhỏ trong chuyến đi gần đây.',
-        content:
-            'Buổi sáng ở Đà Lạt, đi bộ quanh hồ rồi ghé một quán cà phê nhỏ. Không cần lịch trình dày đặc, chậm lại một chút cũng đủ thấy chuyến đi đáng nhớ.',
+        content: 'Buổi sáng ở Đà Lạt, đi bộ quanh hồ rồi ghé một quán cà phê nhỏ. Không cần lịch trình dày đặc, chậm lại một chút cũng đủ thấy chuyến đi đáng nhớ.',
         categories: ['Kinh nghiệm'],
         isCommunity: true,
       ),
@@ -130,8 +137,7 @@ class PostProvider extends ChangeNotifier {
         author: 'Quốc Bảo',
         createdAt: now,
         summary: 'Một vài món mình đã thử trong chuyến đi.',
-        content:
-            'Ngoài bún bò, mình rất thích cơm hến và bánh bèo ở Huế. Quán nhỏ trong hẻm cũng có nhiều món ngon, mọi người nhớ hỏi giá trước khi gọi nhé.',
+        content: 'Ngoài bún bò, mình rất thích cơm hến và bánh bèo ở Huế. Quán nhỏ trong hẻm cũng có nhiều món ngon, mọi người nhớ hỏi giá trước khi gọi nhé.',
         categories: ['Ẩm thực'],
         isCommunity: true,
       ),
@@ -159,8 +165,9 @@ class PostProvider extends ChangeNotifier {
   List<Post> get allCommunityPosts =>
       _posts.where((p) => p.isCommunity).toList(growable: false);
 
-  Iterable<Post> get _visible => _posts.where((p) =>
-      p.isCommunity ? p.status != PostStatus.hidden : p.isPublished);
+  Iterable<Post> get _visible => _posts.where(
+    (p) => p.isCommunity ? p.status != PostStatus.hidden : p.isPublished,
+  );
 
   /// Số bài (cẩm nang + cộng đồng đang hiện) người dùng hiện tại đã thích.
   int get likedCount => _visible.where((p) => p.isLiked).length;
@@ -195,14 +202,16 @@ class PostProvider extends ChangeNotifier {
       final liked = post.isLiked;
       final likers = _likedBy[postId] ??= {};
       liked ? likers.add(uid) : likers.remove(uid);
-      _write((s) => s.toggleInArray(
-            postsPath,
-            postId,
-            arrayField: 'likedBy',
-            value: uid,
-            add: liked,
-            counter: 'likeCount',
-          ));
+      _write(
+        (s) => s.toggleInArray(
+          postsPath,
+          postId,
+          arrayField: 'likedBy',
+          value: uid,
+          add: liked,
+          counter: 'likeCount',
+        ),
+      );
     }
     notifyListeners();
   }
@@ -216,23 +225,25 @@ class PostProvider extends ChangeNotifier {
       final saved = post.isBookmarked;
       final savers = _bookmarkedBy[postId] ??= {};
       saved ? savers.add(uid) : savers.remove(uid);
-      _write((s) => s.toggleInArray(
-            postsPath,
-            postId,
-            arrayField: 'bookmarkedBy',
-            value: uid,
-            add: saved,
-          ));
+      _write(
+        (s) => s.toggleInArray(
+          postsPath,
+          postId,
+          arrayField: 'bookmarkedBy',
+          value: uid,
+          add: saved,
+        ),
+      );
     }
     notifyListeners();
   }
 
   Map<String, dynamic> _newDoc(Post post) => {
-        ...post.toMap(),
-        'likeCount': 0,
-        'likedBy': <String>[],
-        'bookmarkedBy': <String>[],
-      };
+    ...post.toMap(),
+    'likeCount': 0,
+    'likedBy': <String>[],
+    'bookmarkedBy': <String>[],
+  };
 
   Post addCommunityPost({
     required String author,
@@ -293,7 +304,9 @@ class PostProvider extends ChangeNotifier {
     final index = id == null ? -1 : _posts.indexWhere((p) => p.id == id);
     if (index == -1) {
       final post = Post(
-        id: id ?? 'article-${DateTime.now().microsecondsSinceEpoch}-${_idSeed++}',
+        id:
+            id ??
+            'article-${DateTime.now().microsecondsSinceEpoch}-${_idSeed++}',
         title: title,
         author: author,
         summary: summary,
@@ -318,15 +331,12 @@ class PostProvider extends ChangeNotifier {
       updatedAt: DateTime.now(),
     );
     _posts[index] = updated;
-    _write((s) => s.set(
-          postsPath,
-          updated.id,
-          {
-            for (final e in updated.toMap().entries)
-              if (e.key != 'createdAt') e.key: e.value,
-          },
-          merge: true,
-        ));
+    _write(
+      (s) => s.set(postsPath, updated.id, {
+        for (final e in updated.toMap().entries)
+          if (e.key != 'createdAt') e.key: e.value,
+      }, merge: true),
+    );
     notifyListeners();
     return updated;
   }
