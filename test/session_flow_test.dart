@@ -17,7 +17,7 @@ Future<void> _fillLogin(
   final fields = find.byType(TextField);
   await tester.enterText(fields.at(0), email);
   await tester.enterText(fields.at(1), password);
-  await tester.tap(find.widgetWithText(ElevatedButton, 'Đăng nhập'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Đăng nhập'));
   await tester.pumpAndSettle();
 }
 
@@ -69,7 +69,7 @@ void main() {
     await tester.enterText(fields.at(1), 'lananh@vietdi.vn');
     await tester.enterText(fields.at(2), 'matkhau1');
     await tester.enterText(fields.at(3), 'matkhau1');
-    final button = find.widgetWithText(ElevatedButton, 'Đăng ký');
+    final button = find.widgetWithText(FilledButton, 'Đăng ký');
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pumpAndSettle();

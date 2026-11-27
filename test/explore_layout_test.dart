@@ -28,11 +28,11 @@ Future<void> _start(
     await tester.enterText(fields.at(0), 'demo@vietdi.vn');
     await tester.enterText(fields.at(1), '123456');
     await tester.ensureVisible(
-      find.widgetWithText(ElevatedButton, 'Đăng nhập'),
+      find.widgetWithText(FilledButton, 'Đăng nhập'),
     );
     await tester.pumpAndSettle();
     await tester.tap(
-      find.widgetWithText(ElevatedButton, 'Đăng nhập').hitTestable().first,
+      find.widgetWithText(FilledButton, 'Đăng nhập').hitTestable().first,
       warnIfMissed: false,
     );
   } else {

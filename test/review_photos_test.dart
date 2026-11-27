@@ -47,7 +47,7 @@ Future<_FakeUploader> _openPlace(WidgetTester tester, {double textScale = 1}) as
   final fields = find.byType(TextField);
   await tester.enterText(fields.at(0), 'demo@vietdi.vn');
   await tester.enterText(fields.at(1), '123456');
-  await tester.tap(find.widgetWithText(ElevatedButton, 'Đăng nhập').hitTestable().first,
+  await tester.tap(find.widgetWithText(FilledButton, 'Đăng nhập').hitTestable().first,
       warnIfMissed: false);
   await tester.pumpAndSettle();
 

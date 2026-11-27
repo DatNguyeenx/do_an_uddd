@@ -14,7 +14,7 @@ import 'provider/profile_provider.dart';
 import 'provider/user_location_provider.dart';
 import 'screens/admin_dashboard.dart';
 import 'screens/admin_gate.dart';
-import 'screens/login_screen.dart';
+import 'screens/auth/login_page.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/map_screen.dart';
 import 'services/app_initializer.dart';
@@ -114,7 +114,7 @@ class MyApp extends StatelessWidget {
           builder: (context, child) => WriteErrorListener(child: child!),
           initialRoute: '/login',
           routes: {
-            '/login': (_) => const LoginScreen(),
+            '/login': (_) => const LoginPage(),
             '/home': (_) => const MainNavigationScreen(),
             '/admin': (_) => const AdminGate(child: AdminDashboard()),
             '/map': (_) => const MapScreen(),
