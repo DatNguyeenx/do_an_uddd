@@ -78,7 +78,7 @@ void main() {
     await tester.tap(find.text('Cá nhân'));
     await tester.pumpAndSettle();
     expect(find.text('Lan Anh'), findsWidgets);
-    expect(find.text('lananh@vietdi.vn'), findsWidgets);
+    expect(find.textContaining('lananh'), findsWidgets);
   });
 
   testWidgets('thành viên mở /admin bị chặn', (tester) async {

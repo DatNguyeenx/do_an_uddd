@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'checkin_page.dart';
 import 'places_pages.dart';
-import 'posts_hub_page.dart';
-import 'profile_screen.dart';
+import 'posts/posts_hub_page.dart';
+import 'profile/profile_page.dart';
 
 /// Tab chỉ đổi nội dung; trang chi tiết dùng Navigator.push ở màn hình tương ứng.
 class MainNavigationScreen extends StatefulWidget {
@@ -33,7 +33,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             ),
             const PostsHubPage(),
             const FavoritesPage(),
-            const ProfileScreen(),
+            const ProfilePage(),
           ],
         ),
       ),
