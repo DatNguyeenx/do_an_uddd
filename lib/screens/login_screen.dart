@@ -333,8 +333,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const _DemoAccountsHint(),
-              const SizedBox(height: 24),
+              if (!SessionService.usesFirebase(context)) ...[
+                const _DemoAccountsHint(),
+                const SizedBox(height: 24),
+              ],
             ],
           ),
         ),

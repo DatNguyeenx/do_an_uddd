@@ -22,10 +22,17 @@ class ProfileProvider extends ChangeNotifier {
     name = account?.name ?? guestName;
     email = account?.email ?? '';
     phone = account?.phone ?? '';
-    username = account == null ? '' : account.email.split('@').first;
+    username = account == null ? '' : usernameFromEmail(account.email);
     final avatar = account?.avatarUrl ?? '';
     avatarUrl = avatar.isEmpty ? null : avatar;
     notifyListeners();
+  }
+
+  /// Tên tài khoản gợi ý từ email: bỏ ký tự không hợp lệ (vd: '+'), tối đa
+  /// 20 ký tự.
+  static String usernameFromEmail(String email) {
+    final local = email.split('@').first.replaceAll(RegExp(r'[^a-zA-Z0-9_.]'), '_');
+    return local.length > 20 ? local.substring(0, 20) : local;
   }
 
   void update({

@@ -146,7 +146,7 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text('${visible.length} bài viết${_savedOnly ? ' đã lưu' : ''} · Dữ liệu demo'),
+                child: Text('${visible.length} bài viết${_savedOnly ? ' đã lưu' : ''}'),
               ),
               Expanded(
                 child: visible.isEmpty

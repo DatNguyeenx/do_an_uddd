@@ -417,6 +417,27 @@ void main() {
           reason: 'admin tải được danh sách tài khoản');
     });
 
+    test('tài khoản khoá: Rules chặn đọc sau khi bị đăng xuất vẫn báo đã khoá',
+        () async {
+      final user = MockUser(uid: 'u-locked', email: 'khoa@vietdi.vn');
+      final auth = MockFirebaseAuth(mockUser: user);
+      await db.collection('users').doc('u-locked').set({
+        'name': 'Khoá',
+        'email': 'khoa@vietdi.vn',
+        'role': 'user',
+        'status': 'locked',
+      });
+      final accounts = FirebaseAccountProvider(
+        auth: auth,
+        store: _SlowRulesStore(db, auth),
+      );
+      addTearDown(accounts.dispose);
+      await accounts.ready;
+
+      expect(await accounts.signIn('khoa@vietdi.vn', 'x'), SignInResult.locked);
+      expect(auth.currentUser, isNull);
+    });
+
     test('sai mật khẩu và email đã dùng trả về lỗi tương ứng', () async {
       final auth = MockFirebaseAuth();
       whenCalling(Invocation.method(#signInWithEmailAndPassword, null))
@@ -468,4 +489,21 @@ void main() {
           'active');
     });
   });
+}
+
+/// Giống máy thật: đọc hồ sơ chậm hơn bộ nghe, và Rules từ chối khi đã bị
+/// đăng xuất.
+class _SlowRulesStore extends FirestoreStore {
+  _SlowRulesStore(super.db, this.auth);
+
+  final FirebaseAuth auth;
+
+  @override
+  Future<Map<String, dynamic>?> getDoc(String path, String id) async {
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    if (auth.currentUser == null) {
+      throw FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied');
+    }
+    return super.getDoc(path, id);
+  }
 }

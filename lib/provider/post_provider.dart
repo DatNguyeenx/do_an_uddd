@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../data/posts_data.dart';
 import '../models/app_notification.dart';
 import '../services/remote_store.dart';
+import '../services/write_errors.dart';
 import 'notification_provider.dart';
 
 /// Bài viết cẩm nang (admin quản lý) và bài cộng đồng (người dùng đăng).
@@ -78,7 +79,10 @@ class PostProvider extends ChangeNotifier {
   void _write(Future<void> Function(RemoteStore store) action) {
     final store = _store;
     if (store == null) return;
-    action(store).catchError(_onError);
+    action(store).catchError((Object e) {
+      _onError(e);
+      WriteErrors.report(e);
+    });
   }
 
   /// Gắn người dùng hiện tại để tính lượt thích/lưu của họ; `null` là khách.

@@ -428,6 +428,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
     decoration: _cardDecoration(),
     child: Flex(
       direction: phone ? Axis.vertical : Axis.horizontal,
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: phone
           ? CrossAxisAlignment.stretch
           : CrossAxisAlignment.center,
@@ -437,6 +438,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
           const SizedBox(width: 14),
         ],
         Flexible(
+          flex: phone ? 0 : 1,
           fit: phone ? FlexFit.loose : FlexFit.tight,
           child: Text(
             data.isFirstSeed
@@ -1397,7 +1399,7 @@ class _ManagerPageState extends State<_ManagerPage> {
           case 'delete':
             _confirmDelete(context, row);
           case 'toggle':
-            _toggle(row);
+            s == 'Tài khoản' ? _confirmLock(context, row) : _toggle(row);
           case 'preview':
             _preview(context, row);
         }
@@ -1434,6 +1436,32 @@ class _ManagerPageState extends State<_ManagerPage> {
       default:
         data.toggle(r, on: 'Đang hiển thị', off: 'Đã ẩn');
     }
+  }
+
+  Future<void> _confirmLock(BuildContext context, AdminRecord row) async {
+    final lock = row.status != AdminProvider.locked;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(lock ? 'Khóa tài khoản?' : 'Mở khóa tài khoản?'),
+        content: Text(
+          lock
+              ? '“${row.title}” sẽ bị đăng xuất và không đăng nhập hay đăng bài được nữa.'
+              : '“${row.title}” sẽ dùng lại được ứng dụng.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(lock ? 'Khóa' : 'Mở khóa'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) _toggle(row);
   }
 
   Future<void> _confirmDelete(BuildContext context, AdminRecord row) async {

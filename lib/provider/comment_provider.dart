@@ -6,6 +6,7 @@ import '../data/sample_comments.dart';
 import '../models/app_notification.dart';
 import '../models/comment.dart';
 import '../services/remote_store.dart';
+import '../services/write_errors.dart';
 import 'notification_provider.dart';
 
 /// Bình luận và trả lời của bài viết.
@@ -71,7 +72,10 @@ class CommentProvider extends ChangeNotifier {
   void _write(Future<void> Function(RemoteStore store) action) {
     final store = _store;
     if (store == null) return;
-    action(store).catchError((Object e) => debugPrint('CommentProvider: $e'));
+    action(store).catchError((Object e) {
+      debugPrint('CommentProvider: $e');
+      WriteErrors.report(e);
+    });
   }
 
   /// Đặt người bình luận hiện tại khi đăng nhập/đăng xuất (không đổi bình
@@ -136,6 +140,16 @@ class CommentProvider extends ChangeNotifier {
     return _comments
         .where((c) => c.postId == postId)
         .fold<int>(0, (sum, comment) => sum + countTree(comment));
+  }
+
+  /// Số bình luận (gồm cả trả lời) do tài khoản [authorId] viết.
+  int countByAuthor(String authorId) {
+    int count(List<Comment> list) => list.fold<int>(
+          0,
+          (sum, c) =>
+              sum + (c.authorId == authorId ? 1 : 0) + count(c.replies),
+        );
+    return count(_comments);
   }
 
   void removeCommentsForPost(String postId) {

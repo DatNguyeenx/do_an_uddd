@@ -23,6 +23,7 @@ import 'services/image_upload_service.dart';
 import 'services/link_launcher.dart';
 import 'services/remote_store.dart';
 import 'theme/app_theme.dart';
+import 'widgets/write_error_listener.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -108,6 +109,7 @@ class MyApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           title: 'Việt Đi',
           theme: buildAppTheme(),
+          builder: (context, child) => WriteErrorListener(child: child!),
           initialRoute: '/login',
           routes: {
             '/login': (_) => const LoginScreen(),
