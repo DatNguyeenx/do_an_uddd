@@ -53,13 +53,12 @@ class AdminStats {
   AdminStats({
     required List<Post> posts,
     required List<Comment> comments,
-    required List<Place> places,
+    required this._places,
     this.scope = StatsScope.all,
     double Function(Place)? ratingOf,
     int Function(Place)? reviewCountOf,
     DateTime? now,
-  }) : _places = places,
-       _ratingOf = ratingOf ?? ((p) => p.rating),
+  }) : _ratingOf = ratingOf ?? ((p) => p.rating),
        _reviewCountOf = reviewCountOf ?? ((p) => p.reviewCount),
        now = now ?? DateTime.now() {
     this.posts = posts.where(scope.includes).toList(growable: false);
