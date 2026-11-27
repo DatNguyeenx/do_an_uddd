@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/place.dart';
 import '../services/remote_store.dart';
+import '../services/write_errors.dart';
 
 class CheckInEntry {
   CheckInEntry({
@@ -91,13 +92,18 @@ class CheckInProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _onWriteError(Object e) {
+    debugPrint('CheckInProvider: $e');
+    WriteErrors.report(e);
+  }
+
   void add(Place place, String note) {
     final entry = CheckInEntry(place: place, note: note);
     _entries.insert(0, entry);
     final uid = _uid;
     if (_store != null && uid != null) {
       _store.set(_path(uid), entry.id, entry.toMap()).catchError(
-            (Object e) => debugPrint('CheckInProvider: $e'),
+            _onWriteError,
           );
     }
     notifyListeners();
@@ -108,7 +114,7 @@ class CheckInProvider extends ChangeNotifier {
     final uid = _uid;
     if (_store != null && uid != null) {
       _store.delete(_path(uid), entry.id).catchError(
-            (Object e) => debugPrint('CheckInProvider: $e'),
+            _onWriteError,
           );
     }
     notifyListeners();

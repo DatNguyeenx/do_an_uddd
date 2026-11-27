@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../models/place.dart';
 import '../models/post.dart';
 import '../services/remote_store.dart';
+import '../services/write_errors.dart';
 import '../services/seed_service.dart';
 import '../utils/text_utils.dart';
 import 'account_provider.dart';
@@ -319,7 +320,9 @@ class AdminProvider extends ChangeNotifier {
           next == hidden ? PostStatus.hidden : PostStatus.published,
         );
       case 'Tài khoản':
-        _accounts.setLocked(row.id, next == locked);
+        _accounts
+            .setLocked(row.id, next == locked)
+            .catchError(WriteErrors.report);
     }
   }
 }

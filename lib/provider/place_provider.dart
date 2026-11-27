@@ -7,6 +7,7 @@ import '../data/sample_reviews.dart';
 import '../data/taxonomy_data.dart';
 import '../models/app_notification.dart';
 import '../services/remote_store.dart';
+import '../services/write_errors.dart';
 import '../utils/text_utils.dart';
 import 'notification_provider.dart';
 
@@ -177,7 +178,10 @@ class PlaceProvider extends ChangeNotifier {
   void _write(Future<void> Function(RemoteStore store) action) {
     final store = _store;
     if (store == null) return;
-    action(store).catchError(_onError);
+    action(store).catchError((Object e) {
+      _onError(e);
+      WriteErrors.report(e);
+    });
   }
 
   /// Gắn dữ liệu riêng (yêu thích) của người dùng [uid]; `null` là khách.
