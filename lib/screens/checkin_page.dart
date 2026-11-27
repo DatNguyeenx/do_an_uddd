@@ -42,77 +42,20 @@ class _CheckInPageState extends State<CheckInPage> {
 
   Future<void> _showPlace(Place place) async {
     if (!SessionService.requireLogin(context, action: 'check-in')) return;
-    final noteController = TextEditingController();
-    final shouldCheckIn = await showModalBottomSheet<bool>(
+    final rating = context.read<PlaceProvider>().ratingOf(place);
+    final note = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            8,
-            20,
-            MediaQuery.viewInsetsOf(sheetContext).bottom + 20,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: AppNetworkImage(
-                    place.imageUrl,
-                    height: 180,
-                    width: double.infinity,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(place.name, style: Theme.of(context).textTheme.headlineSmall),
-                const SizedBox(height: 6),
-                Text('${place.location} · ${place.category} · ★ ${context.read<PlaceProvider>().ratingOf(place)}'),
-                const SizedBox(height: 12),
-                Text(place.description, style: const TextStyle(height: 1.5)),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: noteController,
-                  maxLength: 500,
-                  minLines: 2,
-                  maxLines: 4,
-                  decoration: const InputDecoration(
-                    labelText: 'Ghi chú hành trình (không bắt buộc)',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Check-in được ghi nhận thủ công; ứng dụng chưa xác minh GPS.',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-                ),
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () => Navigator.pop(sheetContext, true),
-                    icon: const Icon(Icons.add_location_alt_outlined),
-                    label: const Text('Xác nhận check-in'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      builder: (_) => _CheckInSheet(place: place, rating: rating),
     );
-    if (shouldCheckIn == true && mounted) {
-      context.read<CheckInProvider>().add(place, noteController.text.trim());
+    if (note != null && mounted) {
+      context.read<CheckInProvider>().add(place, note);
       setState(() => _tab = 1);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Đã check-in tại ${place.name}')),
       );
     }
-    noteController.dispose();
   }
 
   Future<void> _removeEntry(CheckInEntry entry) async {
@@ -251,4 +194,85 @@ class _CheckInPageState extends State<CheckInPage> {
       ],
     );
   }
+}
+
+/// Sheet xem địa danh và nhập ghi chú. Tự giữ controller để không bị huỷ khi
+/// sheet còn đang chạy hiệu ứng đóng.
+class _CheckInSheet extends StatefulWidget {
+  const _CheckInSheet({required this.place, required this.rating});
+
+  final Place place;
+  final double rating;
+
+  @override
+  State<_CheckInSheet> createState() => _CheckInSheetState();
+}
+
+class _CheckInSheetState extends State<_CheckInSheet> {
+  final _note = TextEditingController();
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        8,
+        20,
+        MediaQuery.viewInsetsOf(context).bottom + 20,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: AppNetworkImage(
+                widget.place.imageUrl,
+                height: 180,
+                width: double.infinity,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(widget.place.name, style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 6),
+            Text('${widget.place.location} · ${widget.place.category} · ★ ${widget.rating}'),
+            const SizedBox(height: 12),
+            Text(widget.place.description, style: const TextStyle(height: 1.5)),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _note,
+              maxLength: 500,
+              minLines: 2,
+              maxLines: 4,
+              decoration: const InputDecoration(
+                labelText: 'Ghi chú hành trình (không bắt buộc)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Check-in được ghi nhận thủ công; ứng dụng chưa xác minh GPS.',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => Navigator.pop(context, _note.text.trim()),
+                icon: const Icon(Icons.add_location_alt_outlined),
+                label: const Text('Xác nhận check-in'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

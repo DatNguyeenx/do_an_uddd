@@ -88,6 +88,42 @@ void main() {
     expect(find.text('1 lần check-in · 1 địa điểm'), findsOneWidget);
   });
 
+  testWidgets('Check-in kèm ghi chú: sheet đóng hết hiệu ứng không lỗi', (
+    tester,
+  ) async {
+    await _login(tester);
+    await tester.tap(find.byTooltip('Check-in và lịch sử'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Xem và check-in').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Ghi chú hành trình (không bắt buộc)'),
+      'Đi cùng gia đình',
+    );
+    await tester.pump();
+    await tester.tap(find.text('Xác nhận check-in'));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('Đi cùng gia đình'), findsOneWidget);
+
+    // Đóng sheet bằng cách chạm ra ngoài khi đang gõ.
+    await tester.tap(find.text('Địa điểm'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xem và check-in').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Ghi chú hành trình (không bắt buộc)'),
+      'Bỏ dở',
+    );
+    await tester.tapAt(const Offset(200, 40));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Admin thêm tỉnh/thành và ẩn bài cộng đồng', (tester) async {
     tester.view.physicalSize = const Size(2800, 1800);
     tester.view.devicePixelRatio = 2;
