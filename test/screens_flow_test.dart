@@ -2,6 +2,8 @@ import 'package:do_an/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/app_navigation.dart';
+
 void _phoneSize(WidgetTester tester) {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.5;
@@ -21,8 +23,7 @@ Future<void> _login(WidgetTester tester) async {
 void main() {
   testWidgets('Cộng đồng: chỉ bài của mình mới có nút xóa', (tester) async {
     await _login(tester);
-    await tester.tap(find.text('Cộng đồng').last);
-    await tester.pumpAndSettle();
+    await openCommunity(tester);
 
     // Ba bài mẫu của người khác: không có menu xóa.
     expect(find.byTooltip('Tùy chọn bài viết'), findsNothing);
@@ -55,8 +56,7 @@ void main() {
 
   testWidgets('Cộng đồng: gửi bình luận rồi đóng khung không lỗi', (tester) async {
     await _login(tester);
-    await tester.tap(find.text('Cộng đồng').last);
-    await tester.pumpAndSettle();
+    await openCommunity(tester);
     await tester.tap(find.textContaining('bình luận').first);
     await tester.pumpAndSettle();
 

@@ -5,6 +5,8 @@ import 'package:do_an/screens/notifications_page.dart';
 import 'package:do_an/screens/posts_detail_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/app_navigation.dart';
 import 'package:provider/provider.dart';
 
 void _phoneSize(WidgetTester tester) {
@@ -48,8 +50,7 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.tap(find.text('Xem với tư cách khách'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cộng đồng').last);
-    await tester.pumpAndSettle();
+    await openCommunity(tester);
 
     expect(find.byTooltip('Thông báo'), findsNothing);
     await tester.tap(find.text('Khám phá').last);
@@ -67,8 +68,7 @@ void main() {
       (tester) async {
     _phoneSize(tester);
     await _login(tester);
-    await tester.tap(find.text('Cộng đồng').last);
-    await tester.pumpAndSettle();
+    await openCommunity(tester);
     expect(find.byTooltip('Thông báo'), findsOneWidget);
 
     final postId = _seedNotifications(tester);

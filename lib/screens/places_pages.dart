@@ -725,7 +725,7 @@ class FavoritesPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Địa danh yêu thích',
+                  'Đã lưu',
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
