@@ -25,6 +25,7 @@ class FirebaseAccountProvider extends AccountProvider {
 
   Account? _current;
   List<Account> _all = const [];
+  bool _signingIn = false;
 
   @override
   Future<void> get ready => _ready.future;
@@ -46,9 +47,11 @@ class FirebaseAccountProvider extends AccountProvider {
     } else {
       _profileSub = _store.watchDoc(usersPath, user.uid).listen((data) {
         final account = data == null ? null : Account.fromMap(data);
-        // Bị admin khoá khi đang dùng app thì đăng xuất ngay.
+        // Bị admin khoá khi đang dùng app thì đăng xuất ngay. Đang đăng nhập
+        // thì để signIn tự xử lý, nếu không lần đọc hồ sơ của signIn sẽ bị
+        // Rules từ chối và báo sai lỗi.
         if (account != null && account.isLocked) {
-          signOut();
+          if (!_signingIn) signOut();
           return;
         }
         _setCurrent(account);
@@ -83,6 +86,7 @@ class FirebaseAccountProvider extends AccountProvider {
 
   @override
   Future<SignInResult> signIn(String email, String password) async {
+    _signingIn = true;
     try {
       final cred = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
@@ -123,6 +127,8 @@ class FirebaseAccountProvider extends AccountProvider {
       };
     } catch (_) {
       return SignInResult.error;
+    } finally {
+      _signingIn = false;
     }
   }
 
