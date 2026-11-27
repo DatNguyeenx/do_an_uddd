@@ -58,8 +58,9 @@ class _FakeUploader implements ImageUploader {
 }
 
 Future<(_FirebaseLikeAccounts, ProfileProvider)> _pump(
-  WidgetTester tester,
-) async {
+  WidgetTester tester, {
+  CommentProvider? comments,
+}) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.5;
   addTearDown(tester.view.reset);
@@ -86,7 +87,7 @@ Future<(_FirebaseLikeAccounts, ProfileProvider)> _pump(
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
         ChangeNotifierProvider(create: (_) => PlaceProvider()),
         ChangeNotifierProvider(create: (_) => PostProvider()),
-        ChangeNotifierProvider(create: (_) => CommentProvider()),
+        ChangeNotifierProvider(create: (_) => comments ?? CommentProvider()),
       ],
       child: MaterialApp(
         home: Builder(
@@ -172,5 +173,33 @@ void main() {
     await _save(tester);
     expect(profile.avatarUrl,
         'https://res.cloudinary.com/demo/image/upload/me.jpg');
+  });
+
+  testWidgets('ô Bình luận đếm theo tài khoản, không theo tên đang gõ', (
+    tester,
+  ) async {
+    final comments = CommentProvider()
+      ..setCurrentAuthor(_me.name, authorId: _me.id)
+      ..addComment(postId: '1', content: 'Hay quá');
+    await _pump(tester, comments: comments);
+
+    String count() {
+      final column = find
+          .ancestor(of: find.text('Bình Luận'), matching: find.byType(Column))
+          .first;
+      return tester
+          .widgetList<Text>(
+              find.descendant(of: column, matching: find.byType(Text)))
+          .first
+          .data!;
+    }
+
+    expect(count(), '1');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Họ và tên'),
+      'Minh Tuấn',
+    );
+    await tester.pump();
+    expect(count(), '1', reason: 'Minh Tuấn là tác giả bình luận mẫu khác');
   });
 }

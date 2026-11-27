@@ -142,6 +142,16 @@ class CommentProvider extends ChangeNotifier {
         .fold<int>(0, (sum, comment) => sum + countTree(comment));
   }
 
+  /// Số bình luận (gồm cả trả lời) do tài khoản [authorId] viết.
+  int countByAuthor(String authorId) {
+    int count(List<Comment> list) => list.fold<int>(
+          0,
+          (sum, c) =>
+              sum + (c.authorId == authorId ? 1 : 0) + count(c.replies),
+        );
+    return count(_comments);
+  }
+
   void removeCommentsForPost(String postId) {
     final ids = <String>[];
     void collect(Iterable<Comment> list) {

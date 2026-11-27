@@ -433,26 +433,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     ),
                     Consumer<CommentProvider>(
                       builder: (context, commentProvider, child) {
-                        int countMyComments(List commentsList) {
-                          int total = 0;
-                          final targetName =
-                              _nameController.text.trim().toLowerCase();
-
-                          for (var c in commentsList) {
-                            // Đếm bình luận chính
-                            if (c.author.trim().toLowerCase() == targetName) {
-                              total++;
-                            }
-                            // Đếm đệ quy các bình luận trả lời bên trong
-                            if (c.replies != null && c.replies.isNotEmpty) {
-                              total += countMyComments(c.replies);
-                            }
-                          }
-                          return total;
-                        }
-
-                        final myCommentCount =
-                            countMyComments(commentProvider.comments);
+                        final userId = context.read<ProfileProvider>().userId;
+                        final myCommentCount = userId == null
+                            ? 0
+                            : commentProvider.countByAuthor(userId);
                         return _buildStatItem('$myCommentCount', 'Bình Luận',
                             Icons.chat_bubble_outline);
                       },
